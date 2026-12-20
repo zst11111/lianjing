@@ -1,0 +1,27 @@
+{
+  "name": "lianjing-studio",
+  "version": "0.5.0",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "build": "node scripts/build.mjs",
+    "package": "npm run build && node scripts/package.mjs",
+    "format": "prettier --write .",
+    "check": "prettier --check . && eslint .",
+    "test": "node --test tests/unit/*.test.mjs",
+    "test:e2e": "node tests/run.mjs",
+    "verify": "npm run check && npm test && npm run build && npm run test:e2e"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "esbuild": "0.25.12",
+    "eslint": "10.17.0",
+    "fflate": "0.8.2",
+    "globals": "16.5.0",
+    "playwright-core": "1.56.1",
+    "prettier": "3.6.2"
+  }
+}

@@ -1,0 +1,66 @@
+# 本机依赖与工具缓存
+node_modules/
+.npm/
+.cache/
+.eslintcache
+.prettier-cache
+
+# 门店资料与顾客上传，包括在项目内自定义的门店数据目录
+data/
+store.json
+photos/
+uploads/
+private/
+*.sqlite
+*.sqlite3
+
+# 拍摄原图默认留在本机，仅收录应用自带的公开素材
+*.[jJ][pP][gG]
+*.[jJ][pP][eE][gG]
+*.[pP][nN][gG]
+*.[wW][eE][bB][pP]
+*.[hH][eE][iI][cC]
+*.[hH][eE][iI][fF]
+!/assets/offline/*.jpg
+!/public/rooms/*.jpg
+!/public/rooms/*.png
+!/public/samples/*.jpg
+!/public/samples/*.png
+
+# 本机配置和密钥
+.env
+.env.*
+!.env.example
+!.env.sample
+.npmrc
+*.key
+*.pem
+*.p12
+*.pfx
+
+# 测试数据、浏览器报告和日志
+test-results/
+playwright-report/
+blob-report/
+coverage/
+logs/
+*.log
+
+# 保留可直接启动的 public/app.js 和离线识别组件
+dist/
+build/
+*.zip
+/帘境-v*-场景试装.html
+/帘境-自然光校色对比.html
+tmp/
+*.tmp
+*.bak
+*.swp
+*~
+
+# 编辑器和系统文件
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+Desktop.ini
