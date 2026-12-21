@@ -731,6 +731,19 @@ figure {
 .roomUpload .upload {
   height: 240px;
 }
+#photoAdvice {
+  margin-top: 12px;
+  padding: 10px 14px;
+  font-size: 14px;
+  line-height: 1.65;
+  color: #164f43;
+  background: #edf5f0;
+  border-radius: 10px;
+}
+#photoAdvice.caution {
+  background: #fff5e3;
+  color: #744515;
+}
 .remove {
   position: absolute;
   top: 5px;

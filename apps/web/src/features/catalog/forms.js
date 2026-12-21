@@ -1,6 +1,7 @@
 import { photoLimitBytes, photoLimitMB } from "@lianjing/shared/catalog";
 import { localImage } from "../../services/assets.js";
 import { studio } from "../studio/session.js";
+import { showPhotoAdvice } from "./room-photo.js";
 import {
   $,
   btn,
@@ -51,7 +52,7 @@ async function photoFile(file) {
   } catch {
     throw Error("无法读取这张照片，请重新选择");
   }
-  return src;
+  return image;
 }
 function roomForm(fresh = false) {
   studio.temp = { fresh, room: null };
@@ -60,13 +61,15 @@ function roomForm(fresh = false) {
     (fresh ? field("title", "方案名称", "", "例如 主卧", "text", 40) : "") +
       '<div class="roomUpload">' +
       upload("room", "选择或拖入房间照片", null) +
+      '</div><div id="photoAdvice" role="status" hidden>' +
       `</div><p>支持 JPG、PNG、WebP，每张不超过 ${photoLimitMB} MB。请正对窗户，尽量拉开旧帘，拍全窗框和地面。试挂会保留照片里的旧帘。照片和分层结果仅在本机当前页面使用，不进入门店素材库。结束接待后清除。` +
       (fresh ? "" : "更换会清空本次试装。") +
       "</p>",
     footer("applyRoom", "本机识别并试挂"),
   );
 }
-function refreshUpload(key) {
+function refreshUpload(key, image) {
+  if (key === "room") showPhotoAdvice($("#photoAdvice"), image);
   const box = $('[data-drop="' + key + '"]').parentElement;
   box.outerHTML = upload(
     key,
@@ -97,8 +100,19 @@ function quick() {
 async function uploadFile(key, file) {
   if (!file) return;
   const form = studio.temp;
-  const result = await photoFile(file);
+  let image;
+  try {
+    image = await photoFile(file);
+  } catch (error) {
+    if (!modal.open || studio.temp !== form) return;
+    if (key === "room") {
+      form.room = null;
+      refreshUpload(key);
+    }
+    throw error;
+  }
   if (!modal.open || studio.temp !== form) return;
+  const result = image.src;
   if (
     key !== "room" &&
     studio.draft.privateRoom &&
@@ -115,7 +129,7 @@ async function uploadFile(key, file) {
     }
   }
   studio.temp[key] = result;
-  refreshUpload(key);
+  refreshUpload(key, image);
 }
 
 export { productForm, quick, refreshUpload, roomForm, uploadFile };

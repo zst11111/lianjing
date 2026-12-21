@@ -158,7 +158,32 @@ const server = createServer();
     if (m.type() === "error" || m.type() === "warning")
       console.log(m.text().slice(0, 180));
   });
+  const advice = page.locator("#photoAdvice");
+  const dimRoom = await page.evaluate(() => {
+    const c = document.createElement("canvas");
+    c.width = 160;
+    c.height = 240;
+    c.getContext("2d").fillRect(0, 0, c.width, c.height);
+    return c.toDataURL().split(",")[1];
+  });
+  await page.setInputFiles('[data-upload="room"]', {
+    name: "dim.png",
+    mimeType: "image/png",
+    buffer: Buffer.from(dimRoom, "base64"),
+  });
+  await advice.waitFor();
+  assert.match(await advice.innerText(), /160 × 240[\s\S]*不足 600[\s\S]*偏暗/);
+  assert(await el("applyRoom").isEnabled());
+  assert(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  );
+  await click("unset:room");
+  assert(await advice.isHidden());
   await up("room", "room.png");
+  assert.match(await advice.innerText(), /像素/);
+  assert.doesNotMatch(await advice.innerText(), /偏暗|不足 600/);
   await click("applyRoom");
   const painted = async () => {
     await page.waitForSelector("#localView[data-done]", { timeout: 55000 });

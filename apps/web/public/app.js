@@ -483,6 +483,53 @@
     studio.db = await api("state");
   }
 
+  // apps/web/src/features/catalog/room-photo.js
+  function photoAdvice(width, height, rgba) {
+    let dark = 0, clipped = 0, count = 0;
+    for (let i = 0; i < rgba.length; i += 4) {
+      if (rgba[i + 3] < 128) continue;
+      const y = 0.2126 * rgba[i] + 0.7152 * rgba[i + 1] + 0.0722 * rgba[i + 2];
+      if (y < 48) dark++;
+      if (y >= 245) clipped++;
+      count++;
+    }
+    const tips = [];
+    if (Math.min(width, height) < 600)
+      tips.push("短边不足 600 像素，建议换清晰原图");
+    if (!count) tips.push("画面透明，请确认选中的是房间照片");
+    else if (dark / count >= 0.65)
+      tips.push("画面偏暗，建议白天补拍或增加室内光线");
+    else if (clipped / count >= 0.45)
+      tips.push("大面积过亮，建议避开强逆光，拍清窗框");
+    return { size: width + " × " + height + " 像素", tips };
+  }
+  function showPhotoAdvice(box2, image) {
+    box2.replaceChildren();
+    box2.hidden = !image;
+    if (!image) return;
+    const { naturalWidth: w, naturalHeight: h } = image;
+    const sample = document.createElement("canvas");
+    const scale = Math.min(1, 96 / Math.max(w, h));
+    sample.width = Math.max(1, Math.round(w * scale));
+    sample.height = Math.max(1, Math.round(h * scale));
+    const g = sample.getContext("2d");
+    g.drawImage(image, 0, 0, sample.width, sample.height);
+    const { size, tips } = photoAdvice(
+      w,
+      h,
+      g.getImageData(0, 0, sample.width, sample.height).data
+    );
+    const title = document.createElement("strong");
+    title.textContent = size + (tips.length ? " · 可继续试挂" : " · 可以开始识别");
+    box2.classList.toggle("caution", !!tips.length);
+    box2.append(title);
+    for (const tip of tips) {
+      const line = document.createElement("div");
+      line.textContent = tip;
+      box2.append(line);
+    }
+  }
+
   // apps/web/src/components/dom.js
   var $ = (s) => document.querySelector(s);
   var main = $("#app");
@@ -572,17 +619,18 @@
     } catch {
       throw Error("无法读取这张照片，请重新选择");
     }
-    return src;
+    return image;
   }
   function roomForm(fresh = false) {
     studio.temp = { fresh, room: null };
     popup(
       fresh ? "新建方案" : "更换房间照片",
-      (fresh ? field("title", "方案名称", "", "例如 主卧", "text", 40) : "") + '<div class="roomUpload">' + upload("room", "选择或拖入房间照片", null) + `</div><p>支持 JPG、PNG、WebP，每张不超过 ${photoLimitMB} MB。请正对窗户，尽量拉开旧帘，拍全窗框和地面。试挂会保留照片里的旧帘。照片和分层结果仅在本机当前页面使用，不进入门店素材库。结束接待后清除。` + (fresh ? "" : "更换会清空本次试装。") + "</p>",
+      (fresh ? field("title", "方案名称", "", "例如 主卧", "text", 40) : "") + '<div class="roomUpload">' + upload("room", "选择或拖入房间照片", null) + `</div><div id="photoAdvice" role="status" hidden></div><p>支持 JPG、PNG、WebP，每张不超过 ${photoLimitMB} MB。请正对窗户，尽量拉开旧帘，拍全窗框和地面。试挂会保留照片里的旧帘。照片和分层结果仅在本机当前页面使用，不进入门店素材库。结束接待后清除。` + (fresh ? "" : "更换会清空本次试装。") + "</p>",
       footer("applyRoom", "本机识别并试挂")
     );
   }
-  function refreshUpload(key) {
+  function refreshUpload(key, image) {
+    if (key === "room") showPhotoAdvice($("#photoAdvice"), image);
     const box2 = $('[data-drop="' + key + '"]').parentElement;
     box2.outerHTML = upload(
       key,
@@ -607,8 +655,19 @@
   async function uploadFile(key, file) {
     if (!file) return;
     const form = studio.temp;
-    const result = await photoFile(file);
+    let image;
+    try {
+      image = await photoFile(file);
+    } catch (error) {
+      if (!modal.open || studio.temp !== form) return;
+      if (key === "room") {
+        form.room = null;
+        refreshUpload(key);
+      }
+      throw error;
+    }
     if (!modal.open || studio.temp !== form) return;
+    const result = image.src;
     if (key !== "room" && studio.draft.privateRoom && result === studio.draft.room)
       throw Error("当前房间照片仅供本次试装，请选择窗帘商品图。");
     if (key === "main" && studio.temp.main && studio.temp.main !== result) {
@@ -621,7 +680,7 @@
       }
     }
     studio.temp[key] = result;
-    refreshUpload(key);
+    refreshUpload(key, image);
   }
 
   // apps/web/src/features/catalog/views.js
