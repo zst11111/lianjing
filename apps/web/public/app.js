@@ -1750,9 +1750,9 @@
         cast[k] += (value - data[i + k]) * confidence / Math.max(value, 1);
     }
     if (!count) return { balance: [1, 1, 1], exposure: 1, lift: 0 };
-    const limit2 = fabric ? 0.045 : 0.12;
+    const limit3 = fabric ? 0.045 : 0.12;
     const balance = cast.map(
-      (v) => 1 + clamp2(v / (weight + count * 8e-3), -limit2, limit2)
+      (v) => 1 + clamp2(v / (weight + count * 8e-3), -limit3, limit3)
     );
     const black = percentile(histogram, count, 0.08);
     const white = percentile(histogram, count, 0.94);
@@ -2591,10 +2591,12 @@
   var valid = () => !!(studio.draft.layout || studio.draft.layers?.frames.length);
   function info() {
     if (studio.draft.processing) return "正在本机识别窗户和前景…";
-    if (studio.draft.failed) return "本机识别未完成，可重试或继续核对选款。";
+    if (studio.draft.failed) return "本机识别未完成，可重试或手动框选窗户。";
     if (!valid())
-      return "没有识别到清晰的窗户。请换一张正对窗户、窗帘拉开的照片，或选用样板间。";
+      return "没有识别到清晰的窗户。请手动框选窗户、换一张照片或选用样板间。";
     if (conflict()) return "全闭时无法挽起，请调整开合或改为垂放。";
+    if (studio.draft.privateRoom && !studio.draft.layers?.mask && studio.draft.layerView !== 0)
+      return "手动窗区 · 未识别前景，窗帘可能盖住家具。";
     if (studio.draft.layerView === 2)
       return "蓝色标出试挂区域，绿色标出会挡住窗帘的前景。";
     if (studio.draft.layerView === 0)
@@ -2628,7 +2630,7 @@
       "",
       "换窗 " + ((studio.draft.which || 0) + 1) + "/" + n,
       "text"
-    ) : "") + (studio.draft.failed ? btn("retryRoom", "", "重试", "text") : "") + btn("full", "full", "", "round", "放大查看") + '</div><div class="tryNote" role="status">' + esc(info()) + "</div>";
+    ) : "") + (studio.draft.privateRoom && !studio.draft.processing ? btn("calibrate", "", n ? "校准窗区" : "手动框选", "text") : "") + (studio.draft.failed ? btn("retryRoom", "", "重试", "text") : "") + btn("full", "full", "", "round", "放大查看") + '</div><div class="tryNote" role="status">' + esc(info()) + "</div>";
   }
   function stage() {
     return `<img class="scene" src="${localImage(studio.draft.room)}" alt="房间原图"><canvas class="scene" id="localView" aria-label="本次试挂"></canvas><span class="tag">${studio.draft.privateRoom ? "实拍 · 仅本次使用" : "样板间"}${studio.draft.layerView === 3 ? " · 单看纱帘" : valid() && !conflict() && (studio.draft.layerView ?? 1) === 1 ? " · 试挂示意" : ""}</span>`;
@@ -2651,7 +2653,7 @@
       const frames = layout ? [frame(layout)] : session.layers.frames;
       const index = layout ? 0 : session.which || 0;
       const rect = frames[index];
-      const frontLayer = layout ? foreground(layout) : session.layers.mask;
+      const frontLayer = layout ? foreground(layout) : session.layers.mask ?? canvas(1, 1);
       if (overlay) {
         c.drawImage(frontLayer, 0, 0, w, h);
         c.globalCompositeOperation = "source-in";
@@ -3373,7 +3375,126 @@
     share: handleShare
   };
 
+  // apps/web/src/features/tryon/window-frame.js
+  var minimum = 0.05;
+  var limit2 = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  function adjustFrame([x, y, w, h], part, dx, dy) {
+    if (part === "move")
+      return [limit2(x + dx, 0, 1 - w), limit2(y + dy, 0, 1 - h), w, h];
+    let right = x + w, bottom2 = y + h;
+    if (part.includes("w")) x = Math.min(right - minimum, Math.max(0, x + dx));
+    if (part.includes("n")) y = Math.min(bottom2 - minimum, Math.max(0, y + dy));
+    if (part.includes("e")) right = limit2(right + dx, x + minimum, 1);
+    if (part.includes("s")) bottom2 = limit2(bottom2 + dy, y + minimum, 1);
+    return [x, y, right - x, bottom2 - y];
+  }
+  function originalFrame(layers, index) {
+    return layers?.originals?.[index] ?? layers?.frames[index] ?? [0.2, 0.16, 0.6, 0.67];
+  }
+  function calibratedLayers(layers, index, rect) {
+    const frames = layers?.frames.slice() ?? [];
+    const originals = layers?.originals?.slice() ?? frames.slice();
+    originals[index] = originalFrame(layers, index);
+    frames[index] = rect.slice();
+    return { ...layers, frames, originals };
+  }
+
+  // apps/web/src/features/tryon/calibrate.js
+  function calibrateWindow(draft, temp) {
+    const index = draft.which || 0;
+    const original = originalFrame(draft.layers, index);
+    const corners = { nw: "左上", ne: "右上", se: "右下", sw: "左下" };
+    const handle = (part, label2) => '<button type="button" data-edge="' + part + '" aria-label="' + label2 + '"></button>';
+    popup(
+      "校准窗区",
+      '<p>拖动框内移动，拖动四角对齐窗框。也可选中后按方向键微调。无需框入挂杆或落地长度。</p><div class="framePhoto"><img draggable="false" alt="待校准的房间"><div id="frameBox">' + handle("move", "移动窗区") + Object.entries(corners).map(([part, label2]) => handle(part, "调整" + label2 + "角")).join("") + '</div></div><div class="line"><output id="frameSize"></output>' + btn("resetFrame", "", "恢复初始框", "text") + "</div>" + (draft.layers?.mask ? "" : "<p>本次没有前景遮罩，窗帘可能盖住家具。</p>"),
+      footer("saveFrame", "应用并试挂"),
+      "calibration"
+    );
+    const photo = $(".framePhoto");
+    photo.querySelector("img").src = draft.room;
+    const box2 = $("#frameBox");
+    function display(rect) {
+      temp.frame = rect;
+      const [x, y, w, h] = rect.map((n) => n * 100 + "%");
+      Object.assign(box2.style, { left: x, top: y, width: w, height: h });
+      const [left, top, width, height] = rect.map((n) => Math.round(n * 100));
+      $("#frameSize").textContent = "左 " + left + "% · 上 " + top + "% · 宽 " + width + "% · 高 " + height + "%";
+    }
+    display(draft.layers?.frames[index] ?? original);
+    temp.resetFrame = () => display(original);
+    let drag2;
+    box2.onpointerdown = (e) => {
+      const part = e.target.dataset.edge;
+      if (!part || drag2 || e.button !== 0) return;
+      const { width, height } = photo.getBoundingClientRect();
+      if (!width || !height) return;
+      box2.setPointerCapture(e.pointerId);
+      drag2 = {
+        id: e.pointerId,
+        part,
+        x: e.clientX,
+        y: e.clientY,
+        rect: temp.frame,
+        width,
+        height
+      };
+    };
+    box2.onpointermove = (e) => {
+      if (e.pointerId !== drag2?.id) return;
+      display(
+        adjustFrame(
+          drag2.rect,
+          drag2.part,
+          (e.clientX - drag2.x) / drag2.width,
+          (e.clientY - drag2.y) / drag2.height
+        )
+      );
+    };
+    box2.onlostpointercapture = (e) => {
+      if (e.pointerId === drag2?.id) drag2 = null;
+    };
+    box2.onkeydown = (e) => {
+      const delta = {
+        ArrowLeft: [-1, 0],
+        ArrowRight: [1, 0],
+        ArrowUp: [0, -1],
+        ArrowDown: [0, 1]
+      }[e.key];
+      if (!delta) return;
+      e.preventDefault();
+      const step = e.shiftKey ? 0.02 : 5e-3;
+      display(
+        adjustFrame(
+          temp.frame,
+          e.target.dataset.edge,
+          delta[0] * step,
+          delta[1] * step
+        )
+      );
+    };
+  }
+
   // apps/web/src/features/studio/commands/rooms.js
+  function openFrame() {
+    if (!studio.draft.privateRoom || studio.draft.processing) return;
+    studio.temp = {};
+    calibrateWindow(studio.draft, studio.temp);
+  }
+  function saveFrame() {
+    const draft = studio.draft;
+    if (!draft.privateRoom || !studio.temp.frame || draft.processing) return;
+    draft.layers = calibratedLayers(
+      draft.layers,
+      draft.which || 0,
+      studio.temp.frame
+    );
+    draft.failed = false;
+    draft.layerView = 1;
+    studio.dirty = true;
+    modal.close();
+    render();
+  }
   function handleApplyRoom() {
     requireIt(studio.temp.room, "请选择房间照片");
     if (!leave()) return;
@@ -3419,6 +3540,9 @@
     changeSpace(id);
   }
   var roomsCommands = {
+    calibrate: openFrame,
+    resetFrame: () => studio.temp.resetFrame?.(),
+    saveFrame,
     applyRoom: handleApplyRoom,
     new: handleNew,
     freshRoom: handleRoom,

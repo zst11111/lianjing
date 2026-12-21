@@ -6,7 +6,30 @@ import { changeSpace, resetScreen } from "../actions.js";
 import { leave, studio } from "../session.js";
 import { render } from "../workspace.js";
 import { TryOn } from "../../tryon/preview.js";
-import { btn, popup, requireIt, val } from "../../../components/dom.js";
+import { calibrateWindow } from "../../tryon/calibrate.js";
+import { calibratedLayers } from "../../tryon/window-frame.js";
+import { btn, modal, popup, requireIt, val } from "../../../components/dom.js";
+
+function openFrame() {
+  if (!studio.draft.privateRoom || studio.draft.processing) return;
+  studio.temp = {};
+  calibrateWindow(studio.draft, studio.temp);
+}
+
+function saveFrame() {
+  const draft = studio.draft;
+  if (!draft.privateRoom || !studio.temp.frame || draft.processing) return;
+  draft.layers = calibratedLayers(
+    draft.layers,
+    draft.which || 0,
+    studio.temp.frame,
+  );
+  draft.failed = false;
+  draft.layerView = 1;
+  studio.dirty = true;
+  modal.close();
+  render();
+}
 
 function handleApplyRoom() {
   requireIt(studio.temp.room, "请选择房间照片");
@@ -63,6 +86,9 @@ function handleChangeSpace({ id }) {
   changeSpace(id);
 }
 export const roomsCommands = {
+  calibrate: openFrame,
+  resetFrame: () => studio.temp.resetFrame?.(),
+  saveFrame,
   applyRoom: handleApplyRoom,
   new: handleNew,
   freshRoom: handleRoom,

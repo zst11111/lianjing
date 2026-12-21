@@ -83,10 +83,16 @@ const valid = () =>
   !!(studio.draft.layout || studio.draft.layers?.frames.length);
 function info() {
   if (studio.draft.processing) return "正在本机识别窗户和前景…";
-  if (studio.draft.failed) return "本机识别未完成，可重试或继续核对选款。";
+  if (studio.draft.failed) return "本机识别未完成，可重试或手动框选窗户。";
   if (!valid())
-    return "没有识别到清晰的窗户。请换一张正对窗户、窗帘拉开的照片，或选用样板间。";
+    return "没有识别到清晰的窗户。请手动框选窗户、换一张照片或选用样板间。";
   if (conflict()) return "全闭时无法挽起，请调整开合或改为垂放。";
+  if (
+    studio.draft.privateRoom &&
+    !studio.draft.layers?.mask &&
+    studio.draft.layerView !== 0
+  )
+    return "手动窗区 · 未识别前景，窗帘可能盖住家具。";
   if (studio.draft.layerView === 2)
     return "蓝色标出试挂区域，绿色标出会挡住窗帘的前景。";
   if (studio.draft.layerView === 0)
@@ -138,6 +144,9 @@ function tools() {
           "text",
         )
       : "") +
+    (studio.draft.privateRoom && !studio.draft.processing
+      ? btn("calibrate", "", n ? "校准窗区" : "手动框选", "text")
+      : "") +
     (studio.draft.failed ? btn("retryRoom", "", "重试", "text") : "") +
     btn("full", "full", "", "round", "放大查看") +
     "</div>" +
@@ -173,7 +182,9 @@ async function paint() {
     const frames = layout ? [frame(layout)] : session.layers.frames;
     const index = layout ? 0 : session.which || 0;
     const rect = frames[index];
-    const frontLayer = layout ? foreground(layout) : session.layers.mask;
+    const frontLayer = layout
+      ? foreground(layout)
+      : (session.layers.mask ?? canvas(1, 1));
     if (overlay) {
       c.drawImage(frontLayer, 0, 0, w, h);
       c.globalCompositeOperation = "source-in";
