@@ -1,11 +1,11 @@
 node_modules/
 data/
-public/app.js
-public/segment-worker.js
+apps/web/public/app.js
+apps/web/public/segment-worker.js
 vendor/
 dist/
 build/
 .env*
 package-lock.json
-*.md
 test-results/
+coverage/

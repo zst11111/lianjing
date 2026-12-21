@@ -1,0 +1,9 @@
+{
+  "name": "@lianjing/shared",
+  "version": "0.5.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./catalog": "./src/catalog.mjs"
+  }
+}

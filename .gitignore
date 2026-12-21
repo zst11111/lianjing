@@ -42,11 +42,11 @@ backups/
 *.[wW][eE][bB][pP]
 *.[hH][eE][iI][cC]
 *.[hH][eE][iI][fF]
-!/assets/offline/*.jpg
-!/public/rooms/*.jpg
-!/public/rooms/*.png
-!/public/samples/*.jpg
-!/public/samples/*.png
+!/apps/web/src/assets/offline/*.jpg
+!/apps/web/public/rooms/*.jpg
+!/apps/web/public/rooms/*.png
+!/apps/web/public/samples/*.jpg
+!/apps/web/public/samples/*.png
 
 # 测试数据、浏览器报告和日志
 test-results/
@@ -56,7 +56,7 @@ coverage/
 logs/
 *.log
 
-# 发行物和临时文件。保留 public/app.js 及本地识别组件以支持直接启动
+# 发行物和临时文件。保留 apps/web/public/app.js 及本地识别组件以支持直接启动
 dist/
 build/
 *.zip

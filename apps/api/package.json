@@ -1,0 +1,16 @@
+{
+  "name": "@lianjing/api",
+  "version": "0.5.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node src/main.mjs"
+  },
+  "dependencies": {
+    "@lianjing/shared": "0.5.0",
+    "pg": "8.23.1"
+  },
+  "optionalDependencies": {
+    "@embedded-postgres/windows-x64": "18.7.0-beta.19"
+  }
+}
