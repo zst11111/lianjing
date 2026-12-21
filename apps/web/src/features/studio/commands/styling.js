@@ -10,6 +10,7 @@ import {
 import { catalog, current, studio } from "../session.js";
 import { render } from "../workspace.js";
 import { TryOn } from "../../tryon/preview.js";
+import { cutoutSource } from "../../tryon/cutout.js";
 import { $, btn, esc, modal, popup, val } from "../../../components/dom.js";
 import { enlarge, notes } from "../../../components/review.js";
 
@@ -27,6 +28,14 @@ function handleSet({ id }) {
 
 function handleTint({ id }) {
   if (TryOn.available()) setStyle("tint", +id);
+}
+
+async function handleCutout({ id }) {
+  const draft = studio.draft;
+  if (!TryOn.available() || draft.product.sample || !draft.product.extra)
+    return;
+  if (id === "1") await cutoutSource(draft.product);
+  if (studio.draft === draft) setStyle("cutout", id === "1");
 }
 
 function handleValanceTint({ id }) {
@@ -129,6 +138,7 @@ function handleVersion({ id }) {
   pickVersion(+id);
 }
 export const stylingCommands = {
+  cutout: handleCutout,
   showStyle: handleShowStyle,
   intent: handleIntent,
   set: handleSet,

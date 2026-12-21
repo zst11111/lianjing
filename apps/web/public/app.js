@@ -589,11 +589,14 @@
   function upload(key, label2, src) {
     return `<div class="uploadBox"><label class="upload" data-drop="${key}"><input type="file" accept="image/jpeg,image/png,image/webp" data-upload="${key}">${src ? '<img src="' + localImage(src) + '" alt="">' : icon("up", 23)}<span>${label2}</span></label>${src ? btn("unset:" + key, "x", "", "remove", "移除图片") : ""}</div>`;
   }
+  function productPhotos(p) {
+    return '<div class="uploads">' + upload("main", "整幅实拍 *", p.main) + upload("detail", "布料特写", p.detail) + upload("extra", "补充样图", p.extra) + "</div><p>有透明帘片时，请在补充样图放入左侧单片 PNG，保留完整帘长，不含杆和帘头。</p>";
+  }
   function productForm(p = {}) {
     studio.temp = { ...p };
     popup(
       p.id ? "编辑窗帘" : "添加窗帘",
-      field("pname", "款式名称", p.name, "例如 燕麦色雪尼尔", "text", 24) + field("code", "产品编号", p.code, "输入门店货号", "text", 30) + '<div class="uploads">' + upload("main", "整幅实拍 *", p.main) + upload("detail", "布料特写", p.detail) + upload("extra", "补充样图", p.extra) + `</div><p>只保存门店商品，勿选顾客照片。首张请选整幅帘，另建议补一张铺满画面的面料特写，每张不超过 ${photoLimitMB} MB。</p>`,
+      field("pname", "款式名称", p.name, "例如 燕麦色雪尼尔", "text", 24) + field("code", "产品编号", p.code, "输入门店货号", "text", 30) + productPhotos(p) + `<p>只保存门店商品，勿选顾客照片。首张请选整幅帘，另建议补一张铺满画面的面料特写，每张不超过 ${photoLimitMB} MB。</p>`,
       footer("storeProduct", "保存窗帘")
     );
   }
@@ -648,7 +651,7 @@
     studio.temp = { ...p };
     popup(
       "现场选布 · 仅本次使用",
-      field("pname", "款名", p.name, "可留空", "text", 24) + field("code", "货号 / 色号", p.code, "选填", "text", 30) + '<div class="uploads">' + upload("main", "整幅实拍 *", p.main) + upload("detail", "布料特写", p.detail) + upload("extra", "补充样图", p.extra) + `</div><p>本机试挂优先取布料特写。建议补一张只有面料的近照，避免带入背景。换一套布请更新或移除全部旧款参考。每张不超过 ${photoLimitMB} MB。</p>`,
+      field("pname", "款名", p.name, "可留空", "text", 24) + field("code", "货号 / 色号", p.code, "选填", "text", 30) + productPhotos(p) + `<p>面料模拟优先取布料特写，建议让面料铺满画面。换一套布请更新或移除全部旧款参考。每张不超过 ${photoLimitMB} MB。</p>`,
       footer("useQuick", "用于试装")
     );
   }
@@ -2065,6 +2068,47 @@
     return s.layers === 2 ? "，纱帘 · " + sheerColors[s.sheerTint || 0][0] + " " + sheerKinds[s.sheerKind || 0] + "，纱帘开合 · " + openings[s.sheer || 1] + "，纱帘收束 · " + ties[s.sheerTie || 1] + "，纱帘方向 · " + directions[s.sheerSide || 1] : "";
   }
 
+  // apps/web/src/features/tryon/cutout.js
+  var prepared = /* @__PURE__ */ new WeakMap();
+  async function cutoutSource(product) {
+    const src = product.extra;
+    if (!src || !/^(data:image\/png;base64,|\/photos\/[a-f0-9]{64}\.png$)/i.test(src))
+      throw Error("请将左侧单片透明 PNG 放在补充样图中。");
+    const cached = prepared.get(product);
+    if (cached?.src === src) return cached.panel;
+    const image = await picture(src);
+    const scale = Math.min(
+      1,
+      1536 / Math.max(image.naturalWidth, image.naturalHeight)
+    );
+    const w = Math.max(1, Math.round(image.naturalWidth * scale));
+    const h = Math.max(1, Math.round(image.naturalHeight * scale));
+    const sample = canvas(w, h).getContext("2d", { willReadFrequently: true });
+    sample.drawImage(image, 0, 0, w, h);
+    const pixels = sample.getImageData(0, 0, w, h);
+    let left = w, top = h, right = -1, bottom2 = -1, clear = 0, fabric = 0;
+    for (let y = 0; y < h; y++)
+      for (let x = 0; x < w; x++) {
+        const alpha = pixels.data[4 * (y * w + x) + 3];
+        if (alpha < 12) clear++;
+        if (alpha < 24) continue;
+        fabric++;
+        left = Math.min(left, x);
+        right = Math.max(right, x);
+        top = Math.min(top, y);
+        bottom2 = Math.max(bottom2, y);
+      }
+    if (fabric < 64 || right - left < 3 || bottom2 - top < 7)
+      throw Error("没有清晰的帘片，请检查补充样图。");
+    if (clear < w * h * 0.01)
+      throw Error("补充样图缺少透明背景，请先抠出单片窗帘并留少量透明边距。");
+    normalize(pixels, reference(pixels, true));
+    const panel = canvas(right - left + 1, bottom2 - top + 1);
+    panel.getContext("2d").putImageData(pixels, -left, -top);
+    prepared.set(product, { src, panel });
+    return panel;
+  }
+
   // apps/web/src/features/tryon/hardware.js
   function rod(c, width, axis, r, index) {
     const tones = rods[index][2];
@@ -2138,8 +2182,13 @@
       48
     );
     const tex = t.getImageData(0, 0, 64, 48).data, base = [0, 0, 0];
-    for (let i = 0; i < tex.length; i += 4)
-      for (let k = 0; k < 3; k++) base[k] += tex[i + k] / (64 * 48);
+    let weight = 0;
+    for (let i = 0; i < tex.length; i += 4) {
+      const alpha = tex[i + 3] / 255;
+      weight += alpha;
+      for (let k = 0; k < 3; k++) base[k] += tex[i + k] * alpha;
+    }
+    for (let k = 0; k < 3; k++) base[k] /= Math.max(1, weight);
     const pixels = g.createImageData(w, h), d = pixels.data;
     const swags = Math.max(2, Math.min(5, Math.round(w / height * 2)));
     const pleats = Math.max(8, Math.round(w / h * 3.4));
@@ -2203,11 +2252,11 @@
     c.restore();
   }
   async function curtainLayer(p, style, width, height, curtain2) {
-    const drop = p.sample && drops[p.id], src = drop ? drop[0] : p.detail || p.main;
+    const drop = p.sample && drops[p.id], src = style.cutout ? p.extra : drop ? drop[0] : p.detail || p.main;
     const key = JSON.stringify([width, height, style, p.id, !!p.detail]);
     if (curtain2?.key === key && curtain2.src === src) return curtain2;
     const finish2 = style.rod || 0;
-    const source = style.sheerOnly ? null : await panelSource(src, p, drop);
+    const source = style.sheerOnly ? null : style.cutout ? await cutoutSource(p) : await panelSource(src, p, drop);
     const sw = source && tintPanel(source, style.tint, drop, finish2);
     const margin = Math.ceil(height * 0.08) + 12;
     const layer = canvas(width + 2 * margin, height + 2 * margin), c = layer.getContext("2d");
@@ -2241,6 +2290,8 @@
           folds,
           height / 475
         );
+      } else if (style.cutout) {
+        g.drawImage(sw, 0, 0, pw, ph);
       } else {
         const repeats = Math.max(
           1,
@@ -2255,7 +2306,7 @@
           g.restore();
         }
       }
-      if (!sheer && !drop) {
+      if (!sheer && !drop && !style.cutout) {
         const shade = g.createLinearGradient(0, 0, pw, 0);
         for (let j = 0; j < folds; j++) {
           const at = (x, color) => shade.addColorStop((j + x) / folds, color);
@@ -2608,6 +2659,7 @@
       return "布帘挡住了纱帘，点「单看纱帘」查看配色和样式。";
     if (studio.draft.layers?.oldCurtain)
       return "原图可能有旧帘，试挂时会保留。建议换用窗帘拉开的照片。";
+    if (s.cutout) return "使用补充样图的透明帘片 · 右侧镜像，开合宽度为示意。";
     if (!studio.draft.product.sample && !studio.draft.product.detail)
       return "当前取整幅照局部估计花色。补拍布料特写，可减少背景干扰。";
     return "房间和窗帘已统一为自然光色调 · 颜色以实物为准。";
@@ -2749,12 +2801,28 @@
       (item) => `<button class="swatch ${same(item, p) ? "chosen" : ""}" data-do="select:${item.id}"><span class="fabric"><img src="${localImage(item.main)}" alt="">${same(item, p) ? "<b>" + icon("check", 14) + "</b>" : ""}</span><span>${esc(item.name)}</span></button>`
     ).join("")}</div>`}
  <div class="line">${studio.draft.intent === 2 ? "" : btn("quick", "up", "现场拍 / 选图", "text")}${btn("detail", "", esc(p.code) + " · 查看实拍", "text muted")}</div>
+ ${panelChoice(p, s)}
  ${TryOn.available() ? '<div class="line"><h2>布帘颜色</h2><small>示意色 · 以实物为准</small></div>' + TryOn.colorRow() : btn("roomGallery", "", "进入样板间选布帘、纱帘和帘头 " + icon("next", 15), "text")}
  <hr><div class="line"><h2>${TryOn.available() ? "布帘样式" : "窗帘样式"}</h2>${TryOn.available() ? "<small>换款保留挂法</small>" : btn("source", "photo", "参考 · " + esc(studio.draft.source.name), "text muted")}</div>
  ${locked ? `<div class="locked">沿用 ${number(studio.draft.anchor || v)} 的挂法 · ${styleLine(s)}</div>` : styleRow("tie", ["", "half", "open"]) + styleRow("open") + (conflict() ? '<p class="warn">全闭时无法挽起，请改为竖直放下或调整开合。</p>' : "") + (TryOn.available() ? styleRow("side") + "<hr><h2>罗马杆与帘头</h2>" + TryOn.fittingRows() + TryOn.sheerControls() : styleRow("layers") + (s.layers === 2 ? styleRow("sheer") : "") + styleRow("side"))}
  ${!TryOn.available() && !aligned() ? `<p class="warn" role="status">${hint()}</p>` : ""}
  <div class="line extras">${btn("notes", "pen", studio.draft.note || studio.draft.target !== "主要窗户" ? "查看目标窗与要求" : "指定窗户 / 补充要求", "text")}</div>
  <div id="action">${action()}</div></aside>`;
+  }
+  function panelChoice(p, s) {
+    if (!TryOn.available() || p.sample || !p.extra) return "";
+    const choices2 = ["面料模拟", "透明帘片"].map((label2, i) => {
+      const active = !!s.cutout === !!i;
+      return btn(
+        "cutout:" + i,
+        "",
+        label2,
+        active ? "on" : "",
+        "",
+        'aria-pressed="' + active + '"'
+      );
+    });
+    return '<div class="setting"><span>布帘来源</span><div class="modes">' + choices2.join("") + "</div></div>";
   }
   function action() {
     if (conflict()) return btn("fix", "", "改为竖直放下", "primary generate");
@@ -2892,6 +2960,7 @@
     }
     if (!studio.draft.intent && !same(studio.draft.product, p)) {
       delete studio.draft.style.tint;
+      delete studio.draft.style.cutout;
       const sampleRoomActive = studio.draft.room === realRoom && sampleSets[p.id];
       const keepStyle = TryOn.available() || sampleRoomActive && sampleSets[studio.draft.product.id];
       studio.draft.source = p;
@@ -2936,7 +3005,7 @@
     if (studio.draft.intent === 2)
       return `保留方案 ${number(v)} 的${v.product.name}，` + (Object.keys(labels).filter((k) => s[k] !== v.style[k] && (k !== "sheer" || s.layers === 2)).map((k) => labels[k] + "改为" + options[k][s[k]]).join("，") || "当前挂法为" + styleLine(s)) + "。";
     if (TryOn.available())
-      return "布帘试色 · " + TryOn.colorName(s.tint) + "，" + styleLine({
+      return (s.cutout ? "透明帘片，" : "") + "布帘试色 · " + TryOn.colorName(s.tint) + "，" + styleLine({
         tie: s.tie || 1,
         open: s.open || 2,
         side: s.side || 1,
@@ -3093,6 +3162,13 @@
   function handleTint({ id }) {
     if (TryOn.available()) setStyle("tint", +id);
   }
+  async function handleCutout({ id }) {
+    const draft = studio.draft;
+    if (!TryOn.available() || draft.product.sample || !draft.product.extra)
+      return;
+    if (id === "1") await cutoutSource(draft.product);
+    if (studio.draft === draft) setStyle("cutout", id === "1");
+  }
   function handleValanceTint({ id }) {
     if (TryOn.available() && studio.draft.style.valance)
       setStyle("valanceTint", id === "follow" ? null : +id);
@@ -3159,6 +3235,7 @@
     pickVersion(+id);
   }
   var stylingCommands = {
+    cutout: handleCutout,
     showStyle: handleShowStyle,
     intent: handleIntent,
     set: handleSet,

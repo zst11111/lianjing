@@ -16,17 +16,23 @@ import {
 function upload(key, label, src) {
   return `<div class="uploadBox"><label class="upload" data-drop="${key}"><input type="file" accept="image/jpeg,image/png,image/webp" data-upload="${key}">${src ? '<img src="' + localImage(src) + '" alt="">' : icon("up", 23)}<span>${label}</span></label>${src ? btn("unset:" + key, "x", "", "remove", "移除图片") : ""}</div>`;
 }
+function productPhotos(p) {
+  return (
+    '<div class="uploads">' +
+    upload("main", "整幅实拍 *", p.main) +
+    upload("detail", "布料特写", p.detail) +
+    upload("extra", "补充样图", p.extra) +
+    "</div><p>有透明帘片时，请在补充样图放入左侧单片 PNG，保留完整帘长，不含杆和帘头。</p>"
+  );
+}
 function productForm(p = {}) {
   studio.temp = { ...p };
   popup(
     p.id ? "编辑窗帘" : "添加窗帘",
     field("pname", "款式名称", p.name, "例如 燕麦色雪尼尔", "text", 24) +
       field("code", "产品编号", p.code, "输入门店货号", "text", 30) +
-      '<div class="uploads">' +
-      upload("main", "整幅实拍 *", p.main) +
-      upload("detail", "布料特写", p.detail) +
-      upload("extra", "补充样图", p.extra) +
-      `</div><p>只保存门店商品，勿选顾客照片。首张请选整幅帘，另建议补一张铺满画面的面料特写，每张不超过 ${photoLimitMB} MB。</p>`,
+      productPhotos(p) +
+      `<p>只保存门店商品，勿选顾客照片。首张请选整幅帘，另建议补一张铺满画面的面料特写，每张不超过 ${photoLimitMB} MB。</p>`,
     footer("storeProduct", "保存窗帘"),
   );
 }
@@ -89,11 +95,8 @@ function quick() {
     "现场选布 · 仅本次使用",
     field("pname", "款名", p.name, "可留空", "text", 24) +
       field("code", "货号 / 色号", p.code, "选填", "text", 30) +
-      '<div class="uploads">' +
-      upload("main", "整幅实拍 *", p.main) +
-      upload("detail", "布料特写", p.detail) +
-      upload("extra", "补充样图", p.extra) +
-      `</div><p>本机试挂优先取布料特写。建议补一张只有面料的近照，避免带入背景。换一套布请更新或移除全部旧款参考。每张不超过 ${photoLimitMB} MB。</p>`,
+      productPhotos(p) +
+      `<p>面料模拟优先取布料特写，建议让面料铺满画面。换一套布请更新或移除全部旧款参考。每张不超过 ${photoLimitMB} MB。</p>`,
     footer("useQuick", "用于试装"),
   );
 }

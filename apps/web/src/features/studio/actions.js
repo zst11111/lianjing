@@ -81,6 +81,7 @@ function choose(p) {
   }
   if (!studio.draft.intent && !same(studio.draft.product, p)) {
     delete studio.draft.style.tint;
+    delete studio.draft.style.cutout;
     const sampleRoomActive = studio.draft.room === realRoom && sampleSets[p.id];
     const keepStyle =
       TryOn.available() ||

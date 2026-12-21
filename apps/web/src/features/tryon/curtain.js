@@ -1,4 +1,5 @@
 import { canvas } from "./canvas.js";
+import { cutoutSource } from "./cutout.js";
 import { drawValance, rod } from "./hardware.js";
 import { drops, panelSource, tintPanel } from "./material.js";
 import { drawSheer } from "./sheer.js";
@@ -21,11 +22,15 @@ function hemShadow(c, width, height) {
 // Its position, the room photo and foreground mask are never part of this cache.
 async function curtainLayer(p, style, width, height, curtain) {
   const drop = p.sample && drops[p.id],
-    src = drop ? drop[0] : p.detail || p.main;
+    src = style.cutout ? p.extra : drop ? drop[0] : p.detail || p.main;
   const key = JSON.stringify([width, height, style, p.id, !!p.detail]);
   if (curtain?.key === key && curtain.src === src) return curtain;
   const finish = style.rod || 0;
-  const source = style.sheerOnly ? null : await panelSource(src, p, drop);
+  const source = style.sheerOnly
+    ? null
+    : style.cutout
+      ? await cutoutSource(p)
+      : await panelSource(src, p, drop);
   const sw = source && tintPanel(source, style.tint, drop, finish);
   const margin = Math.ceil(height * 0.08) + 12;
   const layer = canvas(width + 2 * margin, height + 2 * margin),
@@ -67,6 +72,9 @@ async function curtainLayer(p, style, width, height, curtain) {
         folds,
         height / 475,
       );
+    } else if (style.cutout) {
+      // Keep the entire single drop, including any transparent openings.
+      g.drawImage(sw, 0, 0, pw, ph);
     } else {
       // Reuse the entire hanging length, with identical scale on both sides.
       const repeats = Math.max(
@@ -83,7 +91,7 @@ async function curtainLayer(p, style, width, height, curtain) {
         g.restore();
       }
     }
-    if (!sheer && !drop) {
+    if (!sheer && !drop && !style.cutout) {
       const shade = g.createLinearGradient(0, 0, pw, 0);
       for (let j = 0; j < folds; j++) {
         const at = (x, color) => shade.addColorStop((j + x) / folds, color);

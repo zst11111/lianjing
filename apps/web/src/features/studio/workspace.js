@@ -39,6 +39,7 @@ function settingsPanel() {
          .join("")}</div>`
  }
  <div class="line">${studio.draft.intent === 2 ? "" : btn("quick", "up", "现场拍 / 选图", "text")}${btn("detail", "", esc(p.code) + " · 查看实拍", "text muted")}</div>
+ ${panelChoice(p, s)}
  ${TryOn.available() ? '<div class="line"><h2>布帘颜色</h2><small>示意色 · 以实物为准</small></div>' + TryOn.colorRow() : btn("roomGallery", "", "进入样板间选布帘、纱帘和帘头 " + icon("next", 15), "text")}
  <hr><div class="line"><h2>${TryOn.available() ? "布帘样式" : "窗帘样式"}</h2>${TryOn.available() ? "<small>换款保留挂法</small>" : btn("source", "photo", "参考 · " + esc(studio.draft.source.name), "text muted")}</div>
  ${
@@ -61,6 +62,25 @@ function settingsPanel() {
  ${!TryOn.available() && !aligned() ? `<p class="warn" role="status">${hint()}</p>` : ""}
  <div class="line extras">${btn("notes", "pen", studio.draft.note || studio.draft.target !== "主要窗户" ? "查看目标窗与要求" : "指定窗户 / 补充要求", "text")}</div>
  <div id="action">${action()}</div></aside>`;
+}
+function panelChoice(p, s) {
+  if (!TryOn.available() || p.sample || !p.extra) return "";
+  const choices = ["面料模拟", "透明帘片"].map((label, i) => {
+    const active = !!s.cutout === !!i;
+    return btn(
+      "cutout:" + i,
+      "",
+      label,
+      active ? "on" : "",
+      "",
+      'aria-pressed="' + active + '"',
+    );
+  });
+  return (
+    '<div class="setting"><span>布帘来源</span><div class="modes">' +
+    choices.join("") +
+    "</div></div>"
+  );
 }
 function action() {
   if (conflict()) return btn("fix", "", "改为竖直放下", "primary generate");
