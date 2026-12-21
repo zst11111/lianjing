@@ -593,6 +593,91 @@ dialog.calibration {
   text-align: center;
   padding: 4px 12px 12px;
 }
+.referenceBar,
+.lookModes {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 4px 8px;
+}
+.referenceBar button,
+.lookModes button {
+  font-size: 13px;
+  min-height: 36px;
+  padding: 5px 10px;
+}
+.referenceBar small,
+.lookDetails small {
+  font-size: 12px;
+  color: #556961;
+}
+dialog.lookComparison {
+  width: min(95vw, 1020px);
+}
+.lookComparison .lookStage {
+  margin: 0 auto;
+  border-radius: 12px;
+}
+.lookStage .lookLabel {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  background: #142620cc;
+  color: white;
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 26px;
+  width: 26px;
+  text-align: center;
+  border-radius: 7px;
+}
+.lookStage .lookLabel + .lookLabel {
+  left: auto;
+  right: 8px;
+}
+.lookStage:focus-within {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
+.lookModes {
+  margin: 10px 0;
+  gap: 4px;
+}
+.lookModes button {
+  background: #f0f4f1;
+  color: #314941;
+}
+.lookModes button[aria-pressed="true"] {
+  background: var(--green);
+  color: white;
+}
+.lookDetails {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.lookDetails small {
+  display: block;
+}
+@media (max-width: 550px) {
+  .lookDetails {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .referenceBar {
+    gap: 4px;
+  }
+  .lookModes button,
+  .referenceBar button {
+    padding: 5px 7px;
+    font-size: 12px;
+  }
+}
 .viewer:has(.trybar) {
   align-self: stretch;
 }

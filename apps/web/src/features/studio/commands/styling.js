@@ -106,6 +106,7 @@ function handleLocal({ id }) {
 }
 
 function handleNextWindow() {
+  delete studio.draft.reference;
   studio.draft.which =
     ((studio.draft.which || 0) + 1) % studio.draft.layers.frames.length;
   studio.draft.target = "窗户 " + (studio.draft.which + 1);
@@ -113,6 +114,7 @@ function handleNextWindow() {
 }
 
 function handleRetryRoom() {
+  delete studio.draft.reference;
   studio.draft.failed = false;
   TryOn.prepare(studio.draft, render);
   render();

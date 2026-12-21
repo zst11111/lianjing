@@ -11,6 +11,7 @@ import {
   sheerSummary,
 } from "./controls.js";
 import { curtainLayer } from "./curtain.js";
+import { referenceControls } from "./compare.js";
 import { finish, normalize, reference } from "./daylight.js";
 import { measureLight, relight } from "./lighting.js";
 import { mount } from "./mount.js";
@@ -151,6 +152,9 @@ function tools() {
     (studio.draft.failed ? btn("retryRoom", "", "重试", "text") : "") +
     btn("full", "full", "", "round", "放大查看") +
     "</div>" +
+    (mode === 1 && valid() && !conflict()
+      ? referenceControls(studio.draft.reference)
+      : "") +
     '<div class="tryNote" role="status">' +
     esc(info()) +
     "</div>"
@@ -240,6 +244,10 @@ async function paint() {
     }
     c.globalCompositeOperation = "source-over";
     el.dataset.done = "1";
+    for (const button of el
+      .closest(".viewer")
+      .querySelectorAll("[data-needs-preview]"))
+      button.disabled = false;
   } catch {
     if (active()) notify("这次未能显示试挂，请检查窗帘照片。");
   }

@@ -710,8 +710,8 @@
     );
     $("#cards").innerHTML = items.map((p) => {
       const img = lib ? p.main : p.versions[p.index]?.src || p.room;
-      const caption = lib ? p.code + " · " + (p.reference ? "网络实拍" : p.sample ? "示例款" : p.detail ? "含面料细节" : "门店款") : new Date(p.time).toLocaleDateString("zh-CN") + " · " + p.versions.length + " 版" + (p.room === sampleRoom ? " · 示例" : "");
-      return `<article class="panel"><button class="cover" data-do="${lib ? "product" : "load"}:${p.id}"><img src="${localImage(img)}" loading="lazy" alt=""><strong>${esc(lib ? p.name : p.title)}</strong><small>${esc(caption)}</small></button><div class="line">${lib ? btn("select:" + p.id, "", "去试装", "text") + (!p.sample ? btn("edit:" + p.id, "pen", "", "round", "编辑窗帘") : btn("product:" + p.id, "", "详情", "text muted")) : btn("load:" + p.id, "", "打开方案", "text")}${!p.sample ? btn((lib ? "deleteProduct:" : "deletePlan:") + p.id, "trash", "", "round", "删除") : ""}</div></article>`;
+      const caption2 = lib ? p.code + " · " + (p.reference ? "网络实拍" : p.sample ? "示例款" : p.detail ? "含面料细节" : "门店款") : new Date(p.time).toLocaleDateString("zh-CN") + " · " + p.versions.length + " 版" + (p.room === sampleRoom ? " · 示例" : "");
+      return `<article class="panel"><button class="cover" data-do="${lib ? "product" : "load"}:${p.id}"><img src="${localImage(img)}" loading="lazy" alt=""><strong>${esc(lib ? p.name : p.title)}</strong><small>${esc(caption2)}</small></button><div class="line">${lib ? btn("select:" + p.id, "", "去试装", "text") + (!p.sample ? btn("edit:" + p.id, "pen", "", "round", "编辑窗帘") : btn("product:" + p.id, "", "详情", "text muted")) : btn("load:" + p.id, "", "打开方案", "text")}${!p.sample ? btn((lib ? "deleteProduct:" : "deletePlan:") + p.id, "trash", "", "round", "删除") : ""}</div></article>`;
     }).join("") || `<div class="blank">${icon(lib ? "search" : "folder", 36)}<p>${studio.search ? "没有找到匹配项" : lib ? "还没有门店窗帘" : "保存后，方案会显示在这里"}</p>${btn(lib ? "add" : "studio", "", lib ? "添加窗帘" : "返回工作台", "outline")}</div>`;
   }
   function picker() {
@@ -2406,6 +2406,68 @@
     return { layer, margin, key, src };
   }
 
+  // apps/web/src/features/tryon/compare.js
+  function referenceControls(reference2) {
+    const action2 = (op, label2, cls) => btn(op, "", label2, cls, "", "data-needs-preview disabled");
+    return '<div class="referenceBar">' + (reference2 ? action2("compareLooks", "对比 A / B", "primary") + action2("pinLook", "替换 A", "text") + btn("clearLook", "", "清除 A", "text") : action2("pinLook", "固定为 A", "outline") + "<small>再换一款，查看同窗对比</small>") + "</div>";
+  }
+  function makeLook(draft, src) {
+    return {
+      product: draft.product,
+      source: draft.source,
+      style: { ...draft.style },
+      src
+    };
+  }
+  function caption(label2, { product, style: s }) {
+    const options2 = [
+      s.cutout ? "透明帘片" : "",
+      ties[s.tie || 1],
+      openings[s.open || 2],
+      directions[s.side || 1],
+      fittingSummary(s) + sheerSummary(s)
+    ].filter(Boolean);
+    return "<div><strong>" + label2 + " · " + esc(product.name) + " · " + esc(colors[s.tint || 0][0]) + "</strong><small>" + esc(product.code) + " · " + esc(options2.join("，")) + "</small></div>";
+  }
+  function compareLooks(a, b, { width, height }) {
+    const view = (value, label2) => '<button type="button" data-split="' + value + '">' + label2 + "</button>";
+    popup(
+      "同窗对比",
+      '<div class="stage lookStage"><img class="scene" alt="B 当前搭配"><img class="scene split" alt="A 固定搭配"><span class="lookLabel" aria-hidden="true">A</span><span class="lookLabel" aria-hidden="true">B</span><div class="handle">' + icon("compare") + '</div><input type="range" class="slider" min="0" max="100" value="50" aria-label="拖动分界线比较 A 和 B"></div><div class="lookModes">' + view(100, "只看 A") + view(50, "左右对比") + view(0, "只看 B") + '</div><div class="lookDetails">' + caption("A", a) + caption("B", b) + "</div>",
+      btn("close", "", "保留 B", "outline") + btn("restoreLook", "", "恢复 A", "primary"),
+      "lookComparison"
+    );
+    const stage3 = modal.querySelector(".lookStage");
+    stage3.style.aspectRatio = width + "/" + height;
+    stage3.style.maxWidth = (height ? 54 * width / height : 100) + "dvh";
+    const [after, before] = stage3.querySelectorAll("img");
+    after.src = b.src;
+    before.src = a.src;
+    const range = stage3.querySelector("input");
+    const [left, right] = stage3.querySelectorAll(".lookLabel");
+    const switches = modal.querySelectorAll("[data-split]");
+    function update2(value) {
+      range.value = value;
+      range.setAttribute(
+        "aria-valuetext",
+        "左侧 A " + value + "%，右侧 B " + (100 - Number(value)) + "%"
+      );
+      left.hidden = Number(value) < 15;
+      right.hidden = Number(value) > 85;
+      stage3.style.setProperty("--split", value + "%");
+      stage3.querySelector(".handle").hidden = value === "0" || value === "100";
+      for (const button2 of switches) {
+        const selected2 = button2.dataset.split === "50" ? value !== "0" && value !== "100" : button2.dataset.split === value;
+        button2.setAttribute("aria-pressed", String(selected2));
+      }
+    }
+    range.oninput = () => update2(range.value);
+    switches.forEach(
+      (button2) => button2.onclick = () => update2(button2.dataset.split)
+    );
+    update2("50");
+  }
+
   // apps/web/src/features/tryon/lighting.js
   function measureLight({ data, width, height }, [x, y, w, h]) {
     const side = () => ({ sum: 0, count: 0 });
@@ -2682,7 +2744,7 @@
       "",
       "换窗 " + ((studio.draft.which || 0) + 1) + "/" + n,
       "text"
-    ) : "") + (studio.draft.privateRoom && !studio.draft.processing ? btn("calibrate", "", n ? "校准窗区" : "手动框选", "text") : "") + (studio.draft.failed ? btn("retryRoom", "", "重试", "text") : "") + btn("full", "full", "", "round", "放大查看") + '</div><div class="tryNote" role="status">' + esc(info()) + "</div>";
+    ) : "") + (studio.draft.privateRoom && !studio.draft.processing ? btn("calibrate", "", n ? "校准窗区" : "手动框选", "text") : "") + (studio.draft.failed ? btn("retryRoom", "", "重试", "text") : "") + btn("full", "full", "", "round", "放大查看") + "</div>" + (mode === 1 && valid() && !conflict() ? referenceControls(studio.draft.reference) : "") + '<div class="tryNote" role="status">' + esc(info()) + "</div>";
   }
   function stage() {
     return `<img class="scene" src="${localImage(studio.draft.room)}" alt="房间原图"><canvas class="scene" id="localView" aria-label="本次试挂"></canvas><span class="tag">${studio.draft.privateRoom ? "实拍 · 仅本次使用" : "样板间"}${studio.draft.layerView === 3 ? " · 单看纱帘" : valid() && !conflict() && (studio.draft.layerView ?? 1) === 1 ? " · 试挂示意" : ""}</span>`;
@@ -2759,6 +2821,8 @@
       }
       c.globalCompositeOperation = "source-over";
       el.dataset.done = "1";
+      for (const button2 of el.closest(".viewer").querySelectorAll("[data-needs-preview]"))
+        button2.disabled = false;
     } catch {
       if (active()) notify("这次未能显示试挂，请检查窗帘照片。");
     }
@@ -3212,11 +3276,13 @@
     render();
   }
   function handleNextWindow() {
+    delete studio.draft.reference;
     studio.draft.which = ((studio.draft.which || 0) + 1) % studio.draft.layers.frames.length;
     studio.draft.target = "窗户 " + (studio.draft.which + 1);
     render();
   }
   function handleRetryRoom() {
+    delete studio.draft.reference;
     studio.draft.failed = false;
     TryOn.prepare(studio.draft, render);
     render();
@@ -3274,8 +3340,10 @@
       ![
         studio.draft.product,
         studio.draft.source,
+        studio.draft.reference?.product,
+        studio.draft.reference?.source,
         ...studio.draft.versions.flatMap((x) => [x.product, x.source])
-      ].some((x) => x.id === id),
+      ].some((x) => x?.id === id),
       "本次接待正在使用这款窗帘，请结束后再删除"
     );
     if (confirm("确定从门店库删除此款？")) {
@@ -3312,7 +3380,9 @@
   }
   function handleEdit({ id, product }) {
     requireIt(
-      !studio.draft.versions.some(
+      ![studio.draft.reference?.product, studio.draft.reference?.source].some(
+        (x) => x?.id === id
+      ) && !studio.draft.versions.some(
         (v) => [v.product.id, v.source.id].includes(id)
       ),
       "本次试装正在使用该款，请结束接待后编辑"
@@ -3394,6 +3464,33 @@
   function handleReview() {
     review();
   }
+  function currentLook() {
+    requireIt(
+      (studio.draft.layerView ?? 1) === 1 && $("#localView")?.dataset.done,
+      "请等待整套试挂完成"
+    );
+    return makeLook(studio.draft, TryOn.full());
+  }
+  function pinLook() {
+    studio.draft.reference = currentLook();
+    render();
+    notify("已固定 A，换款或换色后点「对比 A / B」");
+  }
+  function clearLook() {
+    delete studio.draft.reference;
+    render();
+  }
+  function restoreLook() {
+    const draft = studio.draft;
+    const a = draft.reference;
+    if (!a) return;
+    draft.product = a.product;
+    draft.source = a.source;
+    draft.style = { ...a.style };
+    changed();
+    modal.close();
+    render();
+  }
   function handleInspect({ id }) {
     inspect(+id);
   }
@@ -3432,6 +3529,10 @@
     await exportImage(op === "share", +id);
   }
   var reviewCommands = {
+    pinLook,
+    clearLook,
+    restoreLook,
+    compareLooks: () => compareLooks(studio.draft.reference, currentLook(), $("#localView")),
     selection: handleReview,
     review: handleReview,
     inspect: handleInspect,
@@ -3567,6 +3668,7 @@
       studio.temp.frame
     );
     draft.failed = false;
+    delete draft.reference;
     draft.layerView = 1;
     studio.dirty = true;
     modal.close();

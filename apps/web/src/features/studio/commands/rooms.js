@@ -25,6 +25,7 @@ function saveFrame() {
     studio.temp.frame,
   );
   draft.failed = false;
+  delete draft.reference;
   draft.layerView = 1;
   studio.dirty = true;
   modal.close();

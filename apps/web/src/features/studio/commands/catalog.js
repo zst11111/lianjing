@@ -27,8 +27,10 @@ async function handleDeleteProduct({ id }) {
     ![
       studio.draft.product,
       studio.draft.source,
+      studio.draft.reference?.product,
+      studio.draft.reference?.source,
       ...studio.draft.versions.flatMap((x) => [x.product, x.source]),
-    ].some((x) => x.id === id),
+    ].some((x) => x?.id === id),
     "本次接待正在使用这款窗帘，请结束后再删除",
   );
   if (confirm("确定从门店库删除此款？")) {
@@ -76,9 +78,12 @@ function handleFilter({ id }) {
 
 function handleEdit({ id, product }) {
   requireIt(
-    !studio.draft.versions.some((v) =>
-      [v.product.id, v.source.id].includes(id),
-    ),
+    ![studio.draft.reference?.product, studio.draft.reference?.source].some(
+      (x) => x?.id === id,
+    ) &&
+      !studio.draft.versions.some((v) =>
+        [v.product.id, v.source.id].includes(id),
+      ),
     "本次试装正在使用该款，请结束接待后编辑",
   );
   productForm(product);
