@@ -21,6 +21,11 @@ try {
     const list = Object.keys(files).map((f) =>
       f.slice(paths.archiveRoot.length + 1),
     );
+    assert.equal(
+      list.includes("brife.md"),
+      dev,
+      "单店需求文档仅随开发源码分发",
+    );
     assert.deepEqual(
       list.filter((f) => f.includes(".env")),
       dev ? [".env.example"] : [],
