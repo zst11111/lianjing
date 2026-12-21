@@ -1,6 +1,6 @@
 const { chromium } = require('playwright-core');
 const assert = require('node:assert/strict'),
-  { pathToFileURL } = require('node:url');
+  { offlineURL } = require('../../scripts/paths.cjs');
 let browser;
 (async () => {
   browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || 'chrome', headless: true });
@@ -10,7 +10,7 @@ let browser;
       .locator('[data-do="' + a + '"]')
       .first()
       .click({ timeout: 5000 });
-  await page.goto(pathToFileURL('../帘境-v0.5-场景试装.html').href);
+  await page.goto(offlineURL);
   await page.waitForSelector('[data-do="select:ref0"]');
   const check = async (key) => {
     const actual = await page.evaluate(async () => {

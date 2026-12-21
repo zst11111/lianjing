@@ -3,11 +3,13 @@ const { createServer } = require('node:http');
 const { once } = require('node:events');
 const fs = require('node:fs'),
   assert = require('node:assert/strict'),
-  { pathToFileURL } = require('node:url');
-let page, br;
+  { offlineURL } = require('../../scripts/paths.cjs');
+let page, br, database;
 const server = createServer();
 (async () => {
-  const home = fs.mkdtempSync('test-results/catalog-');
+  const { testDatabase } = await import('../database.mjs');
+  database = await testDatabase();
+  const { catalog, home } = database;
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
   const { port } = server.address();
@@ -20,7 +22,7 @@ const server = createServer();
   });
   // Bind our own port before issuing any test writes. Never reuse a running store.
   const { createHandler } = await import('../../server/handler.mjs');
-  server.on('request', createHandler({ port, home, root: 'public' }));
+  server.on('request', createHandler({ port, catalog, root: 'public' }));
   const requests = [],
     folder = 'public/samples/';
   assert.deepEqual(await (await fetch(endpoint + 'api/status')).json(), { app: 'lianjing' });
@@ -218,6 +220,7 @@ const server = createServer();
   await click('end');
   assert.equal(await page.locator('.version').count(), 3);
   assert(!fs.existsSync(home + '/store.json'));
+  assert.deepEqual(await catalog.read(), { products: [], plans: [], revision: 0 });
   assert(
     await page.evaluate(
       () =>
@@ -245,7 +248,9 @@ const server = createServer();
   await up('main', 'b183.jpg');
   await click('storeProduct');
   await page.getByText('紫色花帘', { exact: true }).waitFor();
-  const saved = JSON.parse(fs.readFileSync(home + '/store.json', 'utf8'));
+  const saved = await catalog.read();
+  const photo = endpoint + saved.products[0].main.slice(1);
+  assert.equal((await fetch(photo)).status, 200);
   assert.equal(saved.plans.length, 0);
   assert.equal(saved.products.length, 1);
   assert(!JSON.stringify(saved).includes('沙发旁'));
@@ -257,7 +262,8 @@ const server = createServer();
   await page.locator('dialog #cards .blank').waitFor();
   assert.equal(await page.locator('dialog #cards article').count(), 0);
   assert.equal(await page.inputValue('#search'), 'P-12');
-  assert.deepEqual(JSON.parse(fs.readFileSync(home + '/store.json', 'utf8')).products, []);
+  assert.deepEqual((await catalog.read()).products, []);
+  assert.equal((await fetch(photo)).status, 404);
   await click('close');
   await click('quick');
   await up('main', 'a85.jpg');
@@ -270,7 +276,7 @@ const server = createServer();
   await click('close');
   assert.deepEqual(requests, [endpoint + 'api/state', endpoint + 'api/state']);
   console.log('local-only UI, upload privacy, samples and catalog OK');
-  await page.goto(pathToFileURL('../帘境-v0.5-场景试装.html').href, { timeout: 30000 });
+  await page.goto(offlineURL, { timeout: 30000 });
   await click('source');
   await click('pickSource');
   await click('setSource:ref1');
@@ -330,4 +336,5 @@ const server = createServer();
     server.close();
     server.closeAllConnections();
     await br?.close();
+    await database?.close();
   });

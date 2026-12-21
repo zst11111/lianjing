@@ -1,22 +1,67 @@
-# 帘境 v0.5 开发与维护
+# 帘境 v0.5
 
-门店操作见[使用说明](./使用说明.md)。本次整理保留现有界面、数据格式及启动方式。两种发行版共用一份前端源码。
+帘境是面向窗帘门店的试装应用。可以用预设样板间或房间实拍预览布帘、纱帘与配件。门店版可在局域网内共享商品库，单文件版可离线使用。两种版本共用一份前端源码，顾客实拍和试装记录仅保留在当前页面。
 
-项目目录 `LianJing-v05` 使用「帘境」的拼音和版本号，`v05` 对应 v0.5。目录名用于区分开发版本，界面上显示「帘境」。
+[门店使用说明](docs/使用说明.md) · [开发指南](docs/开发指南.md) · [离线识别](docs/离线识别说明.md) · [实拍素材来源](docs/实拍素材来源.md) · [示例素材](docs/示例素材.md)
 
-## 运行与交付
+## 快速启动
 
-| 使用场景 | 入口 | 数据位置 |
+Windows x64 安装 Node.js 22 或更高版本。解压门店包后双击 **启动帘境.cmd**。从 GitHub 源码首次启动，先在根目录运行以下命令，然后打开 [本机工作台](http://127.0.0.1:4289/)。
+
+```sh
+npm ci --ignore-scripts
+npm start
+```
+
+Windows x64 门店包附带 PostgreSQL 18 及运行依赖。首次启动会初始化本机数据库，可能需要几十秒。手机和平板通过电脑端生成的配对码连接。请在启动窗口按 Ctrl+C 停止服务。
+
+单文件版可直接打开 `dist/帘境-v0.5-场景试装.html`。首次从源码生成该文件时，按下方开发步骤安装依赖并运行 `npm run build`。离线页刷新后会丢失当前内容。
+
+## 本机配置
+
+不创建 `.env` 也能启动。需要自定义端口或数据目录时，在根目录将 [.env.example](.env.example) 复制为 `.env`。已有配置请直接编辑，修改后重启服务。PowerShell 首次配置可用以下命令。
+
+```powershell
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
+```
+
+| 变量 | 默认值 | 用途 |
 | --- | --- | --- |
-| 单机离线试装 | 双击「帘境-v0.5-场景试装.html」 | 当前页面内存，刷新即清空 |
-| 门店电脑 | 在门店包目录双击「启动帘境.cmd」，或运行 `node server.mjs` | 默认 `data/store.json` 与 `data/photos/`，只保存门店商品 |
-| 手机和平板 | 在门店电脑页面开启连接，按提示配对 | 共享门店商品，各设备的顾客照片仅留在本机当前页面 |
+| `LIANJING_PORT` | `4289` | 门店服务端口，取值 1 到 65535 |
+| `LIANJING_DATA` | `./data` | 本机数据库、密钥和旧版导入目录，相对路径从项目根目录计算 |
+| `DATABASE_URL` | 空 | 留空自动启动本机 PostgreSQL，填写后使用指定的独立 PostgreSQL 数据库 |
+| `DEEPSEEK_API_KEY` | 空 | 预留的服务端分析密钥 |
+| `IMAGE_API_KEY`、`IMAGE_ENDPOINT`、`IMAGE_MODEL` | 空 | 预留的图像服务密钥、地址和模型 |
 
-门店运行使用 Node.js 22 或以上，随包附带前端构建结果、本地识别程序与二维码组件。默认监听本机 4289 端口。可用 `LIANJING_DATA` 指定门店数据目录，用 `LIANJING_PORT` 指定端口。升级到新的解压目录时，先备份旧目录的 `data`，再让新服务使用同一份门店数据。避免两个服务同时写同一目录。
+系统环境变量优先于 `.env`。当前版本在设备上完成识别，填写预留变量不会启用云端分析、上传照片或生成图片。Git 仅收录根目录的 `.env.example` 模板，密钥只放在本机 `.env` 或系统环境变量中。请勿把真实配置写入 `src/`、`public/` 或模板。
 
-## 开发命令
+## PostgreSQL 商品库
 
-使用 Node.js 24 或 22.13 以上的 22.x 版本。在包含本文件和 `package.json` 的目录执行命令。首次开发安装按锁文件下载依赖。浏览器测试使用本机 Chrome，可通过 `BROWSER_CHANNEL` 指定 Playwright 支持的浏览器通道，例如 `msedge`。
+数据库表见 [server/schema.sql](server/schema.sql)。商品信息与顺序记录在 `lianjing_products`，上传的商品图以二进制保存在 `lianjing_photos`，`lianjing_catalog` 维护并发编辑版本号。内置样片仍从 `public/samples/` 读取。单文件离线版继续使用临时内存。
+
+- **本机模式** 默认使用 `data/postgres/`，仅监听 127.0.0.1 的动态端口。随机生成的 `data/postgres.key` 用于本机认证。Windows x64 使用随依赖安装的 PostgreSQL 18。其他系统在本机模式和自动化测试中需要把 `initdb`、`pg_ctl` 放入 PATH，以普通用户运行。
+- **独立数据库** 先准备专用空数据库，给应用账号建表和读写权限。在本机 `.env` 设置 `DATABASE_URL=postgresql://用户名:密码@主机:5432/数据库名`，特殊字符需要 URL 编码。服务会自动建表，连接失败会停止启动。切换连接串不会自动同步两套 PostgreSQL 数据。不要将真实连接串写入模板。
+- **升级旧 JSON 库** 停止旧服务，备份旧版 `store.json` 和 `photos/`，将 `LIANJING_DATA` 指向包含它们的目录。首次正常启动空的本机库时自动导入。独立库需显式执行 `npm run db:import`，门店包可用 `node server.mjs --import`。导入会校验商品字段和图片，拒绝包含接待记录的旧库或已使用的目标库。原文件保留，之后只写 PostgreSQL。
+- **检查与备份** 先停止本机服务，执行 `npm run db:check` 或 `node server.mjs --check-db` 可初始化表并查看数据库版本和商品数。备份本机库时，确认服务正常退出后完整备份数据目录及密钥，恢复时使用相同 PostgreSQL 主版本。独立库使用其自身备份机制。自定义数据目录建议放在仓库外。
+
+## 目录结构
+
+| 路径 | 内容 |
+| --- | --- |
+| `src/` | 前端入口 `main.js`，按商品、接待、房间、试装和界面等功能组织 |
+| `server.mjs`、`server/` | Node.js 启动入口、配置、请求处理、商品存储、媒体校验与局域网配对 |
+| `shared/` | 前后端共用的商品字段与图片限制 |
+| `public/` | 门店页面、`styles/` 样式、`rooms/` 与 `samples/` 素材、识别程序和构建后的 `app.js` |
+| `assets/offline/` | 离线打包时使用的压缩样片 |
+| `vendor/qr/` | 随门店包分发的二维码组件及许可 |
+| `scripts/` | 构建、打包及共用的产物路径 |
+| `tests/unit/`、`tests/browser/` | 单元测试和浏览器回归测试 |
+| `docs/` | 门店操作、开发指南、素材来源及第三方许可说明 |
+| `data/`、`test-results/`、`dist/` | 本机数据、测试结果和发行物，均由 Git 忽略 |
+
+## 开发与发布
+
+开发建议使用 Node.js 24 或 22.13 以上的 22.x 版本。浏览器测试默认使用本机 Chrome，可用系统环境变量 `BROWSER_CHANNEL=msedge` 切换到 Edge。
 
 ```sh
 npm ci --ignore-scripts
@@ -26,54 +71,13 @@ npm start
 
 | 命令 | 用途 |
 | --- | --- |
-| `npm run format` | 统一源码格式，跳过运行数据、第三方文件和构建结果 |
-| `npm run check` | Prettier 格式校验及 ESLint 静态检查 |
-| `npm test` | Node 单元测试，覆盖接待隔离、样式、场景几何、商品库与设备配对 |
-| `npm run build` | 检查前端循环依赖，生成 `public/app.js` 和上一级的离线 HTML |
-| `npm run test:e2e` | 对已构建版本进行七组浏览器测试，截图和隔离的测试库写在 `test-results/` |
-| `npm run verify` | 依次检查格式与代码、运行单测、构建并运行全部浏览器测试 |
-| `npm run package` | 重新构建并在上一级生成门店包和开发源码包，解压比对文件内容 |
+| `npm run format`、`npm run check` | 格式化源码，或执行 Prettier 与 ESLint 检查 |
+| `npm test` | 运行 Node.js 单元测试 |
+| `npm run build` | 检查前端循环依赖，生成 `public/app.js` 和 `dist/` 下的离线 HTML |
+| `npm run test:e2e` | 对已构建版本运行七组浏览器测试，截图和隔离商品库写入 `test-results/` |
+| `npm run verify` | 依次执行静态检查、单元测试、构建与浏览器测试 |
+| `npm run package` | 重新构建，生成门店版和源码版 ZIP，并解压逐文件校验 |
 
-修改前端源码后重新执行 `npm run build` 并重新打开预览。先结束正在进行的试装，刷新会清空当前接待。门店端修改后重启服务。浏览器测试在本机申请临时端口，并在 `test-results/` 中创建独立的商品库。只验证某一项可运行 `node tests/run.mjs sheer`，其他名称见下表。
+修改前端后执行 `npm run build`，将更新后的 `public/app.js` 与源码一起提交。修改门店服务后重启。刷新页面前请先结束当前接待。
 
-## 代码地图
-
-| 位置 | 职责与入口 |
-| --- | --- |
-| `src/main.js` | 页面初始化、全局事件、退出时清理当前接待 |
-| `src/domain/` | 初始数据、样片定义与样式联动。新增选择规则从 `styles.js` 的 `updateStyle` 开始 |
-| `src/studio/` | `session.js` 管理当前接待，`workspace.js` 输出工作台，`dispatch.js` 按操作名分发给 `commands/` 下的五组处理函数 |
-| `src/rooms/` | `layout.js` 定义风格、窗框和墙脚，`assets.js` 载入图片，`scene.js` 绘制，`editor.js` 处理拖动、撤销和提交 |
-| `src/tryon/` | 商品素材处理、窗区定位、布帘、纱帘、罗马杆、帘头和前景合成 |
-| `src/catalog/` | 商品表单、列表、门店请求和多设备编辑冲突处理 |
-| `shared/catalog.mjs` | 前端与门店服务共用的商品字段、照片字段和单张图片大小上限 |
-| `src/platform/assets.js` | 统一解析离线内嵌素材、门店资源路径及本地识别 Worker |
-| `src/ui/` | 公共控件、设备弹窗、选款清单与样片对比 |
-| `public/` | 页面、配对页、样式、房间素材、商品素材和识别程序。只修改源文件，`app.js` 由构建生成 |
-| `server.mjs`、`server/`、`lan.mjs` | 启动、请求处理、商品存储、图片校验和局域网配对 |
-| `assets/offline/` | 按原名优先使用的离线压缩样片。替换原始 PNG 时同步更新对应 JPG，或移除该压缩副本 |
-| `scripts/`、`tests/` | 构建、发行、单元测试与浏览器验收 |
-
-## 更改试装逻辑
-
-1. 在 `tryon/options.js` 维护可选颜色、配件和款式，在 `controls.js` 更新可见控件与清单文案。现有选项序号同时供样片映射与测试使用，增加选项时核对索引。
-2. 控件通过 `data-do` 触发命令。由 `studio/actions.js` 调用样式规则，更新后重新绘制。布帘颜色使用 `tint`，纱帘使用 `sheerTint`。帘头的 `valanceTint` 为空时跟随布帘，数字 0 明确选择原色。
-3. `preview.js` 取房间、窗区与遮罩，`mount.js` 计算统一帘顶和高度，`curtain.js` 合成透明帘层。材质、纱帘、杆件和帘头分别由 `material.js`、`sheer.js`、`hardware.js` 绘制。单看纱帘只切换视图。放大时将帘层与当前显示的底图合成。
-4. 录入商品只允许编号、名称、货号和三类商品图。顾客实拍、识别遮罩、试装图及备注不能提交或持久化。使用合成样板间或授权测试图写测试，避免在截图、日志和包内留下顾客资料。
-
-## 试挂校色
-
-`daylight.js` 从房间和原始帘片分别估计白平衡和明暗范围。房间取样时排除窗区和前景，布料的调整幅度受限，防止把商品本色当作光源色。布料校正先于试色。`lighting.js` 按窗边的亮度分布处理帘层副本。两层在显示前使用相同的线性变换和偏移，保留透明度，半透明纱帘合成后的颜色与整图调色保持一致。
-
-已校色的房间画布只在本次接待内复用。换窗时按窗区选择光照参数，换布时不重算背景。回到原图或分层时使用原始房间，结束接待或离开页面时由 `TryOn.stop()` 清空临时画布引用。
-
-## 回归与发布
-
-| 浏览器套件 | 验证范围 |
-| --- | --- |
-| `presets`、`rooms` | 预制样片切换、桌面拖动、触屏、窗型、撤销和恢复 |
-| `privacy` | 门店与离线实拍、商品增删、选款弹窗刷新、网络请求、接待结束、页面离开时清理临时上传及手机布局 |
-| `stripe` | 同一房间中帘顶、下摆、花边、全闭中缝和放大预览 |
-| `tint`、`trim`、`sheer` | 颜色还原、配件、独立帘头色、纱帘款式和单独预览 |
-
-发布前运行 `npm run verify`，通过后运行 `npm run package`。发行包按清单收录，排除 `node_modules/`、`data/`、`test-results/` 和环境变量文件。门店包不依赖 npm 开发工具。二维码代码和本地识别程序沿用原许可，来源见[实拍素材来源](./实拍素材来源.md)及[离线识别说明](./离线识别说明.md)。
+发布前运行 `npm run verify`，通过后运行 `npm run package`。所有发行物统一写入项目内的 `dist/`。请在 Windows x64 上制作门店包。门店包仅附带锁文件列出的运行依赖，使用说明位于包内 `docs/使用说明.md`。开发源码包附带空白配置模板，排除 `node_modules/`。两个包均不收录本机 `.env`、门店数据或测试结果。

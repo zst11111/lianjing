@@ -1,4 +1,4 @@
-// Shared by the browser bundle and the dependency-free store server.
+// Shared by the browser bundle and the store server.
 export const photoLimitMB = 15;
 export const photoLimitBytes = photoLimitMB * 1024 * 1024;
 export const imageKeys = ['main', 'detail', 'extra'];

@@ -1,7 +1,7 @@
-const { pathToFileURL } = require('node:url');
+const { offlineURL } = require('../../scripts/paths.cjs');
 async function setup(br) {
   const p = await br.newPage({ viewport: { width: 1240, height: 900 } });
-  await p.goto(pathToFileURL('../帘境-v0.5-场景试装.html').href);
+  await p.goto(offlineURL);
   const click = (a) =>
     p
       .locator('[data-do="' + a + '"]')

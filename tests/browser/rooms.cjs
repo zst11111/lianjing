@@ -1,7 +1,7 @@
 const { chromium } = require('playwright-core');
 const fs = require('node:fs'),
   assert = require('node:assert/strict'),
-  { pathToFileURL } = require('node:url');
+  { offlineURL } = require('../../scripts/paths.cjs');
 let page, br;
 (async () => {
   br = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || 'chrome', headless: true });
@@ -16,7 +16,7 @@ let page, br;
   const el = (a) => page.locator('[data-do="' + a + '"]').first();
   const click = (a) => el(a).click();
 
-  await page.goto(pathToFileURL('../帘境-v0.5-场景试装.html').href, { timeout: 40000 });
+  await page.goto(offlineURL, { timeout: 40000 });
   await el('roomGallery').waitFor();
   const shot4 = async (n) => page.screenshot({ path: 'test-results/roomv5-' + n + '.png' });
   await click('roomGallery');
@@ -109,7 +109,7 @@ let page, br;
     errors.push(e);
   });
   page.on('dialog', (d) => d.accept());
-  await page.goto(pathToFileURL('../帘境-v0.5-场景试装.html').href, { timeout: 30000 });
+  await page.goto(offlineURL, { timeout: 30000 });
   await click('roomGallery');
   await click('rs:style-cream');
   await click('rs:start-cream-0');

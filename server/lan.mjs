@@ -1,7 +1,7 @@
 import http from 'node:http';
 import { networkInterfaces } from 'node:os';
 import { randomBytes, randomInt } from 'node:crypto';
-import QRCode from './qr/index.js';
+import QRCode from '../vendor/qr/index.js';
 const privateIP = /^(?:192\.168\.|10\.|172\.(?:1[6-9]|2\d|3[01])\.)/;
 function candidates() {
   const entries = Object.entries(networkInterfaces()).flatMap(([name, items]) =>

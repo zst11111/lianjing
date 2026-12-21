@@ -1,18 +1,39 @@
-# 本机依赖与工具缓存
+# Node.js 依赖与本地缓存
 node_modules/
 .npm/
 .cache/
 .eslintcache
 .prettier-cache
+.node_repl_history
 
-# 门店资料与顾客上传，包括在项目内自定义的门店数据目录
+# 仅根目录的空白配置模板可提交
+.env*
+*.env
+*.env.*
+!/.env.example
+.npmrc
+secrets/
+*.key
+*.pem
+*.p12
+*.pfx
+*.crt
+
+# 门店资料、上传和备份
 data/
+postgres/
+*.dump
+*.sql.gz
 store.json
+store.json.*
 photos/
 uploads/
 private/
+backups/
 *.sqlite
 *.sqlite3
+*.sqlite-*
+*.db
 
 # 拍摄原图默认留在本机，仅收录应用自带的公开素材
 *.[jJ][pP][gG]
@@ -27,17 +48,6 @@ private/
 !/public/samples/*.jpg
 !/public/samples/*.png
 
-# 本机配置和密钥
-.env
-.env.*
-!.env.example
-!.env.sample
-.npmrc
-*.key
-*.pem
-*.p12
-*.pfx
-
 # 测试数据、浏览器报告和日志
 test-results/
 playwright-report/
@@ -46,7 +56,7 @@ coverage/
 logs/
 *.log
 
-# 保留可直接启动的 public/app.js 和离线识别组件
+# 发行物和临时文件。保留 public/app.js 及本地识别组件以支持直接启动
 dist/
 build/
 *.zip
@@ -64,3 +74,4 @@ tmp/
 .DS_Store
 Thumbs.db
 Desktop.ini
+*.code-workspace

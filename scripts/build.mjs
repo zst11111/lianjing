@@ -1,10 +1,9 @@
 import { build } from 'esbuild';
-import { readFileSync, writeFileSync, readdirSync, existsSync, renameSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import { readFileSync, writeFileSync, readdirSync, existsSync, renameSync, mkdirSync } from 'node:fs';
+import { root, dist, offlineFile } from './paths.cjs';
 import { join, extname } from 'node:path';
 import { strict as assert } from 'node:assert';
 
-const root = fileURLToPath(new URL('../', import.meta.url));
 const pub = join(root, 'public');
 const read = (name) => readFileSync(join(pub, name), 'utf8');
 const imageTypes = { '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.png': 'image/png' };
@@ -55,7 +54,7 @@ const escapeScript = (text) => text.replace(/<\/script/gi, '<\\/script');
 const html = read('index.html')
   .replace('href="/mark.svg"', () => 'href="' + images['/mark.svg'] + '"')
   .replace(
-    /<link rel="stylesheet" href="\/([\w.-]+)"\s*\/?>/g,
+    /<link rel="stylesheet" href="\/(styles\/[\w.-]+\.css)"\s*\/?>/g,
     (_, file) => '<style>' + read(file) + '</style>',
   )
   .replace('<script defer src="/app.js"></script>', '')
@@ -77,6 +76,7 @@ function publish(file, content) {
   writeFileSync(file + '.tmp', content);
   renameSync(file + '.tmp', file);
 }
+mkdirSync(dist, { recursive: true });
 publish(join(pub, 'app.js'), bundle);
-publish(join(root, '../帘境-v0.5-场景试装.html'), html);
+publish(offlineFile, html);
 console.log('已构建', visited.size, '个模块和', Object.keys(images).length, '个离线素材');

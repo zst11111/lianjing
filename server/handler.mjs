@@ -1,8 +1,9 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join, extname } from 'node:path';
 import { photo, sample, check } from './media.mjs';
-import { createCatalog } from './catalog.mjs';
-import { createSharing } from '../lan.mjs';
+import { createSharing } from './lan.mjs';
+const joinFiles = ['/styles/style.css', '/styles/mobile.css', '/mark.svg', '/join.js', '/join.html'];
+const publicFiles = [...joinFiles, '/', '/app.js', '/segment-worker.js', '/styles/rooms.css'];
 const jpgType = 'image/jpeg';
 const types = {
   '.png': 'image/png',
@@ -15,8 +16,7 @@ const types = {
 };
 types['.jpg'] = jpgType;
 
-export function createHandler({ port, root, home }) {
-  const catalog = createCatalog(home);
+export function createHandler({ port, root, catalog }) {
   const host = '127.0.0.1:' + port;
   const sharing = createSharing(port, handleRequest);
   async function handleRequest(req, res, remote = false) {
@@ -45,32 +45,26 @@ export function createHandler({ port, root, home }) {
       if (remote && path === '/api/sharing') return json({ error: '请在门店电脑上操作' }, 403);
       if (isGuest && !joining) {
         if (req.method === 'GET' && path === '/') path = '/join.html';
-        if (!['/style.css', '/mobile.css', '/mark.svg', '/join.js', '/join.html'].includes(path))
-          return json({ error: '请在电脑端重新获取配对码' }, 401);
+        if (!joinFiles.includes(path)) return json({ error: '请在电脑端重新获取配对码' }, 401);
       }
       if (req.method === 'GET') {
-        if (path === '/api/state') return json({ ...catalog.read(), remote });
+        if (path === '/api/state') return json({ ...(await catalog.read()), remote });
         if (path === '/api/sharing') return json(sharing.status());
+        if (photo.test(path)) {
+          const bin = await catalog.readPhoto(path);
+          if (!bin) return json({ error: '文件不存在' }, 404);
+          res.setHeader('Content-Type', types[extname(path)]);
+          return res.end(bin);
+        }
         if (path === '/api/status') return json({ app: 'lianjing' });
         if (
-          path === '/' ||
-          [
-            '/style.css',
-            '/mobile.css',
-            '/app.js',
-            '/segment-worker.js',
-            '/rooms.css',
-            '/mark.svg',
-            '/join.html',
-            '/join.js',
-          ].includes(path) ||
+          publicFiles.includes(path) ||
           /^\/rooms\/(?:(?:cream|modern|orient|french|loft|nordic|outside)\.jpg|(?:seat|items)\.png)$/.test(
             path,
           ) ||
-          sample.test(path) ||
-          photo.test(path)
+          sample.test(path)
         ) {
-          const file = join(photo.test(path) ? home : root, path === '/' ? 'index.html' : path);
+          const file = join(root, path === '/' ? 'index.html' : path);
           if (!existsSync(file)) return json({ error: '文件不存在' }, 404);
           if (sample.test(path)) res.setHeader('Cache-Control', 'private, max-age=3600');
           if (path === '/segment-worker.js')
@@ -116,13 +110,13 @@ export function createHandler({ port, root, home }) {
         return json({ ok: true });
       }
       if (path === '/api/sharing') return json(await sharing.action(data));
-      if (path === '/api/state') return json(catalog.commit(data));
+      if (path === '/api/state') return json(await catalog.commit(data));
       json({ error: '未找到' }, 404);
     } catch (e) {
       json(
         {
           error: e.code
-            ? '本地文件读写失败，请检查文件和磁盘空间'
+            ? '商品库或文件读取失败，请检查数据库连接和存储空间'
             : e instanceof SyntaxError
               ? '返回数据格式错误'
               : e.message,
