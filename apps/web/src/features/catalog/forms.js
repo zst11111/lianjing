@@ -22,7 +22,7 @@ function productPhotos(p) {
     upload("main", "整幅实拍 *", p.main) +
     upload("detail", "布料特写", p.detail) +
     upload("extra", "补充样图", p.extra) +
-    "</div><p>有透明帘片时，请在补充样图放入左侧单片 PNG，保留完整帘长，不含杆和帘头。</p>"
+    "</div><p>请正对窗户拍全帘顶、左右两片和下摆，避免家具遮挡。单片透明 PNG 可放在补充样图中，保留完整帘长，不含杆和帘头。</p>"
   );
 }
 function productForm(p = {}) {

@@ -1,87 +1,63 @@
 import { uid } from "../../utils/id.js";
 import { defaults } from "./styles.js";
 
-const realSources = [
-  {
-    id: "b183",
-    name: "酒红拼花",
-    author: "Zohasheikh",
-    cc: "CC BY-SA 4.0",
-    license: "https://creativecommons.org/licenses/by-sa/4.0/",
-    url: "https://commons.wikimedia.org/wiki/File:Traditional_Indian_Red_Curtains.jpg",
-    note: "挂环、叶纹横带与几何织边。仅拍到上半幅，样片下摆为示意。",
-    main: "/samples/b183.jpg",
-  },
-  {
-    id: "a85",
-    name: "橄榄花影",
-    author: "JIP",
-    cc: "CC BY-SA 4.0",
-    license: "https://creativecommons.org/licenses/by-sa/4.0/",
-    url: "https://commons.wikimedia.org/wiki/File:Curtains_at_Alpen_Adria_Stadthotel.jpg",
-    note: "酒店阳台门的花卉外帘与白纱。注意花型大小及原图的暖光。",
-    main: "/samples/a85.jpg",
-  },
-  {
-    id: "a120",
-    name: "青黛连菱",
-    author: "Øyvind Holmstad",
-    cc: "CC BY-SA 4.0",
-    license: "https://creativecommons.org/licenses/by-sa/4.0/",
-    url: "https://commons.wikimedia.org/wiki/File:Gardiner_gr%C3%B8nn_B_W.JPG",
-    note: "深青色连续菱纹。附同款远景，可检查图案的疏密。",
-    main: "/samples/a120.jpg",
-  },
-  {
-    id: "a119",
-    name: "青黛连菱 · 远景",
-    author: "Øyvind Holmstad",
-    cc: "CC BY-SA 4.0",
-    license: "https://creativecommons.org/licenses/by-sa/4.0/",
-    url: "https://commons.wikimedia.org/wiki/File:Gardiner_gr%C3%B8nn_A_W.JPG",
-    note: "同款窗帘的另一视角。",
-    main: "/samples/a119.jpg",
-  },
-  {
-    id: "b178",
-    name: "素色叶脉",
-    author: "Øyvind Holmstad",
-    cc: "CC BY-SA 4.0",
-    license: "https://creativecommons.org/licenses/by-sa/4.0/",
-    url: "https://commons.wikimedia.org/wiki/File:Stuegardiner_med_l%C3%B8vm%C3%B8nster_W.JPG",
-    note: "叶片线条与透光纹理的近照。",
-    main: "/samples/b178.jpg",
-  },
-  {
-    id: "b31",
-    name: "彩蝶薄纱",
-    author: "Fr Maxim Massalitin",
-    cc: "CC BY-SA 2.0",
-    license: "https://creativecommons.org/licenses/by-sa/2.0/",
-    url: "https://commons.wikimedia.org/wiki/File:Curtain_with_butterfly_motifs.jpg",
-    note: "局部拍摄，适合测试透光和蝶形图案。",
-    main: "/samples/b31.jpg",
-  },
-  {
-    id: "c5",
-    name: "复古帘幔",
-    author: "Howie Luvzus",
-    cc: "CC BY 2.0",
-    license: "https://creativecommons.org/licenses/by/2.0/",
-    url: "https://commons.wikimedia.org/wiki/File:1850s_House_Red_Drapes.jpg",
-    note: "新奥尔良历史住宅博物馆的双窗红色帘幔，适合测试对称结构。",
-    main: "/samples/c5.jpg",
-  },
-  {
-    id: "a114",
-    name: "暖橙花团",
-    author: "Raumi75",
-    cc: "CC BY-SA 3.0",
-    license: "https://creativecommons.org/licenses/by-sa/3.0/",
-    url: "https://commons.wikimedia.org/wiki/File:Flaechenvorhang.jpg",
-    note: "平板轨道帘。测试大花型的间距和面板拼接。",
-    main: "/samples/a114.jpg",
-  },
+// Each catalogue entry points to a complete front view. The fabric rectangle
+// is measured in the 440px-wide proof, below the hardware and above the floor.
+const curtainPhotos = [
+  [
+    "sand",
+    "暖砂亚麻",
+    "beige-curtains-hang-over-a-window-with-a-lamp-mV8h5SOM8g8",
+    [85, 86, 203, 493],
+  ],
+  [
+    "stone",
+    "岩灰柔缎",
+    "two-grey-curtains-hang-over-a-window-2OBBekMc3Tc",
+    [100, 55, 211, 365],
+  ],
+  [
+    "navy",
+    "深海藏青",
+    "dark-blue-curtains-hang-from-a-rod-above-a-window-klsrZSfp51c",
+    [106, 56, 211, 369],
+  ],
+  [
+    "cream",
+    "奶油杏白",
+    "cream-curtains-hang-over-a-window-in-a-room-pr6A8BOpM14",
+    [109, 57, 208, 363],
+  ],
+  [
+    "mist",
+    "银雾浅灰",
+    "two-light-gray-curtains-hang-on-a-window-SxDIyQuSPDs",
+    [86, 48, 195, 422],
+  ],
+  [
+    "slate",
+    "烟蓝织纹",
+    "two-grey-curtains-hang-covering-a-window-C0MjwuLb5l8",
+    [85, 48, 197, 423],
+  ],
+  [
+    "pearl",
+    "珍珠米白",
+    "cream-colored-curtains-hang-from-a-black-rod-JNbm7sCaLHE",
+    [94, 43, 205, 424],
+  ],
+].map(([id, name, slug, area]) => ({
+  id,
+  name,
+  area,
+  main: "/samples/" + id + ".jpg",
+  author: "GLOBALDSIO IT SOLUTION",
+  url: "https://unsplash.com/photos/" + slug,
+  license: "https://unsplash.com/license",
+  cc: "Unsplash License",
+  note: "整幅正面示例。试挂取一侧从杆下到下摆的布面，配件独立展示。名称和材质仅供门店演示。",
+}));
+const roomSources = [
   {
     id: "d2",
     name: "阳台客厅",
@@ -89,7 +65,7 @@ const realSources = [
     cc: "CC BY 2.0",
     license: "https://creativecommons.org/licenses/by/2.0/",
     url: "https://commons.wikimedia.org/wiki/File:Modern_living_room_with_stylish_furniture_and_a_view_of_the_outdoors_in_a_cozy_apartment_setting.jpg",
-    note: "已有深色旧帘，含 3 款 AI 试装",
+    note: "已有深色旧帘，仅供空间参考",
     main: "/samples/d2.jpg",
   },
   {
@@ -133,32 +109,31 @@ const realSources = [
     main: "/samples/d4.jpg",
   },
 ];
-const realRoom = realSources[8].main;
-const realProducts = [0, 1, 2, 4, 5, 6, 7].map((pos, i) => {
-  const ref = realSources[pos];
-  return {
-    id: "ref" + i,
-    name: ref.name,
-    code: "R-00" + (i + 1),
-    main: ref.main,
-    sample: true,
-    reference: ref.id,
-    ...(i === 2 ? { extra: realSources[3].main } : {}),
-  };
-});
-const refByFile = (src) => realSources.find((r) => r.main === src);
+const realRoom = "/samples/showroom.jpg";
+const realProducts = curtainPhotos.map((photo, i) => ({
+  id: "ref" + i,
+  name: photo.name,
+  code: "R-00" + (i + 1),
+  main: photo.main,
+  sample: true,
+  reference: photo.id,
+  area: photo.area,
+}));
+const refByFile = (src) =>
+  curtainPhotos.find((r) => r.main === src) ||
+  roomSources.find((r) => r.main === src);
 function trialHome() {
   const versions = realProducts.slice(0, 3).map((product) => ({
     product,
     mode: 0,
     note: "",
     sample: true,
-    src: "/samples/" + sampleSets[product.id].half + ".png",
+    src: "/samples/" + sampleSets[product.id].half + ".jpg",
   }));
   return {
     id: uid(),
     room: realRoom,
-    title: "阳台客厅",
+    title: "落地窗客厅",
     product: versions[0].product,
     mode: 0,
     note: "",
@@ -199,7 +174,7 @@ const classicHome = () => ({
     sample: true,
   })),
 });
-// A sample is a complete pre-rendered scene. Never overlay fabric or synthesize a missing view.
+// Quick previews are rendered by scripts/render-samples.mjs using the same app layers.
 const previews = {
   half: { label: "半拉垂放", tie: 1, open: 2, sheer: 1 },
   tie: { label: "绑带挽起", tie: 2, open: 2, sheer: 1 },
@@ -207,34 +182,23 @@ const previews = {
   closed: { label: "全闭", tie: 1, open: 3, sheer: 1 },
   sheer: { label: "合上白纱", tie: 1, open: 2, sheer: 3 },
 };
-const sampleSets = {
-  ref0: {
-    half: "trial0",
-    tie: "style0-tie",
-    open: "style0-open",
-    closed: "style0-closed",
-    sheer: "style0-sheer",
-  },
-  ref1: {
-    half: "style1-half",
-    tie: "trial1",
-    open: "style1-open",
-    closed: "style1-closed",
-  },
-  ref2: {
-    half: "style2-half",
-    tie: "trial2",
-    open: "style2-open",
-    closed: "style2-closed",
-  },
-};
+const sampleSets = Object.fromEntries(
+  realProducts
+    .slice(0, 3)
+    .map((p) => [
+      p.id,
+      Object.fromEntries(
+        Object.keys(previews).map((key) => [key, p.reference + "-" + key]),
+      ),
+    ]),
+);
 function sampleStyle(key) {
   const { tie, open, sheer } = previews[key];
   return { tie, open, side: 1, layers: 2, sheer };
 }
 function initial(
   room = realRoom,
-  title = "阳台客厅",
+  title = "落地窗客厅",
   product = realProducts[0],
 ) {
   const versions =
@@ -277,7 +241,7 @@ export {
   previews,
   realProducts,
   realRoom,
-  realSources,
+  roomSources,
   refByFile,
   sampleRoom,
   sampleSets,

@@ -35,7 +35,7 @@ export function makeLook(draft, src) {
 
 function caption(label, { product, style: s }) {
   const options = [
-    s.cutout ? "透明帘片" : "",
+    s.cutout ? "透明帘片" : s.panelBox ? "框选帘片" : "",
     ties[s.tie || 1],
     openings[s.open || 2],
     directions[s.side || 1],

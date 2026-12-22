@@ -225,6 +225,15 @@ nav button.active:after {
   color: #493323;
   font-weight: 600;
 }
+#stage button.missing {
+  pointer-events: auto;
+  min-width: 0;
+  white-space: nowrap;
+  padding: 0 18px;
+  min-height: 40px;
+  border-radius: 24px;
+  border: 1px solid #ffffff80;
+}
 #stage .missing {
   bottom: 80px;
   background: #352519dd;
@@ -424,29 +433,19 @@ nav button.active:after {
 .fabric {
   position: relative;
   border-radius: 10px;
-  aspect-ratio: 1.28;
+  aspect-ratio: 1;
   margin-bottom: 9px;
   background: var(--paper);
 }
 .fabric img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
 }
-/* Show the textile, keeping the frames of the three sample photos out of view. */
-[data-do="select:ref0"] .fabric img {
-  transform: scale(1.85);
-  transform-origin: 33% 54%;
-}
-[data-do="select:ref1"] .fabric img {
-  object-position: left;
-  transform: scale(4.95);
-  transform-origin: 27% 37%;
-}
-[data-do="select:ref2"] .fabric img {
-  object-position: left;
-  transform: scale(6.6);
-  transform-origin: 8.5% 48%;
+.cover[data-do^="product:"] img,
+.cover[data-do^="setSource:"] img {
+  object-fit: contain;
+  background: var(--paper);
 }
 .productInfo {
   margin-bottom: 12px;
@@ -661,9 +660,6 @@ nav button.active:after {
   }
   .settings {
     padding-block: 16px;
-  }
-  .fabric {
-    aspect-ratio: 1.52;
   }
   .settings hr {
     margin: 11px 0;
@@ -888,9 +884,6 @@ nav button.active:after {
   }
   .swatches {
     margin-top: 12px;
-  }
-  .fabric {
-    aspect-ratio: 1.4;
   }
   .setting .modes button {
     min-height: 40px;

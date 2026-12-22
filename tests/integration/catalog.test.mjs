@@ -113,7 +113,7 @@ test("两台设备并发更新时只有一份提交生效", async () => {
     results.find((r) => r.status === "fulfilled").value,
   );
 });
-const jpeg = readFileSync("apps/web/public/samples/a114.jpg");
+const jpeg = readFileSync("apps/web/public/samples/cream.jpg");
 const main = "data:image/jpeg;base64," + jpeg.toString("base64");
 test("商品图去重，最后一个引用移除后释放", async () => {
   const { products } = await db.commit(

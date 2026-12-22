@@ -142,7 +142,7 @@ const server = createServer();
   await click("showStyle:tie");
   assert(
     (await page.locator("#stage .scene").getAttribute("src")).includes(
-      "style0-tie",
+      "sand-tie",
     ),
   );
   await click("select:ref2");
@@ -259,8 +259,8 @@ const server = createServer();
   assert(await painted());
 
   await click("quick");
-  await up("main", "a85.jpg");
-  await up("detail", "a120.jpg");
+  await up("main", "stone.jpg");
+  await up("detail", "navy.jpg");
   await page.fill("#pname", "店内样布");
   await click("useQuick");
   await click("set:open2");
@@ -338,7 +338,7 @@ const server = createServer();
           id: "test",
           name: "A",
           code: "A",
-          main: "/samples/b31.jpg",
+          main: "/samples/slate.jpg",
           room: "test",
         },
       ],
@@ -350,7 +350,7 @@ const server = createServer();
   await click("add");
   await page.fill("#pname", "紫色花帘");
   await page.fill("#code", "P-12");
-  await up("main", "b183.jpg");
+  await up("main", "sand.jpg");
   await click("storeProduct");
   await page.getByText("紫色花帘", { exact: true }).waitFor();
   const saved = await catalog.read();
@@ -371,7 +371,7 @@ const server = createServer();
   assert.equal((await fetch(photo)).status, 404);
   await click("close");
   await click("quick");
-  await up("main", "a85.jpg");
+  await up("main", "stone.jpg");
   await page.evaluate(() =>
     window.dispatchEvent(
       new PageTransitionEvent("pagehide", { persisted: true }),

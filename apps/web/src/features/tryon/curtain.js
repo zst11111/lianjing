@@ -1,7 +1,8 @@
 import { canvas } from "./canvas.js";
 import { cutoutSource } from "./cutout.js";
 import { drawValance, rod } from "./hardware.js";
-import { drops, panelSource, tintPanel } from "./material.js";
+import { drawPanel } from "./panel-geometry.js";
+import { panelSource, tintPanel } from "./material.js";
 import { drawSheer } from "./sheer.js";
 
 // A short contact shadow at the hem, separate from the diffuse wall shadow.
@@ -21,8 +22,8 @@ function hemShadow(c, width, height) {
 // One transparent assembly in local coordinates. Both panels start on row 0.
 // Its position, the room photo and foreground mask are never part of this cache.
 async function curtainLayer(p, style, width, height, curtain) {
-  const drop = p.sample && drops[p.id],
-    src = style.cutout ? p.extra : drop ? drop[0] : p.detail || p.main;
+  const box = style.panelBox;
+  const src = style.cutout ? p.extra : box ? p.main : p.detail || p.main;
   const key = JSON.stringify([width, height, style, p.id, !!p.detail]);
   if (curtain?.key === key && curtain.src === src) return curtain;
   const finish = style.rod || 0;
@@ -30,17 +31,19 @@ async function curtainLayer(p, style, width, height, curtain) {
     ? null
     : style.cutout
       ? await cutoutSource(p)
-      : await panelSource(src, p, drop);
-  const sw = source && tintPanel(source, style.tint, drop, finish);
+      : await panelSource(src, p, box);
+  const sw = source && tintPanel(source, style.tint);
   const margin = Math.ceil(height * 0.08) + 12;
+  // Keep resampling on the same canvas path before and after a colour
+  // change. Switching GPU/CPU filters changes folds when restoring a look.
   const layer = canvas(width + 2 * margin, height + 2 * margin),
-    c = layer.getContext("2d");
+    c = layer.getContext("2d", { willReadFrequently: true });
   c.translate(margin, margin);
   const open = style.open || 2,
     side = style.side || 1,
     sheerSide = style.sheerSide || 1;
   const amount = (o) => (o === 3 ? 1 : o === 1 ? 0.19 : 0.54);
-  const scale = height / (drop && !style.sheerOnly ? sw.height : 475);
+  const scale = height / 475;
   function panel(right, sheer) {
     c.save();
     if (right) {
@@ -59,7 +62,7 @@ async function curtainLayer(p, style, width, height, curtain) {
       ),
       ph = height;
     const cloth = canvas(pw, ph),
-      g = cloth.getContext("2d");
+      g = cloth.getContext("2d", { willReadFrequently: true });
     const folds = Math.max(3, Math.round((pw / width) * 16));
     g.imageSmoothingQuality = "high";
     if (sheer) {
@@ -72,26 +75,10 @@ async function curtainLayer(p, style, width, height, curtain) {
         folds,
         height / 475,
       );
-    } else if (style.cutout) {
-      // Keep the entire single drop, including any transparent openings.
-      g.drawImage(sw, 0, 0, pw, ph);
     } else {
-      // Reuse the entire hanging length, with identical scale on both sides.
-      const repeats = Math.max(
-        1,
-        Math.round(pw / (drop ? sw.width * scale : width * 0.27)),
-      );
-      for (let i = 0; i < repeats; i++) {
-        const left = Math.round((i * pw) / repeats),
-          rightEdge = Math.round(((i + 1) * pw) / repeats);
-        g.save();
-        g.translate(i % 2 ? rightEdge : left, 0);
-        if (i % 2) g.scale(-1, 1);
-        g.drawImage(sw, 0, 0, rightEdge - left, ph);
-        g.restore();
-      }
+      drawPanel(g, sw, pw, ph, style.cutout);
     }
-    if (!sheer && !drop && !style.cutout) {
+    if (!sheer && !p.area && !box && !style.cutout) {
       const shade = g.createLinearGradient(0, 0, pw, 0);
       for (let j = 0; j < folds; j++) {
         const at = (x, color) => shade.addColorStop((j + x) / folds, color);
@@ -183,15 +170,13 @@ async function curtainLayer(p, style, width, height, curtain) {
     rod(c, width, radius, radius, finish);
     return { layer, margin, key, src };
   }
-  if (!style.valance)
-    rod(c, width, Math.round((drop ? drop[5] : 2) * scale), radius, finish);
+  if (!style.valance) rod(c, width, radius, radius, finish);
   if (side !== 3) panel(false, false);
   if (side !== 2) panel(true, false);
   if (style.valance) {
     // A null selection follows the cloth. Zero explicitly pins the untinted fabric.
     const headTint = style.valanceTint ?? style.tint;
-    const head =
-      headTint === style.tint ? sw : tintPanel(source, headTint, drop, finish);
+    const head = headTint === style.tint ? sw : tintPanel(source, headTint);
     drawValance(c, head, width, height, style.valance, radius);
     rod(c, width, radius, radius, finish);
   }

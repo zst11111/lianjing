@@ -54,7 +54,7 @@ async function setup(br) {
         alpha,
         hash,
         center: rgb(661, 350),
-        pole: rgb(684, 161),
+        pole: rgb(684, 149),
         headerRod: rgb(684, 149),
         cloth: rgb(912, 477),
       };

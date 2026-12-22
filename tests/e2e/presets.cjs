@@ -93,13 +93,14 @@ let browser;
     await click("version:" + i);
     await check("half");
   }
-  for (const key of ["half", "tie", "half", "open", "closed"]) {
+  for (const key of ["half", "tie", "half", "open", "closed", "sheer"]) {
     await click("showStyle:" + key);
     for (const i of [0, 1, 2]) {
       await click("select:ref" + i);
       await check(key);
     }
   }
+  await click("set:sheer1");
   await click("set:open2");
   await click("set:tie0");
   await check("half");
@@ -117,6 +118,31 @@ let browser;
   await page.locator(".settings").evaluate((el) => el.scrollIntoView());
   const preview = await page.locator("#stage").boundingBox();
   assert(preview.y >= -1 && preview.y + preview.height < 420);
+  await click("quick");
+  await page.setInputFiles(
+    '[data-upload="main"]',
+    "apps/web/public/samples/pearl.jpg",
+  );
+  await page.waitForSelector('[data-drop="main"] img');
+  await click("useQuick");
+  const fabric = page.locator(".swatch.chosen .fabric img");
+  assert.equal(
+    await fabric.evaluate((img) => getComputedStyle(img).objectFit),
+    "contain",
+  );
+  await click("fitHere");
+  await page.waitForSelector("#localView[data-done]", { timeout: 7500 });
+  await click("panelBox");
+  const box = page.locator("#frameBox");
+  await box.waitFor();
+  await page.locator('[data-edge="move"]').press("ArrowRight");
+  await click("savePanel");
+  await page.waitForSelector('[data-do="panelBox"][aria-pressed=true]');
+  assert.equal(await page.locator('[data-do="cutout:1"]').count(), 0);
+  assert.match(await page.locator(".roomBar h1").innerText(), /落地窗客厅/);
+  await click("select:ref0");
+  await page.waitForSelector("#localView[data-done]", { timeout: 7500 });
+  assert.equal(await page.locator('[data-do="panelBox"]').count(), 0);
   console.log("Desktop & mobile sample checks passed");
 })()
   .catch((e) => {

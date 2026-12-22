@@ -53,6 +53,11 @@ const approved = () =>
 const demoOnly = () =>
   studio.draft.versions.length > 0 &&
   studio.draft.versions.every((v) => v.sample);
+const canFitHere = () =>
+  studio.draft.room === realRoom &&
+  !studio.draft.intent &&
+  !conflict() &&
+  demoOnly();
 function getSet() {
   if (
     studio.draft.room !== realRoom ||
@@ -98,7 +103,7 @@ function bindPicture(key) {
     } else studio.view = 0;
     return;
   }
-  const src = "/samples/" + name + ".png";
+  const src = "/samples/" + name + ".jpg";
   // Equivalent labels (e.g. “照原样” and “对开”) can use the same photo.
   let i = studio.draft.versions.findIndex(
     (v) => v.sample && v.src === src && same(v.source, studio.draft.source),
@@ -146,6 +151,7 @@ export {
   aligned,
   approved,
   bindPicture,
+  canFitHere,
   catalog,
   conflict,
   current,

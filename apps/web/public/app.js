@@ -82,87 +82,61 @@
   }
 
   // apps/web/src/features/domain/samples.js
-  var realSources = [
-    {
-      id: "b183",
-      name: "酒红拼花",
-      author: "Zohasheikh",
-      cc: "CC BY-SA 4.0",
-      license: "https://creativecommons.org/licenses/by-sa/4.0/",
-      url: "https://commons.wikimedia.org/wiki/File:Traditional_Indian_Red_Curtains.jpg",
-      note: "挂环、叶纹横带与几何织边。仅拍到上半幅，样片下摆为示意。",
-      main: "/samples/b183.jpg"
-    },
-    {
-      id: "a85",
-      name: "橄榄花影",
-      author: "JIP",
-      cc: "CC BY-SA 4.0",
-      license: "https://creativecommons.org/licenses/by-sa/4.0/",
-      url: "https://commons.wikimedia.org/wiki/File:Curtains_at_Alpen_Adria_Stadthotel.jpg",
-      note: "酒店阳台门的花卉外帘与白纱。注意花型大小及原图的暖光。",
-      main: "/samples/a85.jpg"
-    },
-    {
-      id: "a120",
-      name: "青黛连菱",
-      author: "Øyvind Holmstad",
-      cc: "CC BY-SA 4.0",
-      license: "https://creativecommons.org/licenses/by-sa/4.0/",
-      url: "https://commons.wikimedia.org/wiki/File:Gardiner_gr%C3%B8nn_B_W.JPG",
-      note: "深青色连续菱纹。附同款远景，可检查图案的疏密。",
-      main: "/samples/a120.jpg"
-    },
-    {
-      id: "a119",
-      name: "青黛连菱 · 远景",
-      author: "Øyvind Holmstad",
-      cc: "CC BY-SA 4.0",
-      license: "https://creativecommons.org/licenses/by-sa/4.0/",
-      url: "https://commons.wikimedia.org/wiki/File:Gardiner_gr%C3%B8nn_A_W.JPG",
-      note: "同款窗帘的另一视角。",
-      main: "/samples/a119.jpg"
-    },
-    {
-      id: "b178",
-      name: "素色叶脉",
-      author: "Øyvind Holmstad",
-      cc: "CC BY-SA 4.0",
-      license: "https://creativecommons.org/licenses/by-sa/4.0/",
-      url: "https://commons.wikimedia.org/wiki/File:Stuegardiner_med_l%C3%B8vm%C3%B8nster_W.JPG",
-      note: "叶片线条与透光纹理的近照。",
-      main: "/samples/b178.jpg"
-    },
-    {
-      id: "b31",
-      name: "彩蝶薄纱",
-      author: "Fr Maxim Massalitin",
-      cc: "CC BY-SA 2.0",
-      license: "https://creativecommons.org/licenses/by-sa/2.0/",
-      url: "https://commons.wikimedia.org/wiki/File:Curtain_with_butterfly_motifs.jpg",
-      note: "局部拍摄，适合测试透光和蝶形图案。",
-      main: "/samples/b31.jpg"
-    },
-    {
-      id: "c5",
-      name: "复古帘幔",
-      author: "Howie Luvzus",
-      cc: "CC BY 2.0",
-      license: "https://creativecommons.org/licenses/by/2.0/",
-      url: "https://commons.wikimedia.org/wiki/File:1850s_House_Red_Drapes.jpg",
-      note: "新奥尔良历史住宅博物馆的双窗红色帘幔，适合测试对称结构。",
-      main: "/samples/c5.jpg"
-    },
-    {
-      id: "a114",
-      name: "暖橙花团",
-      author: "Raumi75",
-      cc: "CC BY-SA 3.0",
-      license: "https://creativecommons.org/licenses/by-sa/3.0/",
-      url: "https://commons.wikimedia.org/wiki/File:Flaechenvorhang.jpg",
-      note: "平板轨道帘。测试大花型的间距和面板拼接。",
-      main: "/samples/a114.jpg"
-    },
+  var curtainPhotos = [
+    [
+      "sand",
+      "暖砂亚麻",
+      "beige-curtains-hang-over-a-window-with-a-lamp-mV8h5SOM8g8",
+      [85, 86, 203, 493]
+    ],
+    [
+      "stone",
+      "岩灰柔缎",
+      "two-grey-curtains-hang-over-a-window-2OBBekMc3Tc",
+      [100, 55, 211, 365]
+    ],
+    [
+      "navy",
+      "深海藏青",
+      "dark-blue-curtains-hang-from-a-rod-above-a-window-klsrZSfp51c",
+      [106, 56, 211, 369]
+    ],
+    [
+      "cream",
+      "奶油杏白",
+      "cream-curtains-hang-over-a-window-in-a-room-pr6A8BOpM14",
+      [109, 57, 208, 363]
+    ],
+    [
+      "mist",
+      "银雾浅灰",
+      "two-light-gray-curtains-hang-on-a-window-SxDIyQuSPDs",
+      [86, 48, 195, 422]
+    ],
+    [
+      "slate",
+      "烟蓝织纹",
+      "two-grey-curtains-hang-covering-a-window-C0MjwuLb5l8",
+      [85, 48, 197, 423]
+    ],
+    [
+      "pearl",
+      "珍珠米白",
+      "cream-colored-curtains-hang-from-a-black-rod-JNbm7sCaLHE",
+      [94, 43, 205, 424]
+    ]
+  ].map(([id, name, slug, area]) => ({
+    id,
+    name,
+    area,
+    main: "/samples/" + id + ".jpg",
+    author: "GLOBALDSIO IT SOLUTION",
+    url: "https://unsplash.com/photos/" + slug,
+    license: "https://unsplash.com/license",
+    cc: "Unsplash License",
+    note: "整幅正面示例。试挂取一侧从杆下到下摆的布面，配件独立展示。名称和材质仅供门店演示。"
+  }));
+  var roomSources = [
     {
       id: "d2",
       name: "阳台客厅",
@@ -170,7 +144,7 @@
       cc: "CC BY 2.0",
       license: "https://creativecommons.org/licenses/by/2.0/",
       url: "https://commons.wikimedia.org/wiki/File:Modern_living_room_with_stylish_furniture_and_a_view_of_the_outdoors_in_a_cozy_apartment_setting.jpg",
-      note: "已有深色旧帘，含 3 款 AI 试装",
+      note: "已有深色旧帘，仅供空间参考",
       main: "/samples/d2.jpg"
     },
     {
@@ -214,32 +188,29 @@
       main: "/samples/d4.jpg"
     }
   ];
-  var realRoom = realSources[8].main;
-  var realProducts = [0, 1, 2, 4, 5, 6, 7].map((pos, i) => {
-    const ref = realSources[pos];
-    return {
-      id: "ref" + i,
-      name: ref.name,
-      code: "R-00" + (i + 1),
-      main: ref.main,
-      sample: true,
-      reference: ref.id,
-      ...i === 2 ? { extra: realSources[3].main } : {}
-    };
-  });
-  var refByFile = (src) => realSources.find((r) => r.main === src);
+  var realRoom = "/samples/showroom.jpg";
+  var realProducts = curtainPhotos.map((photo, i) => ({
+    id: "ref" + i,
+    name: photo.name,
+    code: "R-00" + (i + 1),
+    main: photo.main,
+    sample: true,
+    reference: photo.id,
+    area: photo.area
+  }));
+  var refByFile = (src) => curtainPhotos.find((r) => r.main === src) || roomSources.find((r) => r.main === src);
   function trialHome() {
     const versions = realProducts.slice(0, 3).map((product) => ({
       product,
       mode: 0,
       note: "",
       sample: true,
-      src: "/samples/" + sampleSets[product.id].half + ".png"
+      src: "/samples/" + sampleSets[product.id].half + ".jpg"
     }));
     return {
       id: uid(),
       room: realRoom,
-      title: "阳台客厅",
+      title: "落地窗客厅",
       product: versions[0].product,
       mode: 0,
       note: "",
@@ -278,32 +249,19 @@
     closed: { label: "全闭", tie: 1, open: 3, sheer: 1 },
     sheer: { label: "合上白纱", tie: 1, open: 2, sheer: 3 }
   };
-  var sampleSets = {
-    ref0: {
-      half: "trial0",
-      tie: "style0-tie",
-      open: "style0-open",
-      closed: "style0-closed",
-      sheer: "style0-sheer"
-    },
-    ref1: {
-      half: "style1-half",
-      tie: "trial1",
-      open: "style1-open",
-      closed: "style1-closed"
-    },
-    ref2: {
-      half: "style2-half",
-      tie: "trial2",
-      open: "style2-open",
-      closed: "style2-closed"
-    }
-  };
+  var sampleSets = Object.fromEntries(
+    realProducts.slice(0, 3).map((p) => [
+      p.id,
+      Object.fromEntries(
+        Object.keys(previews).map((key) => [key, p.reference + "-" + key])
+      )
+    ])
+  );
   function sampleStyle(key) {
     const { tie, open: open2, sheer } = previews[key];
     return { tie, open: open2, side: 1, layers: 2, sheer };
   }
-  function initial(room = realRoom, title = "阳台客厅", product = realProducts[0]) {
+  function initial(room = realRoom, title = "落地窗客厅", product = realProducts[0]) {
     const versions = room === realRoom ? trialHome().versions : room === sampleRoom ? classicHome().versions : [];
     versions.forEach(
       (v, i) => Object.assign(v, {
@@ -358,6 +316,7 @@
   var conflict = () => studio.draft.style.tie === 2 && studio.draft.style.open === 3;
   var approved = () => studio.draft.versions.filter((v) => v.status === "可展示" && !v.sample);
   var demoOnly = () => studio.draft.versions.length > 0 && studio.draft.versions.every((v) => v.sample);
+  var canFitHere = () => studio.draft.room === realRoom && !studio.draft.intent && !conflict() && demoOnly();
   function getSet() {
     if (studio.draft.room !== realRoom || !studio.draft.product.sample || studio.draft.note.trim() || studio.draft.target !== "主要窗户")
       return null;
@@ -394,7 +353,7 @@
       } else studio.view = 0;
       return;
     }
-    const src = "/samples/" + name + ".png";
+    const src = "/samples/" + name + ".jpg";
     let i = studio.draft.versions.findIndex(
       (v) => v.sample && v.src === src && same(v.source, studio.draft.source)
     );
@@ -596,7 +555,7 @@
     return `<div class="uploadBox"><label class="upload" data-drop="${key}"><input type="file" accept="image/jpeg,image/png,image/webp" data-upload="${key}">${src ? '<img src="' + localImage(src) + '" alt="">' : icon("up", 23)}<span>${label2}</span></label>${src ? btn("unset:" + key, "x", "", "remove", "移除图片") : ""}</div>`;
   }
   function productPhotos(p) {
-    return '<div class="uploads">' + upload("main", "整幅实拍 *", p.main) + upload("detail", "布料特写", p.detail) + upload("extra", "补充样图", p.extra) + "</div><p>有透明帘片时，请在补充样图放入左侧单片 PNG，保留完整帘长，不含杆和帘头。</p>";
+    return '<div class="uploads">' + upload("main", "整幅实拍 *", p.main) + upload("detail", "布料特写", p.detail) + upload("extra", "补充样图", p.extra) + "</div><p>请正对窗户拍全帘顶、左右两片和下摆，避免家具遮挡。单片透明 PNG 可放在补充样图中，保留完整帘长，不含杆和帘头。</p>";
   }
   function productForm(p = {}) {
     studio.temp = { ...p };
@@ -716,7 +675,7 @@
     );
     $("#cards").innerHTML = items.map((p) => {
       const img = lib ? p.main : p.versions[p.index]?.src || p.room;
-      const caption2 = lib ? p.code + " · " + (p.reference ? "网络实拍" : p.sample ? "示例款" : p.detail ? "含面料细节" : "门店款") : new Date(p.time).toLocaleDateString("zh-CN") + " · " + p.versions.length + " 版" + (p.room === sampleRoom ? " · 示例" : "");
+      const caption2 = lib ? p.code + " · " + (p.reference ? "整幅参考" : p.sample ? "示例款" : p.detail ? "含面料细节" : "门店款") : new Date(p.time).toLocaleDateString("zh-CN") + " · " + p.versions.length + " 版" + (p.room === sampleRoom ? " · 示例" : "");
       return `<article class="panel"><button class="cover" data-do="${lib ? "product" : "load"}:${p.id}"><img src="${localImage(img)}" loading="lazy" alt=""><strong>${esc(lib ? p.name : p.title)}</strong><small>${esc(caption2)}</small></button><div class="line">${lib ? btn("select:" + p.id, "", "去试装", "text") + (!p.sample ? btn("edit:" + p.id, "pen", "", "round", "编辑窗帘") : btn("product:" + p.id, "", "详情", "text muted")) : btn("load:" + p.id, "", "打开方案", "text")}${!p.sample ? btn((lib ? "deleteProduct:" : "deletePlan:") + p.id, "trash", "", "round", "删除") : ""}</div></article>`;
     }).join("") || `<div class="blank">${icon(lib ? "search" : "folder", 36)}<p>${studio.search ? "没有找到匹配项" : lib ? "还没有门店窗帘" : "保存后，方案会显示在这里"}</p>${btn(lib ? "add" : "studio", "", lib ? "添加窗帘" : "返回工作台", "outline")}</div>`;
   }
@@ -737,7 +696,7 @@
       const source = refByFile(p.main);
       popup(
         p.name,
-        `<p>${esc(p.code)} · 网络实拍，非门店商品</p><div class="realRef">${[
+        `<p>${esc(p.code)} · 整幅参考，非门店商品</p><div class="realRef">${[
           p.main,
           p.extra
         ].filter(Boolean).map(
@@ -761,7 +720,13 @@
   }
   function roomList() {
     const list = [
-      ...realSources.slice(8),
+      {
+        id: "showroom",
+        name: "落地窗客厅",
+        main: realRoom,
+        note: "样板间 · 3 款整帘，15 张搭配示例"
+      },
+      ...roomSources,
       {
         id: "old",
         name: "原版示例空间",
@@ -771,7 +736,7 @@
     ];
     popup(
       "选择房间",
-      `<div class="spaces">${list.map((r) => `<article class="panel"><button class="cover" data-do="changeSpace:${r.id}"><img src="${localImage(r.main)}" alt=""><strong>${r.name}</strong><small>${r.note}</small></button>${r.url ? sourceLine(r) : ""}</article>`).join("")}</div><p>实拍图片来自 Wikimedia Commons。阳台客厅提供三款窗帘的 13 张挂帘样片。其他实拍房间可用来选布、选挂法和查看搭配清单。</p>`,
+      `<div class="spaces">${list.map((r) => `<article class="panel"><button class="cover" data-do="changeSpace:${r.id}"><img src="${localImage(r.main)}" alt=""><strong>${r.name}</strong><small>${r.note}</small></button>${r.url ? sourceLine(r) : ""}</article>`).join("")}</div><p>落地窗客厅可直接切换挂法。实拍房间来自 Wikimedia Commons，可用来选布、选挂法和查看搭配清单。</p>`,
       btn("room", "up", "上传自己的房间", "primary"),
       "wide"
     );
@@ -916,6 +881,13 @@
       w,
       h
     };
+  }
+  function showroomLayout() {
+    const layout = preset(themes.find(([id]) => id === "cream"));
+    layout.window = { type: "full", color: "#614831", scale: 1, x: 750 };
+    layout.items.find((item) => item.kind === "ivory").x = 319;
+    layout.items.find((item) => item.kind === "tree").x = 1320;
+    return layout;
   }
   function frame(scene) {
     const { x, y, w, h } = shape(scene);
@@ -1729,6 +1701,24 @@
   var ties = ["", "竖直放下", "绑带挽起"];
   var openings = ["", "全开", "半拉", "全闭"];
 
+  // apps/web/src/features/tryon/panel-geometry.js
+  var initialPanel = [0.25, 0.16, 0.21, 0.67];
+  function drawPanel(g, source, width, height, cutout = false) {
+    const span = Math.max(1, Math.round(source.width * height / source.height));
+    const start2 = width - span;
+    g.drawImage(source, start2, 0, span, height);
+    if (start2 <= 0) return;
+    const band = cutout ? Math.max(1, Math.round(span / 3)) : span;
+    const slice = source.width * band / span;
+    for (let end = start2, flip = true; end > 0; end -= band, flip = !flip) {
+      g.save();
+      g.translate(flip ? end : end - band, 0);
+      if (flip) g.scale(-1, 1);
+      g.drawImage(source, 0, 0, slice, source.height, 0, 0, band, height);
+      g.restore();
+    }
+  }
+
   // apps/web/src/features/tryon/daylight.js
   var clamp2 = (v, low = 0, high = 1) => Math.max(low, Math.min(high, v));
   var luminance = (r, g, b) => 0.24 * r + 0.68 * g + 0.08 * b;
@@ -1818,17 +1808,12 @@
   }
 
   // apps/web/src/features/tryon/material.js
-  var drops = {
-    ref0: ["/samples/style0-closed.png", 782, 181, 210, 475, 13],
-    ref1: ["/samples/style1-closed.png", 552, 182, 180, 470, 2],
-    ref2: ["/samples/style2-closed.png", 555, 181, 186, 473, 2]
-  };
   var samplePanels = /* @__PURE__ */ new Map();
   var rgb = (hex) => hex.slice(1).match(/../g).map((v) => parseInt(v, 16));
-  function tintPanel(source, index, drop, rodIndex) {
-    if (!index && !(drop === drops.ref0 && rodIndex)) return source;
-    const target = index && rgb(colors[index][1]), metal = rgb(rods[rodIndex][2][2]);
-    const { width: w, height: h } = source, out = canvas(w, h), g = out.getContext("2d");
+  function tintPanel(source, index) {
+    if (!index) return source;
+    const target = rgb(colors[index][1]);
+    const { width: w, height: h } = source, out = canvas(w, h), g = out.getContext("2d", { willReadFrequently: true });
     g.drawImage(source, 0, 0);
     const image = g.getImageData(0, 0, w, h), d = image.data;
     const lightness = (i) => 0.25 * d[i] + 0.55 * d[i + 1] + 0.2 * d[i + 2];
@@ -1841,14 +1826,6 @@
     const mid = Math.max(1, sum / Math.max(1, count));
     for (let i = 0; i < d.length; i += 4) {
       if (!d[i + 3]) continue;
-      if (drop === drops.ref0 && i < 4 * w * 24 && d[i + 1] > d[i + 2] * 1.35 && d[i + 1] > 35) {
-        if (rodIndex) {
-          const brightness = d[i] / 220;
-          for (let j = 0; j < 3; j++) d[i + j] = metal[j] * brightness;
-        }
-        continue;
-      }
-      if (!target) continue;
       const value = lightness(i);
       const shadow = Math.pow(Math.min(1, value / mid), 0.47);
       const highlight = Math.min(
@@ -1861,51 +1838,30 @@
     g.putImageData(image, 0, 0);
     return out;
   }
-  async function panelSource(src, p, drop) {
-    if (!drop) return strip(await picture(src), p);
-    if (samplePanels.has(src)) return samplePanels.get(src);
-    const panel = strip(await picture(src), p, drop);
-    if (drop === drops.ref0) {
-      const copy2 = canvas(panel.width, panel.height), g = panel.getContext("2d");
-      copy2.getContext("2d").drawImage(panel, 0, 0);
-      const valleys = [7, 48, 91, 134, 175, 217];
-      for (let x = 0; x < panel.width; x++) {
-        const d = Math.min(...valleys.map((v) => Math.abs(v - x)));
-        const shift = 1.75 * Math.cos(Math.min(1, d / 19) * Math.PI);
-        const edges = [24, 43, 82, 179, 220], offsets = [0, shift, shift, 0.5 * shift, 0];
-        for (let i = 1; i < edges.length; i++) {
-          const y = edges[i - 1], h = edges[i] - y;
-          g.drawImage(
-            copy2,
-            x,
-            y + offsets[i - 1],
-            1,
-            h + offsets[i] - offsets[i - 1],
-            x,
-            y,
-            1,
-            h
-          );
-        }
-      }
-    }
-    samplePanels.set(src, panel);
-    return panel;
-  }
-  var areas = {
-    ref4: [0.09, 0.14, 0.32, 0.75],
-    ref5: [0.284, 0.28, 0.04, 0.22],
-    ref6: [0.155, 0.06, 0.222, 0.73]
-  };
-  function strip(im, p, drop) {
-    const [x, y, w, h] = drop ? drop.slice(1) : (p.sample ? areas[p.id] || [0, 0, 1, 1] : p.detail ? [0, 0, 1, 1] : [0.12, 0.15, 0.16, 0.66]).map((n, i) => n * (i % 2 ? im.height : im.width));
-    const sw = drop ? canvas(w, h) : canvas(258, 660);
+  async function panelSource(src, p, box2) {
+    if (p.area && samplePanels.has(src)) return samplePanels.get(src);
+    const im = await picture(src);
+    const w = im.naturalWidth, h = im.naturalHeight;
+    let rect;
+    if (p.area) {
+      const [x1, y1, x2, y2] = p.area.map((v) => Math.round(v * w / 440));
+      rect = [x1, y1, x2 - x1, y2 - y1];
+    } else if (box2 || !p.sample && !p.detail) {
+      rect = (box2 ?? initialPanel).map((v, i) => v * (i % 2 ? h : w));
+    } else rect = [0, 0, w, h];
+    const [x, y, width, height] = rect;
+    const ratio = Math.min(1, 1536 / Math.max(width, height));
+    const sw = canvas(
+      Math.max(1, Math.round(width * ratio)),
+      Math.max(1, Math.round(height * ratio))
+    );
     const g = sw.getContext("2d", { willReadFrequently: true });
-    g.drawImage(im, x, y, w, h, 0, 0, sw.width, sw.height);
+    g.drawImage(im, x, y, width, height, 0, 0, sw.width, sw.height);
     const pixels = g.getImageData(0, 0, sw.width, sw.height);
     normalize(pixels, reference(pixels, true));
-    if (drop) diffuseFolds(pixels);
+    if (p.area || box2) diffuseFolds(pixels);
     g.putImageData(pixels, 0, 0);
+    if (p.area) samplePanels.set(src, sw);
     return sw;
   }
 
@@ -2258,18 +2214,19 @@
     c.restore();
   }
   async function curtainLayer(p, style, width, height, curtain2) {
-    const drop = p.sample && drops[p.id], src = style.cutout ? p.extra : drop ? drop[0] : p.detail || p.main;
+    const box2 = style.panelBox;
+    const src = style.cutout ? p.extra : box2 ? p.main : p.detail || p.main;
     const key = JSON.stringify([width, height, style, p.id, !!p.detail]);
     if (curtain2?.key === key && curtain2.src === src) return curtain2;
     const finish2 = style.rod || 0;
-    const source = style.sheerOnly ? null : style.cutout ? await cutoutSource(p) : await panelSource(src, p, drop);
-    const sw = source && tintPanel(source, style.tint, drop, finish2);
+    const source = style.sheerOnly ? null : style.cutout ? await cutoutSource(p) : await panelSource(src, p, box2);
+    const sw = source && tintPanel(source, style.tint);
     const margin = Math.ceil(height * 0.08) + 12;
-    const layer = canvas(width + 2 * margin, height + 2 * margin), c = layer.getContext("2d");
+    const layer = canvas(width + 2 * margin, height + 2 * margin), c = layer.getContext("2d", { willReadFrequently: true });
     c.translate(margin, margin);
     const open2 = style.open || 2, side = style.side || 1, sheerSide = style.sheerSide || 1;
     const amount = (o) => o === 3 ? 1 : o === 1 ? 0.19 : 0.54;
-    const scale = height / (drop && !style.sheerOnly ? sw.height : 475);
+    const scale = height / 475;
     function panel(right, sheer) {
       c.save();
       if (right) {
@@ -2283,7 +2240,7 @@
         1,
         sheer && paired && opening === 3 && right ? Math.floor(span) : Math.round(span)
       ), ph = height;
-      const cloth = canvas(pw, ph), g = cloth.getContext("2d");
+      const cloth = canvas(pw, ph), g = cloth.getContext("2d", { willReadFrequently: true });
       const folds = Math.max(3, Math.round(pw / width * 16));
       g.imageSmoothingQuality = "high";
       if (sheer) {
@@ -2296,23 +2253,10 @@
           folds,
           height / 475
         );
-      } else if (style.cutout) {
-        g.drawImage(sw, 0, 0, pw, ph);
       } else {
-        const repeats = Math.max(
-          1,
-          Math.round(pw / (drop ? sw.width * scale : width * 0.27))
-        );
-        for (let i = 0; i < repeats; i++) {
-          const left = Math.round(i * pw / repeats), rightEdge = Math.round((i + 1) * pw / repeats);
-          g.save();
-          g.translate(i % 2 ? rightEdge : left, 0);
-          if (i % 2) g.scale(-1, 1);
-          g.drawImage(sw, 0, 0, rightEdge - left, ph);
-          g.restore();
-        }
+        drawPanel(g, sw, pw, ph, style.cutout);
       }
-      if (!sheer && !drop && !style.cutout) {
+      if (!sheer && !p.area && !box2 && !style.cutout) {
         const shade = g.createLinearGradient(0, 0, pw, 0);
         for (let j = 0; j < folds; j++) {
           const at = (x, color) => shade.addColorStop((j + x) / folds, color);
@@ -2399,13 +2343,12 @@
       rod(c, width, radius, radius, finish2);
       return { layer, margin, key, src };
     }
-    if (!style.valance)
-      rod(c, width, Math.round((drop ? drop[5] : 2) * scale), radius, finish2);
+    if (!style.valance) rod(c, width, radius, radius, finish2);
     if (side !== 3) panel(false, false);
     if (side !== 2) panel(true, false);
     if (style.valance) {
       const headTint = style.valanceTint ?? style.tint;
-      const head = headTint === style.tint ? sw : tintPanel(source, headTint, drop, finish2);
+      const head = headTint === style.tint ? sw : tintPanel(source, headTint);
       drawValance(c, head, width, height, style.valance, radius);
       rod(c, width, radius, radius, finish2);
     }
@@ -2434,7 +2377,7 @@
   }
   function caption(label2, { product, style: s }) {
     const options2 = [
-      s.cutout ? "透明帘片" : "",
+      s.cutout ? "透明帘片" : s.panelBox ? "框选帘片" : "",
       ties[s.tie || 1],
       openings[s.open || 2],
       directions[s.side || 1],
@@ -2734,9 +2677,10 @@
       return "布帘挡住了纱帘，点「单看纱帘」查看配色和样式。";
     if (studio.draft.layers?.oldCurtain)
       return "原图可能有旧帘，试挂时会保留。建议换用窗帘拉开的照片。";
+    if (s.panelBox) return "按框选的帘长等比试挂 · 右侧镜像，开合宽度为示意。";
     if (s.cutout) return "使用补充样图的透明帘片 · 右侧镜像，开合宽度为示意。";
     if (!studio.draft.product.sample && !studio.draft.product.detail)
-      return "当前取整幅照局部估计花色。补拍布料特写，可减少背景干扰。";
+      return "当前按左侧布帘估算，点「框选帘片」可对齐帘顶和下摆。";
     return "房间和窗帘已统一为自然光色调 · 颜色以实物为准。";
   }
   function tools() {
@@ -2875,7 +2819,7 @@
     return btn(
       "select:" + item.id,
       "",
-      `<span class="fabric"><img src="${localImage(item.detail || item.main)}" alt="">${check}</span><span>${esc(item.name)}</span>`,
+      `<span class="fabric"><img src="${localImage(item.main)}" alt="">${check}</span><span>${esc(item.name)}</span>`,
       "swatch" + (active ? " chosen" : ""),
       "",
       `aria-pressed="${active}"`
@@ -2888,7 +2832,7 @@
  ${local ? "" : `<div class="intent" role="group" aria-label="试装模式">${modes.map((t, i) => btn("intent:" + i, "", t, i === studio.draft.intent ? "active" : "", "", `aria-pressed="${i === studio.draft.intent}" ${i && !v ? "disabled" : ""}`)).join("")}</div>`}
  <div class="line"><h2>窗帘面料</h2>${btn("pick", "", "全部款式 " + icon("next", 15), "text")}</div>
  ${fixed ? `<div class="locked"><img src="${localImage(p.main)}" alt="">${esc(p.name)} · 已锁定面料</div>` : `<div class="swatches">${choices().slice(0, 3).map(fabricSample).join("")}</div>`}
- <div class="line productInfo"><small>货号 ${esc(p.code)}</small>${btn("detail", "photo", "查看实拍", "text")}</div>
+ <div class="line productInfo"><small>货号 ${esc(p.code)}</small>${btn("detail", "photo", "查看整幅", "text")}</div>
  ${panelChoice(p, s)}
  ${local ? '<div class="line"><h2>布帘颜色</h2><small>示意色 · 以实物为准</small></div>' + TryOn.colorRow() : ""}
  <hr><div class="line"><h2>${local ? "布帘样式" : "窗帘样式"}</h2>${local ? "<small>换款保留挂法</small>" : btn("source", "", "参考 · " + esc(studio.draft.source.name) + icon("next", 14), "text muted")}</div>
@@ -2900,11 +2844,17 @@
  </aside>`;
   }
   function panelChoice(p, s) {
-    if (!TryOn.available() || p.sample || !p.extra) return "";
-    const choices2 = ["面料模拟", "透明帘片"].map((label2, i) => {
-      const active = !!s.cutout === !!i;
+    if (!TryOn.available() || p.sample || studio.draft.intent === 1) return "";
+    const source = s.cutout ? "cutout:1" : s.panelBox ? "panelBox" : "cutout:0";
+    const modes2 = [
+      ["cutout:0", "面料模拟"],
+      ["panelBox", s.panelBox ? "重选帘片" : "框选帘片"]
+    ];
+    if (p.extra) modes2.push(["cutout:1", "透明帘片"]);
+    const choices2 = modes2.map(([op, label2]) => {
+      const active = source === op;
       return btn(
-        "cutout:" + i,
+        op,
         "",
         label2,
         active ? "on" : "",
@@ -2928,7 +2878,7 @@
     const { layout, privateRoom, title } = studio.draft;
     const [style, room, ...rest] = title.split(" · ");
     const heading = layout && style && room && !rest.length ? `<span class="decorStyle">${esc(style)}<span> · </span></span>${esc(room)}` : esc(title);
-    const change = layout ? btn("editLayout", "sofa", "继续布置", "sceneLink") : privateRoom ? "" : btn("spaces", "", "实拍示例" + icon("chevron", 14), "sceneLink");
+    const change = layout ? btn("editLayout", "sofa", "继续布置", "sceneLink") : privateRoom ? "" : btn("spaces", "", "切换房间" + icon("chevron", 14), "sceneLink");
     return `<div class="roomBar">
     <div class="group title"><h1 title="${esc(title)}">${heading}</h1>${btn("rename", "pen", "", "round", "修改方案名称")}${change}</div>
     <div class="group roomActions">
@@ -2973,9 +2923,9 @@
  `}
  ${trialCredits()}</section>${settingsPanel()}</div>`;
     if (local) TryOn.paint();
-    const picked = $(".version.picked"), strip2 = $(".strip");
-    if (picked && strip2.scrollWidth > strip2.clientWidth)
-      strip2.scrollLeft = picked.offsetLeft - strip2.firstElementChild.offsetLeft;
+    const picked = $(".version.picked"), strip = $(".strip");
+    if (picked && strip.scrollWidth > strip.clientWidth)
+      strip.scrollLeft = picked.offsetLeft - strip.firstElementChild.offsetLeft;
   }
   function header() {
     $("header").innerHTML = `<div class="wrap top"><button data-do="studio" class="brand"><img src="${localImage("/mark.svg")}" alt=""><span>帘境<small>LIANJING</small></span></button>
@@ -2992,22 +2942,29 @@
     const v = current();
     if (!studio.draft.room)
       return `<button data-do="room" class="emptyRoom">${icon("photo", 40)}<strong>上传顾客的房间照片</strong><span>点击选取或拖入 JPG、PNG、WebP</span></button>`;
-    const before = studio.view === 0 || !v || !aligned();
+    const missing = !aligned();
+    const before = studio.view === 0 || !v || missing;
     return `<img class="scene" src="${localImage(before ? studio.draft.room : v.src)}" alt="${before ? "房间原图" : "试装效果图"}">
  ${studio.view === 2 && v ? `<img class="scene split" src="${localImage(studio.draft.room)}" alt="原图"><div class="handle">${icon("compare")}</div><input type="range" aria-label="拖动对比原图和效果图" value="50" min="0" max="100" class="slider"><span class="tag rightTag">${v.sample ? "示例" : "试装"}效果</span>` : ""}
- ${!aligned() && !studio.draft.layout ? '<span class="missing">' + esc(hint()) + "</span>" : ""}
+ ${missing ? missingPreview() : ""}
  <span class="tag">${studio.view === 2 || before ? studio.draft.layout ? "样板间布局" : "房间原图" : (v.sample ? "" : "方案 " + number(v) + " · ") + esc(v.product.name) + (v.preview ? " · " + previews[v.preview].label : "")}</span>`;
+  }
+  function missingPreview() {
+    if (canFitHere()) return btn("fitHere", "curtain", "在此房间试挂", "missing");
+    return '<span class="missing">' + esc(hint()) + "</span>";
   }
   function quickBar() {
     const set = getSet();
     if (!set || studio.draft.intent === 1) return "";
     const chosen = studio.view && aligned() && current()?.sample ? current().preview : null;
     return `<div class="tryStyles" aria-label="切换预制挂法">${Object.entries(set).map(
-      ([key, file]) => `<button data-do="showStyle:${key}" aria-pressed="${key === chosen}"><span><img src="${localImage("/samples/" + file + ".png")}" alt=""></span>${previews[key].label}</button>`
+      ([key, file]) => `<button data-do="showStyle:${key}" aria-pressed="${key === chosen}"><span><img src="${localImage("/samples/" + file + ".jpg")}" alt=""></span>${previews[key].label}</button>`
     ).join("")}</div>`;
   }
   function hint() {
     if (conflict()) return "全闭时无法挽起，请调整开合或改为垂放";
+    if (canFitHere())
+      return "这组搭配暂无样片，点图中的「在此房间试挂」即可预览。";
     if (studio.draft.layout)
       return "这里显示你布置的房间。选好窗帘后，可查看房间和窗帘的搭配清单。";
     return getSet() ? "这组搭配暂无样片，可从图片下方选择其他挂法" : "这组搭配暂无样片，可查看房间与窗帘的搭配清单";
@@ -3018,7 +2975,7 @@
       studio.view !== 0 && current() ? current().product.main : studio.draft.product.main
     );
     if (!room && !fabric) return "";
-    return `<div class="photoCredits">${room ? "空间 " + sourceLine(room) : ""} ${fabric ? "窗帘 " + sourceLine(fabric) : ""}${studio.draft.room === realRoom && current()?.sample && studio.view !== 0 ? ' · AI 改编图 <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>' : ""}</div>`;
+    return `<div class="photoCredits">${room ? "空间 " + sourceLine(room) : ""} ${fabric ? "窗帘 " + sourceLine(fabric) : ""}${studio.draft.room === realRoom && current()?.sample && studio.view !== 0 ? " · 样板间试挂示意" : ""}</div>`;
   }
 
   // apps/web/src/features/studio/actions.js
@@ -3051,8 +3008,8 @@
   }
   function changeSpace(id) {
     if (!leave()) return;
-    const r = realSources.slice(8).find((x) => x.id === id);
-    studio.draft = id === "old" ? initial(sampleRoom, "示例客厅") : initial(r.main, r.name);
+    const r = roomSources.find((x) => x.id === id);
+    studio.draft = id === "showroom" ? initial() : id === "old" ? initial(sampleRoom, "示例客厅") : initial(r.main, r.name);
     resetScreen();
   }
   function resetScreen() {
@@ -3075,9 +3032,13 @@
       studio.draft.intent = 0;
       studio.draft.anchor = null;
     }
-    if (!studio.draft.intent && !same(studio.draft.product, p)) {
-      delete studio.draft.style.tint;
+    const changing = !same(studio.draft.product, p);
+    if (changing) {
       delete studio.draft.style.cutout;
+      delete studio.draft.style.panelBox;
+    }
+    if (!studio.draft.intent && changing) {
+      delete studio.draft.style.tint;
       const sampleRoomActive = studio.draft.room === realRoom && sampleSets[p.id];
       const keepStyle = TryOn.available() || sampleRoomActive && sampleSets[studio.draft.product.id];
       studio.draft.source = p;
@@ -3114,6 +3075,122 @@
     render();
   }
 
+  // apps/web/src/features/tryon/window-frame.js
+  var minimum = 0.05;
+  var limit2 = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  function adjustFrame([x, y, w, h], part, dx, dy) {
+    if (part === "move")
+      return [limit2(x + dx, 0, 1 - w), limit2(y + dy, 0, 1 - h), w, h];
+    let right = x + w, bottom2 = y + h;
+    if (part.includes("w")) x = Math.min(right - minimum, Math.max(0, x + dx));
+    if (part.includes("n")) y = Math.min(bottom2 - minimum, Math.max(0, y + dy));
+    if (part.includes("e")) right = limit2(right + dx, x + minimum, 1);
+    if (part.includes("s")) bottom2 = limit2(bottom2 + dy, y + minimum, 1);
+    return [x, y, right - x, bottom2 - y];
+  }
+  function originalFrame(layers, index) {
+    return layers?.originals?.[index] ?? layers?.frames[index] ?? [0.2, 0.16, 0.6, 0.67];
+  }
+  function calibratedLayers(layers, index, rect) {
+    const frames = layers?.frames.slice() ?? [];
+    const originals = layers?.originals?.slice() ?? frames.slice();
+    originals[index] = originalFrame(layers, index);
+    frames[index] = rect.slice();
+    return { ...layers, frames, originals };
+  }
+
+  // apps/web/src/features/tryon/calibrate.js
+  function calibrateWindow(draft, temp) {
+    const index = draft.which || 0;
+    const original = originalFrame(draft.layers, index);
+    framePicker(temp, {
+      src: draft.room,
+      original,
+      selected: draft.layers?.frames[index],
+      warn: !draft.layers?.mask
+    });
+  }
+  function selectPanel(draft, temp) {
+    framePicker(temp, {
+      src: localImage(draft.product.main),
+      original: initialPanel,
+      selected: draft.style.panelBox,
+      cloth: true
+    });
+  }
+  function framePicker(temp, { src, original, selected: selected2, cloth = false, warn = false }) {
+    const corners = { nw: "左上", ne: "右上", se: "右下", sw: "左下" };
+    const handle = (part, label2) => '<button type="button" data-edge="' + part + '" aria-label="' + label2 + '"></button>';
+    popup(
+      cloth ? "框选整片布帘" : "校准窗区",
+      (cloth ? "<p>拖动四角，沿左侧一片直挂布帘从杆下框到下摆。框内只留布料，避开窗景、地面和家具。仅本次试挂有效。</p>" : "<p>拖动框内移动，拖动四角对齐窗框。也可选中后按方向键微调。无需框入挂杆或落地长度。</p>") + '<div class="framePhoto"><img draggable="false" alt="' + (cloth ? "整幅窗帘" : "待校准的房间") + '"><div id="frameBox">' + handle("move", cloth ? "移动帘片" : "移动窗区") + Object.entries(corners).map(([part, label2]) => handle(part, "调整" + label2 + "角")).join("") + '</div></div><div class="line"><output id="frameSize"></output>' + btn("resetFrame", "", "恢复初始框", "text") + "</div>" + (!warn ? "" : "<p>本次没有前景遮罩，窗帘可能盖住家具。</p>"),
+      footer(cloth ? "savePanel" : "saveFrame", "应用并试挂"),
+      "calibration"
+    );
+    const photo = $(".framePhoto");
+    photo.querySelector("img").src = src;
+    const box2 = $("#frameBox");
+    function display(rect) {
+      temp.frame = rect;
+      const [x, y, w, h] = rect.map((n) => n * 100 + "%");
+      Object.assign(box2.style, { left: x, top: y, width: w, height: h });
+      const [left, top, width, height] = rect.map((n) => Math.round(n * 100));
+      $("#frameSize").textContent = "左 " + left + "% · 上 " + top + "% · 宽 " + width + "% · 高 " + height + "%";
+    }
+    display(selected2 ?? original);
+    temp.resetFrame = () => display(original);
+    let drag2;
+    box2.onpointerdown = (e) => {
+      const part = e.target.dataset.edge;
+      if (!part || drag2 || e.button !== 0) return;
+      const { width, height } = photo.getBoundingClientRect();
+      if (!width || !height) return;
+      box2.setPointerCapture(e.pointerId);
+      drag2 = {
+        id: e.pointerId,
+        part,
+        x: e.clientX,
+        y: e.clientY,
+        rect: temp.frame,
+        width,
+        height
+      };
+    };
+    box2.onpointermove = (e) => {
+      if (e.pointerId !== drag2?.id) return;
+      display(
+        adjustFrame(
+          drag2.rect,
+          drag2.part,
+          (e.clientX - drag2.x) / drag2.width,
+          (e.clientY - drag2.y) / drag2.height
+        )
+      );
+    };
+    box2.onlostpointercapture = (e) => {
+      if (e.pointerId === drag2?.id) drag2 = null;
+    };
+    box2.onkeydown = (e) => {
+      const delta = {
+        ArrowLeft: [-1, 0],
+        ArrowRight: [1, 0],
+        ArrowUp: [0, -1],
+        ArrowDown: [0, 1]
+      }[e.key];
+      if (!delta) return;
+      e.preventDefault();
+      const step = e.shiftKey ? 0.02 : 5e-3;
+      display(
+        adjustFrame(
+          temp.frame,
+          e.target.dataset.edge,
+          delta[0] * step,
+          delta[1] * step
+        )
+      );
+    };
+  }
+
   // apps/web/src/components/review.js
   function summaryLine() {
     const v = studio.draft.anchor || current(), s = studio.draft.style;
@@ -3122,7 +3199,7 @@
     if (studio.draft.intent === 2)
       return `保留方案 ${number(v)} 的${v.product.name}，` + (Object.keys(labels).filter((k) => s[k] !== v.style[k] && (k !== "sheer" || s.layers === 2)).map((k) => labels[k] + "改为" + options[k][s[k]]).join("，") || "当前挂法为" + styleLine(s)) + "。";
     if (TryOn.available())
-      return (s.cutout ? "透明帘片，" : "") + "布帘试色 · " + TryOn.colorName(s.tint) + "，" + styleLine({
+      return (s.cutout ? "透明帘片，" : s.panelBox ? "框选帘片，" : "") + "布帘试色 · " + TryOn.colorName(s.tint) + "，" + styleLine({
         tie: s.tie || 1,
         open: s.open || 2,
         side: s.side || 1,
@@ -3279,12 +3356,29 @@
   function handleTint({ id }) {
     if (TryOn.available()) setStyle("tint", +id);
   }
+  function canSelectPanel() {
+    return TryOn.available() && !studio.draft.product.sample && studio.draft.intent !== 1;
+  }
+  function openPanel() {
+    if (!canSelectPanel()) return;
+    studio.temp = {};
+    selectPanel(studio.draft, studio.temp);
+  }
+  function savePanel() {
+    if (!canSelectPanel() || !studio.temp.frame) return;
+    const box2 = studio.temp.frame.slice();
+    modal.close();
+    delete studio.draft.style.cutout;
+    setStyle("panelBox", box2);
+  }
   async function handleCutout({ id }) {
-    const draft = studio.draft;
-    if (!TryOn.available() || draft.product.sample || !draft.product.extra)
+    if (!canSelectPanel()) return;
+    const draft = studio.draft, product = draft.product;
+    if (id === "1") await cutoutSource(product);
+    if (studio.draft !== draft || draft.product !== product || !canSelectPanel())
       return;
-    if (id === "1") await cutoutSource(draft.product);
-    if (studio.draft === draft) setStyle("cutout", id === "1");
+    delete draft.style.panelBox;
+    setStyle("cutout", id === "1");
   }
   function handleValanceTint({ id }) {
     if (TryOn.available() && studio.draft.style.valance)
@@ -3354,6 +3448,8 @@
     pickVersion(+id);
   }
   var stylingCommands = {
+    panelBox: openPanel,
+    savePanel,
     cutout: handleCutout,
     showStyle: handleShowStyle,
     intent: handleIntent,
@@ -3475,8 +3571,13 @@
     studio.filter = "全部";
     if (studio.page === "studio") choose(studio.db.products[0]);
     else {
-      if (studio.draft.product.id === item.id)
+      if (studio.draft.product.id === item.id) {
+        if (studio.draft.product.main !== item.main)
+          delete studio.draft.style.panelBox;
+        if (studio.draft.product.extra !== item.extra)
+          delete studio.draft.style.cutout;
         studio.draft.product = studio.db.products[0];
+      }
       if (studio.draft.source.id === item.id)
         studio.draft.source = studio.db.products[0];
       render();
@@ -3606,106 +3707,6 @@
     share: handleShare
   };
 
-  // apps/web/src/features/tryon/window-frame.js
-  var minimum = 0.05;
-  var limit2 = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-  function adjustFrame([x, y, w, h], part, dx, dy) {
-    if (part === "move")
-      return [limit2(x + dx, 0, 1 - w), limit2(y + dy, 0, 1 - h), w, h];
-    let right = x + w, bottom2 = y + h;
-    if (part.includes("w")) x = Math.min(right - minimum, Math.max(0, x + dx));
-    if (part.includes("n")) y = Math.min(bottom2 - minimum, Math.max(0, y + dy));
-    if (part.includes("e")) right = limit2(right + dx, x + minimum, 1);
-    if (part.includes("s")) bottom2 = limit2(bottom2 + dy, y + minimum, 1);
-    return [x, y, right - x, bottom2 - y];
-  }
-  function originalFrame(layers, index) {
-    return layers?.originals?.[index] ?? layers?.frames[index] ?? [0.2, 0.16, 0.6, 0.67];
-  }
-  function calibratedLayers(layers, index, rect) {
-    const frames = layers?.frames.slice() ?? [];
-    const originals = layers?.originals?.slice() ?? frames.slice();
-    originals[index] = originalFrame(layers, index);
-    frames[index] = rect.slice();
-    return { ...layers, frames, originals };
-  }
-
-  // apps/web/src/features/tryon/calibrate.js
-  function calibrateWindow(draft, temp) {
-    const index = draft.which || 0;
-    const original = originalFrame(draft.layers, index);
-    const corners = { nw: "左上", ne: "右上", se: "右下", sw: "左下" };
-    const handle = (part, label2) => '<button type="button" data-edge="' + part + '" aria-label="' + label2 + '"></button>';
-    popup(
-      "校准窗区",
-      '<p>拖动框内移动，拖动四角对齐窗框。也可选中后按方向键微调。无需框入挂杆或落地长度。</p><div class="framePhoto"><img draggable="false" alt="待校准的房间"><div id="frameBox">' + handle("move", "移动窗区") + Object.entries(corners).map(([part, label2]) => handle(part, "调整" + label2 + "角")).join("") + '</div></div><div class="line"><output id="frameSize"></output>' + btn("resetFrame", "", "恢复初始框", "text") + "</div>" + (draft.layers?.mask ? "" : "<p>本次没有前景遮罩，窗帘可能盖住家具。</p>"),
-      footer("saveFrame", "应用并试挂"),
-      "calibration"
-    );
-    const photo = $(".framePhoto");
-    photo.querySelector("img").src = draft.room;
-    const box2 = $("#frameBox");
-    function display(rect) {
-      temp.frame = rect;
-      const [x, y, w, h] = rect.map((n) => n * 100 + "%");
-      Object.assign(box2.style, { left: x, top: y, width: w, height: h });
-      const [left, top, width, height] = rect.map((n) => Math.round(n * 100));
-      $("#frameSize").textContent = "左 " + left + "% · 上 " + top + "% · 宽 " + width + "% · 高 " + height + "%";
-    }
-    display(draft.layers?.frames[index] ?? original);
-    temp.resetFrame = () => display(original);
-    let drag2;
-    box2.onpointerdown = (e) => {
-      const part = e.target.dataset.edge;
-      if (!part || drag2 || e.button !== 0) return;
-      const { width, height } = photo.getBoundingClientRect();
-      if (!width || !height) return;
-      box2.setPointerCapture(e.pointerId);
-      drag2 = {
-        id: e.pointerId,
-        part,
-        x: e.clientX,
-        y: e.clientY,
-        rect: temp.frame,
-        width,
-        height
-      };
-    };
-    box2.onpointermove = (e) => {
-      if (e.pointerId !== drag2?.id) return;
-      display(
-        adjustFrame(
-          drag2.rect,
-          drag2.part,
-          (e.clientX - drag2.x) / drag2.width,
-          (e.clientY - drag2.y) / drag2.height
-        )
-      );
-    };
-    box2.onlostpointercapture = (e) => {
-      if (e.pointerId === drag2?.id) drag2 = null;
-    };
-    box2.onkeydown = (e) => {
-      const delta = {
-        ArrowLeft: [-1, 0],
-        ArrowRight: [1, 0],
-        ArrowUp: [0, -1],
-        ArrowDown: [0, 1]
-      }[e.key];
-      if (!delta) return;
-      e.preventDefault();
-      const step = e.shiftKey ? 0.02 : 5e-3;
-      display(
-        adjustFrame(
-          temp.frame,
-          e.target.dataset.edge,
-          delta[0] * step,
-          delta[1] * step
-        )
-      );
-    };
-  }
-
   // apps/web/src/features/studio/commands/rooms.js
   function openFrame() {
     if (!studio.draft.privateRoom || studio.draft.processing) return;
@@ -3741,6 +3742,24 @@
     TryOn.prepare(studio.draft, render);
     render();
   }
+  async function fitHere() {
+    const previous = studio.draft;
+    if (!canFitHere()) return;
+    await loadRoomAssets();
+    if (previous !== studio.draft || studio.page !== "studio" || modal.open || !canFitHere())
+      return;
+    const layout = showroomLayout();
+    studio.draft = {
+      ...initial(shot(layout), previous.title, previous.product),
+      layout,
+      style: { ...previous.style },
+      source: previous.source,
+      note: previous.note,
+      target: previous.target
+    };
+    resetScreen();
+    studio.dirty = true;
+  }
   function handleNew() {
     popup(
       "开始新试装",
@@ -3772,6 +3791,7 @@
     changeSpace(id);
   }
   var roomsCommands = {
+    fitHere,
     calibrate: openFrame,
     resetFrame: () => studio.temp.resetFrame?.(),
     saveFrame,

@@ -173,7 +173,7 @@ let page, br;
   await click("quick");
   await page.setInputFiles(
     '[data-upload="main"]',
-    "apps/web/public/samples/a85.jpg",
+    "apps/web/public/samples/stone.jpg",
   );
   await page.waitForSelector('[data-drop="main"] img');
   await click("useQuick");

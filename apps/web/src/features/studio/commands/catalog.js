@@ -126,8 +126,13 @@ async function handleStoreProduct() {
   studio.filter = "全部";
   if (studio.page === "studio") choose(studio.db.products[0]);
   else {
-    if (studio.draft.product.id === item.id)
+    if (studio.draft.product.id === item.id) {
+      if (studio.draft.product.main !== item.main)
+        delete studio.draft.style.panelBox;
+      if (studio.draft.product.extra !== item.extra)
+        delete studio.draft.style.cutout;
       studio.draft.product = studio.db.products[0];
+    }
     if (studio.draft.source.id === item.id)
       studio.draft.source = studio.db.products[0];
     render();

@@ -1,3 +1,4 @@
+import { selectPanel } from "../../tryon/calibrate.js";
 import { detail } from "../../catalog/views.js";
 import { localImage } from "../../../services/assets.js";
 import {
@@ -30,12 +31,37 @@ function handleTint({ id }) {
   if (TryOn.available()) setStyle("tint", +id);
 }
 
+function canSelectPanel() {
+  return (
+    TryOn.available() &&
+    !studio.draft.product.sample &&
+    studio.draft.intent !== 1
+  );
+}
+
+function openPanel() {
+  if (!canSelectPanel()) return;
+  studio.temp = {};
+  selectPanel(studio.draft, studio.temp);
+}
+
+function savePanel() {
+  if (!canSelectPanel() || !studio.temp.frame) return;
+  const box = studio.temp.frame.slice();
+  modal.close();
+  delete studio.draft.style.cutout;
+  setStyle("panelBox", box);
+}
+
 async function handleCutout({ id }) {
-  const draft = studio.draft;
-  if (!TryOn.available() || draft.product.sample || !draft.product.extra)
+  if (!canSelectPanel()) return;
+  const draft = studio.draft,
+    product = draft.product;
+  if (id === "1") await cutoutSource(product);
+  if (studio.draft !== draft || draft.product !== product || !canSelectPanel())
     return;
-  if (id === "1") await cutoutSource(draft.product);
-  if (studio.draft === draft) setStyle("cutout", id === "1");
+  delete draft.style.panelBox;
+  setStyle("cutout", id === "1");
 }
 
 function handleValanceTint({ id }) {
@@ -140,6 +166,8 @@ function handleVersion({ id }) {
   pickVersion(+id);
 }
 export const stylingCommands = {
+  panelBox: openPanel,
+  savePanel,
   cutout: handleCutout,
   showStyle: handleShowStyle,
   intent: handleIntent,

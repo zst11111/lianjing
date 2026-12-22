@@ -29,7 +29,7 @@ let browser;
   const details = p.locator(".lookDetails");
   assert.match(
     await details.innerText(),
-    /A · 酒红拼花 · 原色[\s\S]*B · 酒红拼花 · 雾蓝[\s\S]*米白/,
+    /A · 暖砂亚麻 · 原色[\s\S]*B · 暖砂亚麻 · 雾蓝[\s\S]*米白/,
   );
   const split = p.locator(".lookStage input");
   const check = async () => {

@@ -114,9 +114,10 @@ function info() {
     return "布帘挡住了纱帘，点「单看纱帘」查看配色和样式。";
   if (studio.draft.layers?.oldCurtain)
     return "原图可能有旧帘，试挂时会保留。建议换用窗帘拉开的照片。";
+  if (s.panelBox) return "按框选的帘长等比试挂 · 右侧镜像，开合宽度为示意。";
   if (s.cutout) return "使用补充样图的透明帘片 · 右侧镜像，开合宽度为示意。";
   if (!studio.draft.product.sample && !studio.draft.product.detail)
-    return "当前取整幅照局部估计花色。补拍布料特写，可减少背景干扰。";
+    return "当前按左侧布帘估算，点「框选帘片」可对齐帘顶和下摆。";
   return "房间和窗帘已统一为自然光色调 · 颜色以实物为准。";
 }
 function tools() {

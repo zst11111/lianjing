@@ -3,7 +3,7 @@ import { photoLimitBytes, photoLimitMB } from "@lianjing/shared/catalog";
 
 export const photo = /^\/photos\/[a-f0-9]{64}\.(png|jpeg|webp)$/;
 export const sample =
-  /^\/samples\/(?:(?:room|[0-5]|after|look[1-6]|trial[0-2]|style[0-2]-(?:half|tie|open|closed|sheer))\.png|(?:a85|a119|a120|a114|b31|b178|b183|c5|d[0-4])\.jpg)$/;
+  /^\/samples\/(?:(?:room|[0-5]|after|look[1-6])\.png|(?:showroom|(?:sand|stone|navy)(?:-(?:half|tie|open|closed|sheer))?|cream|slate|mist|pearl|d[0-4])\.jpg)$/;
 export function parseData(src) {
   const match = /^data:image\/(png|jpeg|webp);base64,/.exec(src);
   check(match, "无效的照片");

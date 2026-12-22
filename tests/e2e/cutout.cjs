@@ -34,7 +34,7 @@ let browser;
   };
   const select = async (extra) => {
     await click("quick");
-    await upload("main", "apps/web/public/samples/a85.jpg");
+    await upload("main", "apps/web/public/samples/stone.jpg");
     await upload("extra", extra);
     await click("useQuick");
     const normal = await snap();
@@ -42,7 +42,7 @@ let browser;
     return normal;
   };
   for (const [file, warning] of [
-    ["apps/web/public/samples/a85.jpg", "透明 PNG"],
+    ["apps/web/public/samples/stone.jpg", "透明 PNG"],
     [await png("empty"), "没有清晰"],
     [await png("opaque"), "缺少透明背景"],
   ]) {
@@ -57,8 +57,8 @@ let browser;
   const shape = await p.locator("#localView").evaluate((c) => {
     const g = c.getContext("2d");
     return [
-      [403, 151],
-      [403, 420],
+      [428, 151],
+      [428, 420],
       [896, 420],
       [896, 685],
       [295, 420],
@@ -76,7 +76,20 @@ let browser;
   await click("tint:0");
   await click("cutout:0");
   assert.deepEqual(await snap(), normal);
+  await click("panelBox");
+  await p.locator('[data-edge="nw"]').press("Shift+ArrowRight");
+  await click("savePanel");
+  const marked = await snap();
+  assert.notEqual(marked.hash, normal.hash);
+  await click("panelBox");
+  await click("resetFrame");
+  await click("close");
+  assert.deepEqual(await snap(), marked);
+  await click("review");
+  assert.match(await p.locator("dialog").innerText(), /框选帘片/);
+  await click("close");
   await click("cutout:1");
+  assert.deepEqual(await snap(), panel);
   await click("set:valance1");
   await click("set:tie2");
   await click("set:layers2");

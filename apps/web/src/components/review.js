@@ -28,7 +28,7 @@ function summaryLine() {
     );
   if (TryOn.available())
     return (
-      (s.cutout ? "透明帘片，" : "") +
+      (s.cutout ? "透明帘片，" : s.panelBox ? "框选帘片，" : "") +
       "布帘试色 · " +
       TryOn.colorName(s.tint) +
       "，" +
