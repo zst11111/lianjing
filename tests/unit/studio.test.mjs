@@ -1,10 +1,15 @@
 import { mergeProduct } from "../../apps/web/src/features/catalog/merge.js";
 import test from "node:test";
 import assert from "node:assert/strict";
-import { initial } from "../../apps/web/src/features/domain/samples.js";
+import {
+  initial,
+  previews,
+  sampleSets,
+} from "../../apps/web/src/features/domain/samples.js";
 import {
   defaults,
   updateStyle,
+  styleLine,
 } from "../../apps/web/src/features/domain/styles.js";
 import {
   preset,
@@ -36,21 +41,28 @@ test("布帘、纱帘和帘头的试色互不覆盖", () => {
   select("valanceTint", null);
   assert.equal(style.valanceTint ?? style.tint, 5);
 });
-test("纱帘开合只调整自身绑带，恢复双层时保留选择", () => {
-  const style = { ...defaults(), open: 1, tie: 1 };
+test("每款预览只有四种垂放搭配，旧方案的收束选项不参与清单", () => {
+  const variants = ["half", "open", "closed", "sheer"];
+  assert.deepEqual(Object.keys(previews), variants);
+  for (const set of Object.values(sampleSets))
+    assert.deepEqual(Object.keys(set), variants);
+  const legacy = { ...defaults(), open: 3, tie: 2, sheerTie: 2 };
+  assert.equal(styleLine(legacy), "布帘开合 · 全闭");
+});
+test("调整纱帘开合不影响布帘，恢复双层时保留选择", () => {
+  const style = { ...defaults(), open: 1 };
   updateStyle(style, "layers", 2, true);
   assert.equal(style.sheer, 3);
-  updateStyle(style, "sheerTie", 2, true);
+  updateStyle(style, "sheer", 2, true);
   assert.equal(style.sheer, 2);
   updateStyle(style, "sheerKind", 3, true);
   updateStyle(style, "layers", 1, true);
   updateStyle(style, "layers", 2, true);
   assert.equal(style.sheerKind, 3);
-  assert.equal(style.sheerTie, 2);
+  assert.equal(style.sheer, 2);
   updateStyle(style, "sheer", 3, true);
-  assert.equal(style.sheerTie, 1);
+  assert.equal(style.sheer, 3);
   assert.equal(style.open, 1);
-  assert.equal(style.tie, 1);
 });
 test("所有样板间共享水平帘顶，帘长落在墙脚以内", () => {
   for (const theme of themes)

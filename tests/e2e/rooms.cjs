@@ -59,7 +59,7 @@ let page, br;
   await click("rs:add-plant");
   await click("rs:apply");
   await click("select:ref2");
-  await click("set:tie2");
+  await click("set:open1");
   await page.waitForSelector("#localView[data-done]");
   await shot4("custom");
   await click("editLayout");

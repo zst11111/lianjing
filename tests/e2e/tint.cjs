@@ -52,7 +52,7 @@ let br;
   const green = await snap();
   assert.deepEqual(sheer.center, green.center);
   assert.notEqual(sheer.hash, green.hash);
-  await click("set:tie2");
+  await click("set:open1");
   await snap();
   assert.equal(
     await p.locator('[data-do="tint:4"]').getAttribute("aria-pressed"),

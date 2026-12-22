@@ -109,7 +109,7 @@ function roomList() {
       id: "showroom",
       name: "落地窗客厅",
       main: realRoom,
-      note: "样板间 · 3 款整帘，15 张搭配示例",
+      note: "样板间 · 3 款整帘，12 张搭配示例",
     },
     ...roomSources,
     {

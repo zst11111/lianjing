@@ -5,7 +5,7 @@ import { colors } from "./options.js";
 
 const samplePanels = new Map();
 // Work on a copy of the source fabric, before composing the rod, sheer,
-// tieback, room or furniture. Always start from the original on color changes.
+// room or furniture. Always start from the original on color changes.
 const rgb = (hex) =>
   hex
     .slice(1)

@@ -97,7 +97,6 @@ let br;
   await pick("valance2");
   await screenshot("closed");
   await pick("open2");
-  await pick("tie2");
   await pick("side2");
   await click("select:ref2");
   await snap();

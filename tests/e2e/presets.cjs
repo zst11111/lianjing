@@ -72,12 +72,9 @@ let browser;
       return {
         shown: document.querySelector(".tryStyles [aria-pressed=true]")?.dataset
           .do,
-        style:
-          document
-            .querySelector('[data-do="set:tie2"]')
-            .getAttribute("aria-pressed") === "true"
-            ? 2
-            : 1,
+        opening: document.querySelector(
+          '[data-do^="set:open"][aria-pressed=true]',
+        )?.dataset.do,
         correct:
           img.src ===
           document.querySelector(".tryStyles [aria-pressed=true] img").src,
@@ -85,7 +82,7 @@ let browser;
     });
     assert.deepEqual(actual, {
       shown: "showStyle:" + key,
-      style: key === "tie" ? 2 : 1,
+      opening: "set:open" + (key === "open" ? 1 : key === "closed" ? 3 : 2),
       correct: true,
     });
   };
@@ -93,7 +90,9 @@ let browser;
     await click("version:" + i);
     await check("half");
   }
-  for (const key of ["half", "tie", "half", "open", "closed", "sheer"]) {
+  assert.equal(await page.locator(".tryStyles button").count(), 4);
+  assert.doesNotMatch(await page.locator("body").innerText(), /绑带|收束|挽起/);
+  for (const key of ["half", "open", "closed", "sheer"]) {
     await click("showStyle:" + key);
     for (const i of [0, 1, 2]) {
       await click("select:ref" + i);
@@ -102,7 +101,6 @@ let browser;
   }
   await click("set:sheer1");
   await click("set:open2");
-  await click("set:tie0");
   await check("half");
   await page
     .locator("#stage")
@@ -110,10 +108,10 @@ let browser;
   await page.setViewportSize({ width: 390, height: 844 });
   await click("select:ref1");
   await check("half");
-  await click("showStyle:tie");
+  await click("showStyle:open");
   await click("select:ref0");
-  await check("tie");
-  await click("set:tie1");
+  await check("open");
+  await click("set:open2");
   await check("half");
   await page.locator(".settings").evaluate((el) => el.scrollIntoView());
   const preview = await page.locator("#stage").boundingBox();

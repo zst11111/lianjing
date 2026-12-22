@@ -46,18 +46,13 @@ const match = (a, b) =>
   a.target === b.target &&
   JSON.stringify(a.style) === JSON.stringify(b.style);
 const aligned = () => match(studio.draft, current()) || canUseSample();
-const conflict = () =>
-  studio.draft.style.tie === 2 && studio.draft.style.open === 3;
 const approved = () =>
   studio.draft.versions.filter((v) => v.status === "可展示" && !v.sample);
 const demoOnly = () =>
   studio.draft.versions.length > 0 &&
   studio.draft.versions.every((v) => v.sample);
 const canFitHere = () =>
-  studio.draft.room === realRoom &&
-  !studio.draft.intent &&
-  !conflict() &&
-  demoOnly();
+  studio.draft.room === realRoom && !studio.draft.intent && demoOnly();
 function getSet() {
   if (
     studio.draft.room !== realRoom ||
@@ -76,11 +71,10 @@ function getSet() {
 function styleKey() {
   const s = studio.draft.style;
   if (s.side > 1 || s.layers === 1 || s.sheer === 2) return;
-  const tie = s.tie || 1,
-    open = s.open || 2;
+  const open = s.open || 2;
   return Object.keys(previews).find((k) => {
     const a = previews[k];
-    return a.tie === tie && a.open === open && a.sheer === (s.sheer || 1);
+    return a.open === open && a.sheer === (s.sheer || 1);
   });
 }
 function bindPicture(key) {
@@ -153,7 +147,6 @@ export {
   bindPicture,
   canFitHere,
   catalog,
-  conflict,
   current,
   demoOnly,
   getSet,

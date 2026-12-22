@@ -69,10 +69,6 @@ function handleValanceTint({ id }) {
     setStyle("valanceTint", id === "follow" ? null : +id);
 }
 
-function handleFix() {
-  setStyle("tie", 1);
-}
-
 function handleSource() {
   detail(studio.draft.source);
   $(".foot").innerHTML =
@@ -174,7 +170,6 @@ export const stylingCommands = {
   set: handleSet,
   tint: handleTint,
   valanceTint: handleValanceTint,
-  fix: handleFix,
   source: handleSource,
   pickSource: handlePickSource,
   setSource: handleSetSource,

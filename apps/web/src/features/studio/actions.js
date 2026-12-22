@@ -131,7 +131,7 @@ function setIntent(i) {
 function setStyle(k, i) {
   if (studio.draft.intent === 1) return;
   const s = studio.draft.style;
-  updateStyle(s, k, i, TryOn.available(), !!getSet());
+  updateStyle(s, k, i, TryOn.available());
   changed(studio.draft.layerView === 3 && k.startsWith("sheer"));
   render();
 }

@@ -6,7 +6,6 @@ import {
   aligned,
   approved,
   canFitHere,
-  conflict,
   current,
   demoOnly,
   getSet,
@@ -17,8 +16,8 @@ import {
 import { TryOn } from "../tryon/preview.js";
 import { $, btn, esc, icon, main } from "../../components/dom.js";
 
-function styleRow(k, icons = []) {
-  return `<div class="setting"><span>${labels[k]}</span><div class="modes">${options[k].map((t, i) => btn("set:" + k + i, icons[i] || "", !i && TryOn.available() ? "默认" : t, studio.draft.style[k] === i ? "on" : "", "", `aria-pressed="${studio.draft.style[k] === i}"`)).join("")}</div></div>`;
+function styleRow(k) {
+  return `<div class="setting"><span>${labels[k]}</span><div class="modes">${options[k].map((t, i) => btn("set:" + k + i, "", !i && TryOn.available() ? "默认" : t, studio.draft.style[k] === i ? "on" : "", "", `aria-pressed="${studio.draft.style[k] === i}"`)).join("")}</div></div>`;
 }
 function fabricSample(item) {
   const active = same(item, studio.draft.product);
@@ -55,11 +54,7 @@ function settingsPanel() {
  ${
    locked
      ? `<div class="locked">沿用 ${number(studio.draft.anchor || v)} 的挂法 · ${styleLine(s)}</div>`
-     : styleRow("tie", ["", "half", "open"]) +
-       styleRow("open") +
-       (conflict()
-         ? '<p class="warn">全闭时无法挽起，请改为竖直放下或调整开合。</p>'
-         : "") +
+     : styleRow("open") +
        (TryOn.available()
          ? styleRow("side") +
            "<hr><h2>罗马杆与帘头</h2>" +
@@ -71,7 +66,7 @@ function settingsPanel() {
  }
  ${!TryOn.available() && !aligned() ? `<p class="warn" role="status">${hint()}</p>` : ""}
  <div class="line extras">${btn("notes", "pen", studio.draft.note || studio.draft.target !== "主要窗户" ? "查看目标窗与要求" : "指定窗户 / 补充要求", "text")}</div>
- <div id="action">${action()}</div>
+ <div id="action">${btn("review", "list", "查看搭配清单", "primary generate")}</div>
  ${local ? "" : btn("roomGallery", "sofa", "进入样板间，自由搭配布帘与纱帘" + icon("next", 14), "studioLink")}
  </aside>`;
 }
@@ -100,15 +95,11 @@ function panelChoice(p, s) {
     "</div></div>"
   );
 }
-function action() {
-  if (conflict()) return btn("fix", "", "改为竖直放下", "primary generate");
-  return btn("review", "list", "查看搭配清单", "primary generate");
-}
 function versionList() {
   return `<div class="history"><div class="line"><h2>${icon("clock", 18)}本次方案 <small>${studio.draft.versions.length}</small></h2><div class="group">
  ${current() && aligned() ? btn("inspect:" + studio.draft.index, "check", "核对", "text") : ""}
  ${studio.draft.versions.length > 1 ? btn("compare", "compare", "并排对比", "text") : ""}</div></div>
- <div class="strip">${studio.draft.versions.map((r, i) => `<button data-do="version:${i}" class="version ${i === studio.draft.index && aligned() ? "picked" : ""}"><img src="${localImage(r.src)}" alt=""><span>${number(r)}\u3000${esc(r.product.name)}<small>${esc(r.status)}${r.preview ? " · " + previews[r.preview].label : r.style.tie ? " · " + options.tie[r.style.tie] : ""}</small></span></button>`).join("") || "<small>当前房间暂无挂帘样片。</small>"}</div></div>`;
+ <div class="strip">${studio.draft.versions.map((r, i) => `<button data-do="version:${i}" class="version ${i === studio.draft.index && aligned() ? "picked" : ""}"><img src="${localImage(r.src)}" alt=""><span>${number(r)}\u3000${esc(r.product.name)}<small>${esc(r.status)}${previews[r.preview] ? " · " + previews[r.preview].label : ""}</small></span></button>`).join("") || "<small>当前房间暂无挂帘样片。</small>"}</div></div>`;
 }
 function roomBar() {
   const { layout, privateRoom, title } = studio.draft;
@@ -204,7 +195,7 @@ function stage() {
   return `<img class="scene" src="${localImage(before ? studio.draft.room : v.src)}" alt="${before ? "房间原图" : "试装效果图"}">
  ${studio.view === 2 && v ? `<img class="scene split" src="${localImage(studio.draft.room)}" alt="原图"><div class="handle">${icon("compare")}</div><input type="range" aria-label="拖动对比原图和效果图" value="50" min="0" max="100" class="slider"><span class="tag rightTag">${v.sample ? "示例" : "试装"}效果</span>` : ""}
  ${missing ? missingPreview() : ""}
- <span class="tag">${studio.view === 2 || before ? (studio.draft.layout ? "样板间布局" : "房间原图") : (v.sample ? "" : "方案 " + number(v) + " · ") + esc(v.product.name) + (v.preview ? " · " + previews[v.preview].label : "")}</span>`;
+ <span class="tag">${studio.view === 2 || before ? (studio.draft.layout ? "样板间布局" : "房间原图") : (v.sample ? "" : "方案 " + number(v) + " · ") + esc(v.product.name) + (previews[v.preview] ? " · " + previews[v.preview].label : "")}</span>`;
 }
 function missingPreview() {
   if (canFitHere()) return btn("fitHere", "curtain", "在此房间试挂", "missing");
@@ -223,7 +214,6 @@ function quickBar() {
     .join("")}</div>`;
 }
 function hint() {
-  if (conflict()) return "全闭时无法挽起，请调整开合或改为垂放";
   if (canFitHere())
     return "这组搭配暂无样片，点图中的「在此房间试挂」即可预览。";
   if (studio.draft.layout)

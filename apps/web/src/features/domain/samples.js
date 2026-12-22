@@ -176,11 +176,10 @@ const classicHome = () => ({
 });
 // Quick previews are rendered by scripts/render-samples.mjs using the same app layers.
 const previews = {
-  half: { label: "半拉垂放", tie: 1, open: 2, sheer: 1 },
-  tie: { label: "绑带挽起", tie: 2, open: 2, sheer: 1 },
-  open: { label: "全开", tie: 1, open: 1, sheer: 1 },
-  closed: { label: "全闭", tie: 1, open: 3, sheer: 1 },
-  sheer: { label: "合上白纱", tie: 1, open: 2, sheer: 3 },
+  half: { label: "半拉垂放", open: 2, sheer: 1 },
+  open: { label: "全开", open: 1, sheer: 1 },
+  closed: { label: "全闭", open: 3, sheer: 1 },
+  sheer: { label: "合上白纱", open: 2, sheer: 3 },
 };
 const sampleSets = Object.fromEntries(
   realProducts
@@ -193,8 +192,8 @@ const sampleSets = Object.fromEntries(
     ]),
 );
 function sampleStyle(key) {
-  const { tie, open, sheer } = previews[key];
-  return { tie, open, side: 1, layers: 2, sheer };
+  const { open, sheer } = previews[key];
+  return { open, side: 1, layers: 2, sheer };
 }
 function initial(
   room = realRoom,

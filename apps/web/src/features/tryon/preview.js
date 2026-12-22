@@ -1,7 +1,7 @@
 import { localImage } from "../../services/assets.js";
 import { frame } from "../rooms/layout.js";
 import { foreground } from "../rooms/scene.js";
-import { conflict, studio } from "../studio/session.js";
+import { studio } from "../studio/session.js";
 import { canvas, picture } from "./canvas.js";
 import {
   colorRow,
@@ -87,7 +87,6 @@ function info() {
   if (studio.draft.failed) return "本机识别未完成，可重试或手动框选窗户。";
   if (!valid())
     return "没有识别到清晰的窗户。请手动框选窗户、换一张照片或选用样板间。";
-  if (conflict()) return "全闭时无法挽起，请调整开合或改为垂放。";
   if (
     studio.draft.privateRoom &&
     !studio.draft.layers?.mask &&
@@ -107,7 +106,6 @@ function info() {
     s.layers === 2 &&
     (s.open === 3 ||
       ((s.side || 1) === 1 &&
-        s.tie !== 2 &&
         (s.sheerSide || 1) === 1 &&
         (s.sheer || 1) <= (s.open || 2)))
   )
@@ -152,22 +150,20 @@ function tools() {
       : "") +
     (studio.draft.failed ? btn("retryRoom", "", "重试", "text") : "") +
     "</div>" +
-    (mode === 1 && valid() && !conflict()
-      ? referenceControls(studio.draft.reference)
-      : "") +
+    (mode === 1 && valid() ? referenceControls(studio.draft.reference) : "") +
     '<div class="tryNote" role="status">' +
     esc(info()) +
     "</div>"
   );
 }
 function stage() {
-  return `<img class="scene" src="${localImage(studio.draft.room)}" alt="房间原图"><canvas class="scene" id="localView" aria-label="本次试挂"></canvas><span class="tag">${studio.draft.privateRoom ? "实拍 · 仅本次使用" : "样板间"}${studio.draft.layerView === 3 ? " · 单看纱帘" : valid() && !conflict() && (studio.draft.layerView ?? 1) === 1 ? " · 试挂示意" : ""}</span>`;
+  return `<img class="scene" src="${localImage(studio.draft.room)}" alt="房间原图"><canvas class="scene" id="localView" aria-label="本次试挂"></canvas><span class="tag">${studio.draft.privateRoom ? "实拍 · 仅本次使用" : "样板间"}${studio.draft.layerView === 3 ? " · 单看纱帘" : valid() && (studio.draft.layerView ?? 1) === 1 ? " · 试挂示意" : ""}</span>`;
 }
 async function paint() {
   const el = $("#localView"),
     session = studio.draft,
     id = ++stageID;
-  if (!el || !valid() || studio.draft.layerView === 0 || conflict()) return;
+  if (!el || !valid() || studio.draft.layerView === 0) return;
   const p = studio.draft.product,
     overlay = studio.draft.layerView === 2;
   const active = () =>

@@ -3,7 +3,6 @@ import { localImage } from "../services/assets.js";
 import {
   aligned,
   approved,
-  conflict,
   current,
   number,
   same,
@@ -33,7 +32,6 @@ function summaryLine() {
       TryOn.colorName(s.tint) +
       "，" +
       styleLine({
-        tie: s.tie || 1,
         open: s.open || 2,
         side: s.side || 1,
         layers: s.layers || 1,
@@ -69,7 +67,7 @@ function review() {
  ${studio.draft.intent ? "<p>" + esc(styleLine(studio.draft.style)) + "</p>" : ""}
  ${!same(product, source) ? "<p>跨款搭配 · 挂法参考「" + esc(source.name) + "」，制作细节请与店员确认。</p>" : ""}
  ${note ? "<h3>补充要求</h3><p>" + esc(note) + "</p>" : ""}
- ${conflict() ? '<p class="warn">全闭时无法挽起，请回到试装工作台调整挂法。</p>' : sample ? "<p>样片仅供选款参考，颜色、质感和透光以实物为准。</p>" : TryOn.valid() ? "<p>试挂为本机搭配示意，花型与透光请以实物为准。</p>" : "<p>本次搭配暂无挂帘样片，以上图片为房间与窗帘参考。</p>"}`,
+ ${sample ? "<p>样片仅供选款参考，颜色、质感和透光以实物为准。</p>" : TryOn.valid() ? "<p>试挂为本机搭配示意，花型与透光请以实物为准。</p>" : "<p>本次搭配暂无挂帘样片，以上图片为房间与窗帘参考。</p>"}`,
     btn("close", "", "返回", "outline") +
       (sample
         ? btn("inspect:" + studio.draft.index, "photo", "查看样片", "primary")

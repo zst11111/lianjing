@@ -35,7 +35,7 @@ async function setup(br) {
   await click("rs:paper-sage");
   await click("rs:apply");
   await click("select:ref0");
-  await click("set:tie1");
+
   await click("set:open2");
 
   const snap = async () => {

@@ -118,10 +118,9 @@ const server = createServer();
   await click("pin:3");
   await click("close");
   await click("intent:2");
-  await click("set:tie2");
   await click("set:open3");
-  assert(await el("fix").isVisible());
-  await click("fix");
+  assert.equal(await el("fix").count(), 0);
+  assert.equal(await el("set:open3").getAttribute("aria-pressed"), "true");
   await click("set:layers2");
   await click("set:sheer3");
   await click("set:layers1");
@@ -139,10 +138,10 @@ const server = createServer();
   await page.getByRole("button", { name: "查看样片" }).click();
   await clean();
   await click("close");
-  await click("showStyle:tie");
+  await click("showStyle:open");
   assert(
     (await page.locator("#stage .scene").getAttribute("src")).includes(
-      "sand-tie",
+      "sand-open",
     ),
   );
   await click("select:ref2");
@@ -397,13 +396,13 @@ const server = createServer();
   await click("close");
   await click("select:ref2");
   await click("intent:2");
-  await click("set:tie2");
+  await click("set:open3");
   await click("review");
   assert(
     await page
       .locator("dialog")
       .innerText()
-      .then((x) => x.includes("绑带挽起")),
+      .then((x) => x.includes("全闭") && !/绑带|收束|挽起/.test(x)),
   );
   await click("close");
   await click("spaces");

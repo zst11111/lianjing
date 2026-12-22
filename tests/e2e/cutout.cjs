@@ -91,7 +91,7 @@ let browser;
   await click("cutout:1");
   assert.deepEqual(await snap(), panel);
   await click("set:valance1");
-  await click("set:tie2");
+  await click("set:open1");
   await click("set:layers2");
   await snap();
   await p.setViewportSize({ width: 360, height: 780 });

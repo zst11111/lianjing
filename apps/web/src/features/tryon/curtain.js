@@ -53,7 +53,6 @@ async function curtainLayer(p, style, width, height, curtain) {
     const opening = sheer ? style.sheer || 1 : open,
       paired = (sheer ? sheerSide : side) === 1;
     const span = (width * amount(opening)) / (paired ? 2 : 1);
-    const tied = (sheer ? style.sheerTie : style.tie) === 2 && opening !== 3;
     const pw = Math.max(
         1,
         sheer && paired && opening === 3 && right
@@ -102,63 +101,12 @@ async function curtainLayer(p, style, width, height, curtain) {
       g.fillStyle = "#22180f22";
       g.fillRect(0, ph * 0.98, pw, ph * 0.02);
     }
-    if (!sheer) hemShadow(c, tied ? pw * 0.61 : pw, ph);
+    if (!sheer) hemShadow(c, pw, ph);
     c.shadowColor = sheer ? "#21170414" : "#271e1766";
     c.shadowBlur = Math.max(2, ph * 0.048);
     c.shadowOffsetX = (right ? 1 : -1) * ph * 0.017;
     c.shadowOffsetY = ph * 0.012;
-    if (!tied) {
-      c.drawImage(cloth, 0, 0);
-    } else {
-      // Ease into a broad tie at the wall, then let the hem fall nearly straight.
-      const hung = canvas(pw, ph),
-        ctx = hung.getContext("2d");
-      const knot = 0.61,
-        band = 0.038,
-        edge = (z) => {
-          if (z < knot) {
-            const u = z / knot;
-            return [0.08 * u * u, 1 - 0.55 * u * u];
-          }
-          const u = (z - knot) / (1 - knot);
-          return [0.08 * (1 - u), 0.45 + 0.16 * u];
-        };
-      for (let row = 0; row < ph; row++) {
-        const [left, rightEdge] = edge(row / ph);
-        ctx.drawImage(
-          cloth,
-          0,
-          row,
-          pw,
-          1,
-          pw * left,
-          row,
-          pw * (rightEdge - left),
-          1,
-        );
-      }
-      const by = (knot - band / 2) * ph,
-        bh = band * ph;
-      const ribbon = ctx.createLinearGradient(0, by, 0, by + bh);
-      ribbon.addColorStop(0, "#8b6c46");
-      ribbon.addColorStop(0.2, "#e4c898");
-      ribbon.addColorStop(0.7, "#af8a53");
-      ribbon.addColorStop(1, "#735333");
-      ctx.fillStyle = ribbon;
-      ctx.shadowColor = "#25190966";
-      ctx.shadowBlur = 4;
-      ctx.shadowOffsetY = 3;
-      ctx.beginPath();
-      ctx.roundRect(
-        pw * 0.055,
-        by,
-        pw * 0.44,
-        bh,
-        Math.min(pw * 0.04, bh * 0.25),
-      );
-      ctx.fill();
-      c.drawImage(hung, 0, 0);
-    }
+    c.drawImage(cloth, 0, 0);
     c.restore();
   }
   if (style.layers === 2) {
