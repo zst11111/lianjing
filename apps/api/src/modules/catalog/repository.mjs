@@ -6,7 +6,7 @@ export function catalogRepository(pool) {
   async function read() {
     // A single snapshot keeps the revision and product list consistent.
     const { rows } = await pool.query(`
-      SELECT revision, id, name, code, main, detail, extra
+      SELECT revision, id, name, code, main, detail, extra, opened, half, closed, framing
       FROM lianjing_catalog LEFT JOIN lianjing_products ON true ORDER BY position`);
     const products = rows
       .filter((row) => row.id !== null)
@@ -55,9 +55,10 @@ export function catalogRepository(pool) {
       await client.query("DELETE FROM lianjing_products");
       await client.query(
         `
-        INSERT INTO lianjing_products (id,name,code,main,detail,extra,position)
+        INSERT INTO lianjing_products (id,name,code,main,detail,extra,opened,half,closed,framing,position)
         SELECT item->>'id', item->>'name', item->>'code', item->>'main',
-               item->>'detail', item->>'extra', n
+               item->>'detail', item->>'extra', item->>'opened', item->>'half',
+               item->>'closed', item->>'framing', n
         FROM jsonb_array_elements($1::jsonb) WITH ORDINALITY AS source(item, n)`,
         [JSON.stringify(products)],
       );

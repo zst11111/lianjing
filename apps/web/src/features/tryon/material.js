@@ -1,9 +1,6 @@
-import { initialPanel } from "./panel-geometry.js";
-import { canvas, picture } from "./canvas.js";
-import { diffuseFolds, normalize, reference } from "./daylight.js";
+import { canvas } from "./canvas.js";
 import { colors } from "./options.js";
 
-const samplePanels = new Map();
 // Work on a copy of the source fabric, before composing the rod, sheer,
 // room or furniture. Always start from the original on color changes.
 const rgb = (hex) =>
@@ -11,9 +8,9 @@ const rgb = (hex) =>
     .slice(1)
     .match(/../g)
     .map((v) => parseInt(v, 16));
-function tintPanel(source, index) {
-  if (!index) return source;
-  const target = rgb(colors[index][1]);
+function tintPanel(source, index, originalColor) {
+  if (!index && !originalColor) return source;
+  const target = rgb(index ? colors[index][1] : originalColor);
   const { width: w, height: h } = source,
     out = canvas(w, h),
     g = out.getContext("2d", { willReadFrequently: true });
@@ -43,32 +40,4 @@ function tintPanel(source, index) {
   g.putImageData(image, 0, 0);
   return out;
 }
-async function panelSource(src, p, box) {
-  if (p.area && samplePanels.has(src)) return samplePanels.get(src);
-  const im = await picture(src);
-  const w = im.naturalWidth,
-    h = im.naturalHeight;
-  let rect;
-  if (p.area) {
-    const [x1, y1, x2, y2] = p.area.map((v) => Math.round((v * w) / 440));
-    rect = [x1, y1, x2 - x1, y2 - y1];
-  } else if (box || (!p.sample && !p.detail)) {
-    rect = (box ?? initialPanel).map((v, i) => v * (i % 2 ? h : w));
-  } else rect = [0, 0, w, h];
-  const [x, y, width, height] = rect;
-  const ratio = Math.min(1, 1536 / Math.max(width, height));
-  const sw = canvas(
-    Math.max(1, Math.round(width * ratio)),
-    Math.max(1, Math.round(height * ratio)),
-  );
-  const g = sw.getContext("2d", { willReadFrequently: true });
-  g.drawImage(im, x, y, width, height, 0, 0, sw.width, sw.height);
-  const pixels = g.getImageData(0, 0, sw.width, sw.height);
-  normalize(pixels, reference(pixels, true));
-  if (p.area || box) diffuseFolds(pixels);
-  g.putImageData(pixels, 0, 0);
-  if (p.area) samplePanels.set(src, sw);
-  return sw;
-}
-
-export { panelSource, rgb, tintPanel };
+export { rgb, tintPanel };

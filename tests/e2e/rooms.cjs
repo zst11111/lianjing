@@ -172,10 +172,10 @@ let page, br;
   await el("editLayout").waitFor();
   await click("quick");
   await page.setInputFiles(
-    '[data-upload="main"]',
+    '[data-upload="half"]',
     "apps/web/public/samples/stone.jpg",
   );
-  await page.waitForSelector('[data-drop="main"] img');
+  await page.waitForSelector('[data-drop="half"] img');
   await click("useQuick");
   await click("review");
   await page.waitForSelector(".confirmPics");

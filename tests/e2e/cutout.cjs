@@ -11,98 +11,122 @@ let browser;
   const png = async (kind) => {
     const bytes = await p.evaluate((kind) => {
       const c = document.createElement("canvas");
-      c.width = 120;
-      c.height = 420;
+      c.width = kind === "opened" ? 600 : 500;
+      c.height = kind === "opened" ? 430 : 330;
       const ctx = c.getContext("2d");
-      ctx.fillStyle = "#9b5b39";
-      if (kind === "opaque") ctx.fillRect(0, 0, 120, 420);
-      if (kind === "valid") {
-        ctx.fillRect(10, 10, 100, 400);
-        ctx.clearRect(55, 100, 55, 185);
+      if (kind === "opened") ctx.translate(50, 50);
+      if (kind !== "empty") {
+        ctx.fillStyle = "#bc271f";
+        ctx.fillRect(
+          0,
+          0,
+          kind === "opened" ? 48 : kind === "half" ? 130 : 236,
+          330,
+        );
+        ctx.fillStyle = "#1e38bd";
+        const right = kind === "opened" ? 401 : kind === "half" ? 324 : 236;
+        ctx.fillRect(right, 0, 500 - right, 330);
+        if (kind === "closed") {
+          ctx.fillStyle = "#29932c";
+          ctx.fillRect(215, 0, 65, 330);
+        }
       }
       return c.toDataURL().split(",")[1];
     }, kind);
     return {
-      name: "panel.png",
+      name: kind + ".png",
       mimeType: "image/png",
       buffer: Buffer.from(bytes, "base64"),
     };
   };
-  const upload = async (key, file) => {
-    await p.setInputFiles('[data-upload="' + key + '"]', file);
+  const upload = async (key) => {
+    await p.setInputFiles('[data-upload="' + key + '"]', await png(key));
     await p.waitForSelector('[data-drop="' + key + '"] img');
   };
-  const select = async (extra) => {
-    await click("quick");
-    await upload("main", "apps/web/public/samples/stone.jpg");
-    await upload("extra", extra);
-    await click("useQuick");
-    const normal = await snap();
-    await click("cutout:1");
-    return normal;
-  };
-  for (const [file, warning] of [
-    ["apps/web/public/samples/stone.jpg", "透明 PNG"],
-    [await png("empty"), "没有清晰"],
-    [await png("opaque"), "缺少透明背景"],
-  ]) {
-    const before = await select(file);
-    await p.locator("#toast").filter({ hasText: warning }).waitFor();
-    assert.deepEqual(await snap(), before);
-  }
-  const normal = await select(await png("valid"));
-  await p.waitForSelector('[data-do="cutout:1"][aria-pressed=true]');
-  const panel = await snap();
-  assert.notEqual(panel.hash, normal.hash);
-  const shape = await p.locator("#localView").evaluate((c) => {
-    const g = c.getContext("2d");
-    return [
-      [428, 151],
-      [428, 420],
-      [896, 420],
-      [896, 685],
-      [295, 420],
-      [1030, 420],
-    ].map(([x, y]) => g.getImageData(x, y, 1, 1).data[3]);
-  });
-  assert.deepEqual(shape, [255, 0, 0, 255, 255, 255]);
+  await click("quick");
+  await click("useQuick");
+  await p.getByText(/请至少上传一种开合/).waitFor();
+  await p.setInputFiles('[data-upload="half"]', await png("empty"));
+  await p.getByText(/没有可见的窗帘/).waitFor();
+  await upload("opened");
+  await upload("half");
+  await upload("closed");
+  await click("editPhoto:opened");
+  assert.equal(await p.locator('[data-edge="gapLeft"]').count(), 0);
+  await p.keyboard.press("Escape");
+  assert.equal(await p.locator(".poseUploads img").count(), 3);
+  await click("useQuick");
+  const colors = () =>
+    p.locator("#localView").evaluate((c) => {
+      const g = c.getContext("2d");
+      return [273, 415, 661, 945, 1040].map((x) =>
+        Array.from(g.getImageData(x, 311, 1, 1).data),
+      );
+    });
+  const half = await snap();
+  const [left, inside, middle, , right] = await colors();
+  assert(
+    left[0] > left[2] && right[2] > right[0],
+    "左右必须来自同一整幅原图，保留不同的颜色",
+  );
+  assert.equal(inside[3], 255);
+  assert.equal(middle[3], 0);
+  await click("set:open1");
+  const open = await snap();
+  const top = await p
+    .locator("#localView")
+    .evaluate((c) => c.getContext("2d").getImageData(276, 166, 1, 1).data[3]);
+  assert.equal(top, 255, "透明外边距不应让帘顶脱离挂杆");
+  const [, gap, , wide] = await colors();
+  assert.equal(gap[3], 0);
+  assert.equal(wide[3], 255, "右帘比左帘宽");
+  assert.notEqual(open.hash, half.hash);
+  await click("set:open3");
+  const closed = await snap();
+  assert.equal(closed.center[3], 255);
+  assert(
+    closed.center[1] > closed.center[0] && closed.center[1] > closed.center[2],
+    "全闭保留独有的绿色中缝",
+  );
   await click("tint:4");
   const green = await snap();
-  assert.equal(green.alpha, panel.alpha);
-  assert.notEqual(green.hash, panel.hash);
-  await click("review");
-  assert.match(await p.locator("dialog").innerText(), /透明帘片/);
-  await click("close");
+  assert.equal(closed.alpha, green.alpha);
+  assert.notEqual(closed.hash, green.hash);
   await click("tint:0");
-  await click("cutout:0");
-  assert.deepEqual(await snap(), normal);
-  await click("panelBox");
+  assert.deepEqual(await snap(), closed);
+  await click("set:open2");
+  assert.deepEqual(await snap(), half);
+  await click("alignCloth");
   await p.locator('[data-edge="nw"]').press("Shift+ArrowRight");
   await click("savePanel");
   const marked = await snap();
-  assert.notEqual(marked.hash, normal.hash);
-  await click("panelBox");
+  assert.notEqual(marked.hash, half.hash);
+  await click("set:open1");
+  assert.deepEqual(await snap(), open);
+  await click("set:open2");
+  assert.deepEqual(await snap(), marked);
+  await click("alignCloth");
   await click("resetFrame");
   await click("close");
   assert.deepEqual(await snap(), marked);
   await click("review");
-  assert.match(await p.locator("dialog").innerText(), /框选帘片/);
+  assert.match(await p.locator("dialog").innerText(), /整幅试挂/);
   await click("close");
-  await click("cutout:1");
-  assert.deepEqual(await snap(), panel);
-  await click("set:valance1");
-  await click("set:open1");
-  await click("set:layers2");
-  await snap();
+  await click("quick");
+  await upload("closed");
+  await click("useQuick");
+  assert.deepEqual(await snap(), closed);
+  assert.equal(await p.locator(".poseChoices button:disabled").count(), 2);
+  assert.equal(
+    await p.locator('[data-do="set:open3"]').getAttribute("aria-pressed"),
+    "true",
+  );
   await p.setViewportSize({ width: 360, height: 780 });
   assert(
     await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
   );
-  await click("select:ref0");
-  await snap();
-  assert.equal(await p.locator('[data-do="cutout:1"]').count(), 0);
   console.log(
-    "Transparent panels, invalid input, crop, mirror, colour and reset OK",
+    "Three full-width poses, asymmetric fabric, independent framing, missing images and tint OK",
   );
 })()
   .catch((e) => {

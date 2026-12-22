@@ -1,69 +1,64 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { drawPanel } from "../../apps/web/src/features/tryon/panel-geometry.js";
-import { realProducts } from "../../apps/web/src/features/domain/samples.js";
+import {
+  realProducts,
+  samples,
+} from "../../apps/web/src/features/domain/samples.js";
+import { posePhoto, availableOpen, readFrames } from "@lianjing/shared/catalog";
+import {
+  drawPair,
+  findGap,
+  adjustBounds,
+  initialBounds,
+} from "../../apps/web/src/features/tryon/panel-geometry.js";
 
-// Record every visible interval, including reversed ones, in canvas coordinates.
-function render(source, width, height, cutout) {
-  const parts = [];
-  let offset = 0,
-    sign = 1;
-  drawPanel(
-    {
-      save() {},
-      restore() {
-        offset = 0;
-        sign = 1;
-      },
-      translate(x, y) {
-        assert.equal(y, 0);
-        offset = x;
-      },
-      scale(x, y) {
-        assert.equal(y, 1);
-        sign = x;
-      },
-      drawImage(img, ...args) {
-        const [sx, sy, sw, sh, x, y, w, h] =
-          args.length === 4 ? [0, 0, img.width, img.height, ...args] : args;
-        assert.equal(sx, 0);
-        assert.equal(sy, 0);
-        assert.equal(sh, source.height);
-        assert.ok(sw > 0 && sw <= source.width + 1e-8);
-        assert.equal(y, 0);
-        assert.equal(h, height);
-        assert.ok(
-          Math.abs(w - (sw * h) / sh) <= 0.51,
-          "布料的横纵比例应一致，允许半像素取整",
-        );
-        const a = offset + sign * x,
-          b = offset + sign * (x + w);
-        parts.push([Math.min(a, b), Math.max(a, b)]);
-      },
-    },
-    source,
-    width,
-    height,
-    cutout,
-  );
-  assert.equal(parts[0][1], width);
-  for (let i = 1; i < parts.length; i++)
-    assert.equal(parts[i][1], parts[i - 1][0], "拼接处无空隙或重叠");
-  assert.ok(parts.at(-1)[0] <= 0);
-  return parts[0][1] - parts[0][0];
-}
-
-test("整帘参考和透明单片的可见宽度变化时保持帘长和褶皱比例", () => {
-  const panels = realProducts.map(({ area: [l, t, r, b] }) => ({
-    width: r - l,
-    height: b - t,
-  }));
-  for (const source of [...panels, { width: 100, height: 400, cutout: true }]) {
-    for (const height of [287, 564, 901]) {
-      const spans = [53, 226, 420, 839].map((width) =>
-        render(source, width, height, source.cutout),
-      );
-      assert.equal(new Set(spans).size, 1);
-    }
+test("全开、半拉、全闭分别提供完整示例，缺图不借用其他开合", () => {
+  for (const p of [...realProducts, ...samples]) {
+    assert.equal(new Set([1, 2, 3].map((i) => posePhoto(p, i))).size, 3);
+    assert.equal(Object.keys(readFrames(p)).length, 3);
   }
+  const legacy = { main: "original" };
+  assert.equal(posePhoto(legacy, 2), "original");
+  assert.equal(posePhoto(legacy, 3), "");
+  const one = { main: "closed", closed: "closed" };
+  assert.equal(availableOpen(one, 2), 3);
+  assert.equal(posePhoto(one, 2), "");
+  assert.equal(availableOpen({ ...one, opened: "opened" }, 1), 1);
+  assert.throws(
+    () => readFrames({ ...one, framing: '{"half":[0,0,1,1]}' }),
+    /校准/,
+  );
+});
+
+test("整幅一次绘制，收向左或右只平移原照片的两边", () => {
+  const source = { width: 100, height: 60 };
+  const calls = [];
+  const ctx = { drawImage: (...args) => calls.push(args) };
+  drawPair(ctx, source, 500, 300, 1, [10, 78]);
+  assert.deepEqual(calls.pop(), [source, 0, 0, 500, 300]);
+  drawPair(ctx, source, 500, 300, 2, [10, 78]);
+  drawPair(ctx, source, 500, 300, 3, [10, 78]);
+  assert.deepEqual(calls, [
+    [source, 0, 0, 10, 60, 0, 0, 50, 300],
+    [source, 78, 0, 22, 60, 50, 0, 110, 300],
+    [source, 0, 0, 10, 60, 340, 0, 50, 300],
+    [source, 78, 0, 22, 60, 390, 0, 110, 300],
+  ]);
+});
+
+test("透窗区来自真实透明度或当前照片的独立校准", () => {
+  const data = new Uint8ClampedArray(400);
+  const image = { data, width: 100, height: 1 };
+  assert.throws(() => findGap(image), /可见/);
+  data.fill(255, 8, 44);
+  data.fill(255, 280, 388);
+  assert.deepEqual(findGap(image), [11, 70]);
+  assert.deepEqual(initialBounds("half"), [0, 0, 1, 1, 0.28, 0.72]);
+  assert.deepEqual(initialBounds("closed"), [0, 0, 1, 1]);
+  const box = [0.1, 0, 0.5, 1, 0.2, 0.7];
+  assert.deepEqual(
+    adjustBounds(box, "gapLeft", 0.05).map((v) => Math.round(v * 100)),
+    [10, 0, 50, 100, 30, 70],
+  );
+  assert(adjustBounds(box, "gapRight", -1)[5] > box[4]);
 });

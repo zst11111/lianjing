@@ -1,3 +1,4 @@
+import { posePhoto, poses } from "@lianjing/shared/catalog";
 import {
   roomSources,
   realRoom,
@@ -71,6 +72,26 @@ function picker() {
   );
   drawCards();
 }
+function posePhotos(p) {
+  return (
+    '<div class="references posePhotos">' +
+    poses
+      .map(({ label }, i) => {
+        const src = posePhoto(p, i + 1);
+        return (
+          "<figure>" +
+          (src
+            ? '<img src="' + localImage(src) + '" alt="' + label + '整幅">'
+            : "<small>缺图</small>") +
+          "<figcaption>" +
+          label +
+          "</figcaption></figure>"
+        );
+      })
+      .join("") +
+    "</div>"
+  );
+}
 function detail(p) {
   studio.temp = p;
   if (p.reference) {
@@ -86,7 +107,7 @@ function detail(p) {
           (src) =>
             `<figure><img src="${localImage(src)}" alt="窗帘实拍">${sourceLine(refByFile(src))}</figure>`,
         )
-        .join("")}</div><p>${esc(source.note)}</p>`,
+        .join("")}</div><p>${esc(source.note)}</p>${posePhotos(p)}`,
       btn("useTemp", "", "用于试装", "primary"),
       "wide",
     );
@@ -94,7 +115,7 @@ function detail(p) {
   }
   popup(
     p.name,
-    `<p>${esc(p.code)} · ${p.sample ? "预置布料示例" : "门店窗帘"}</p><div class="references">${[p.main, p.detail, p.extra].map((src, i) => (src ? '<figure><img src="' + localImage(src) + '" alt=""><figcaption>' + ["款式参考", "布料特写", "补充样图"][i] + "</figcaption></figure>" : "")).join("")}</div>`,
+    `<p>${esc(p.code)} · ${p.sample ? "整幅示例 · 配色参考" : "门店窗帘"}</p>${posePhotos(p)}<div class="references">${[p.detail, p.extra].map((src, i) => (src ? '<figure><img src="' + localImage(src) + '" alt=""><figcaption>' + ["布料特写", "补充样图"][i] + "</figcaption></figure>" : "")).join("")}</div>`,
     btn("useTemp", "", "用于试装", "primary"),
     "wide",
   );

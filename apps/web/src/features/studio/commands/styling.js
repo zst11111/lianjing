@@ -1,4 +1,4 @@
-import { selectPanel } from "../../tryon/calibrate.js";
+import { calibratePair } from "../../tryon/calibrate.js";
 import { detail } from "../../catalog/views.js";
 import { localImage } from "../../../services/assets.js";
 import {
@@ -11,7 +11,8 @@ import {
 import { catalog, current, studio } from "../session.js";
 import { render } from "../workspace.js";
 import { TryOn } from "../../tryon/preview.js";
-import { cutoutSource } from "../../tryon/cutout.js";
+import { picture } from "../../tryon/canvas.js";
+import { selectedPose, photoBounds } from "../../tryon/cutout.js";
 import { $, btn, esc, modal, popup, val } from "../../../components/dom.js";
 import { enlarge, notes } from "../../../components/review.js";
 
@@ -39,29 +40,29 @@ function canSelectPanel() {
   );
 }
 
-function openPanel() {
+async function openPanel() {
   if (!canSelectPanel()) return;
-  studio.temp = {};
-  selectPanel(studio.draft, studio.temp);
+  const { product, style } = studio.draft;
+  const pose = selectedPose(product, style);
+  const image = await picture(pose.src);
+  if (
+    studio.draft.product !== product ||
+    style.open !== studio.draft.style.open ||
+    !canSelectPanel()
+  )
+    return;
+  studio.temp = { key: pose.key };
+  calibratePair(studio.temp, pose, photoBounds(image, pose.key));
 }
 
 function savePanel() {
   if (!canSelectPanel() || !studio.temp.frame) return;
-  const box = studio.temp.frame.slice();
+  const { key, frame } = studio.temp;
   modal.close();
-  delete studio.draft.style.cutout;
-  setStyle("panelBox", box);
-}
-
-async function handleCutout({ id }) {
-  if (!canSelectPanel()) return;
-  const draft = studio.draft,
-    product = draft.product;
-  if (id === "1") await cutoutSource(product);
-  if (studio.draft !== draft || draft.product !== product || !canSelectPanel())
-    return;
-  delete draft.style.panelBox;
-  setStyle("cutout", id === "1");
+  setStyle("adjustments", {
+    ...studio.draft.style.adjustments,
+    [key]: frame.slice(),
+  });
 }
 
 function handleValanceTint({ id }) {
@@ -162,9 +163,8 @@ function handleVersion({ id }) {
   pickVersion(+id);
 }
 export const stylingCommands = {
-  panelBox: openPanel,
+  alignCloth: openPanel,
   savePanel,
-  cutout: handleCutout,
   showStyle: handleShowStyle,
   intent: handleIntent,
   set: handleSet,

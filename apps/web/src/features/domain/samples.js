@@ -1,61 +1,52 @@
+import { availableOpen } from "@lianjing/shared/catalog";
 import { uid } from "../../utils/id.js";
 import { defaults } from "./styles.js";
 
-// Each catalogue entry points to a complete front view. The fabric rectangle
-// is measured in the 440px-wide proof, below the hardware and above the floor.
+// Whole reference photographs are for the catalogue only. The three
+// neutral transparent assets below are independent full-width poses.
+const examplePoses = {
+  framing: JSON.stringify({
+    opened: [0.011, 0.018, 0.978, 0.96],
+    half: [0.019, 0.024, 0.962, 0.952],
+    closed: [0.022, 0.024, 0.956, 0.951],
+  }),
+  opened: "/samples/pair-open.png",
+  half: "/samples/pair-half.png",
+  closed: "/samples/pair-closed.png",
+};
 const curtainPhotos = [
   [
     "sand",
     "暖砂亚麻",
     "beige-curtains-hang-over-a-window-with-a-lamp-mV8h5SOM8g8",
-    [85, 86, 203, 493],
   ],
-  [
-    "stone",
-    "岩灰柔缎",
-    "two-grey-curtains-hang-over-a-window-2OBBekMc3Tc",
-    [100, 55, 211, 365],
-  ],
+  ["stone", "岩灰柔缎", "two-grey-curtains-hang-over-a-window-2OBBekMc3Tc"],
   [
     "navy",
     "深海藏青",
     "dark-blue-curtains-hang-from-a-rod-above-a-window-klsrZSfp51c",
-    [106, 56, 211, 369],
   ],
   [
     "cream",
     "奶油杏白",
     "cream-curtains-hang-over-a-window-in-a-room-pr6A8BOpM14",
-    [109, 57, 208, 363],
   ],
-  [
-    "mist",
-    "银雾浅灰",
-    "two-light-gray-curtains-hang-on-a-window-SxDIyQuSPDs",
-    [86, 48, 195, 422],
-  ],
-  [
-    "slate",
-    "烟蓝织纹",
-    "two-grey-curtains-hang-covering-a-window-C0MjwuLb5l8",
-    [85, 48, 197, 423],
-  ],
+  ["mist", "银雾浅灰", "two-light-gray-curtains-hang-on-a-window-SxDIyQuSPDs"],
+  ["slate", "烟蓝织纹", "two-grey-curtains-hang-covering-a-window-C0MjwuLb5l8"],
   [
     "pearl",
     "珍珠米白",
     "cream-colored-curtains-hang-from-a-black-rod-JNbm7sCaLHE",
-    [94, 43, 205, 424],
   ],
-].map(([id, name, slug, area]) => ({
+].map(([id, name, slug]) => ({
   id,
   name,
-  area,
   main: "/samples/" + id + ".jpg",
   author: "GLOBALDSIO IT SOLUTION",
   url: "https://unsplash.com/photos/" + slug,
   license: "https://unsplash.com/license",
   cc: "Unsplash License",
-  note: "整幅正面示例。试挂取一侧从杆下到下摆的布面，配件独立展示。名称和材质仅供门店演示。",
+  note: "整幅图仅供选色参考。试挂采用同一组全开、半拉、全闭的整幅示例分别上色，非该款实拍。",
 }));
 const roomSources = [
   {
@@ -117,7 +108,16 @@ const realProducts = curtainPhotos.map((photo, i) => ({
   main: photo.main,
   sample: true,
   reference: photo.id,
-  area: photo.area,
+  ...examplePoses,
+  sampleColor: [
+    null,
+    "#77716b",
+    "#29344a",
+    "#dfd1bd",
+    "#afaead",
+    "#69717c",
+    "#e2dccf",
+  ][i],
 }));
 const refByFile = (src) =>
   curtainPhotos.find((r) => r.main === src) ||
@@ -153,7 +153,17 @@ const samples = [
   id: "s" + i,
   name,
   code: "LJ-00" + (i + 1),
-  main: "/samples/" + i + ".png",
+  main: i ? "/samples/look" + i + ".png" : "/samples/after.png",
+  detail: "/samples/" + i + ".png",
+  ...examplePoses,
+  sampleColor: [
+    "#c6ab89",
+    "#909b82",
+    "#976547",
+    "#e4e1de",
+    "#8390a1",
+    "#b7827e",
+  ][i],
   sample: true,
 }));
 const demo = (p, mode) =>
@@ -228,7 +238,12 @@ function initial(
     next: versions.length + 1,
     product: versions[0]?.product || product,
     source: versions[0]?.product || product,
-    style: { ...(versions[0]?.style || defaults()) },
+    style: {
+      ...(versions[0]?.style || defaults()),
+      ...(!versions.length && !product.sample
+        ? { open: availableOpen(product) }
+        : {}),
+    },
     intent: 0,
     note: "",
     target: "主要窗户",

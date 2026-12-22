@@ -1,3 +1,4 @@
+import { productKeys } from "@lianjing/shared/catalog";
 import {
   initial,
   previews,
@@ -28,15 +29,7 @@ const catalog = () => [
     ? [...samples, ...realProducts]
     : [...realProducts, ...samples]),
 ];
-const same = (a, b) =>
-  a &&
-  b &&
-  a.id === b.id &&
-  a.main === b.main &&
-  a.detail === b.detail &&
-  a.extra === b.extra &&
-  a.name === b.name &&
-  a.code === b.code;
+const same = (a, b) => a && b && productKeys.every((key) => a[key] === b[key]);
 const number = (v) => String(v.num).padStart(2, "0");
 const match = (a, b) =>
   !!b &&

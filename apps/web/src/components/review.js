@@ -1,3 +1,4 @@
+import { posePhoto } from "@lianjing/shared/catalog";
 import { labels, options, styleLine } from "../features/domain/styles.js";
 import { localImage } from "../services/assets.js";
 import {
@@ -27,8 +28,7 @@ function summaryLine() {
     );
   if (TryOn.available())
     return (
-      (s.cutout ? "透明帘片，" : s.panelBox ? "框选帘片，" : "") +
-      "布帘试色 · " +
+      "整幅试挂，布帘试色 · " +
       TryOn.colorName(s.tint) +
       "，" +
       styleLine({
@@ -46,7 +46,7 @@ function review() {
   const { room, title, product, source, target, note } = studio.draft;
   const photos = [
     [studio.draft.layout ? "样板间布局" : "房间原图", room],
-    ["窗帘款式", product.main],
+    ["窗帘整幅", posePhoto(product, studio.draft.style.open || 2)],
     ["布料特写", product.detail],
     ["同款样图", product.extra],
   ];
@@ -84,7 +84,7 @@ function inspect(i) {
     `<div class="audit">${[
       [studio.draft.room, "房间原图"],
       [v.src, "试装效果"],
-      [v.product.main, "商品参考"],
+      [posePhoto(v.product, v.style.open || 2), "商品参考"],
       [v.product.detail, "面料特写"],
       [v.product.extra, "同款样图"],
       [same(v.product, v.source) ? null : v.source.main, "挂法参考"],

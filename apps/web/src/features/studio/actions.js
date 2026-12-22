@@ -1,3 +1,4 @@
+import { availableOpen, posePhoto } from "@lianjing/shared/catalog";
 import {
   initial,
   realRoom,
@@ -85,8 +86,7 @@ function choose(p) {
   }
   const changing = !same(studio.draft.product, p);
   if (changing) {
-    delete studio.draft.style.cutout;
-    delete studio.draft.style.panelBox;
+    delete studio.draft.style.adjustments;
   }
   if (!studio.draft.intent && changing) {
     delete studio.draft.style.tint;
@@ -104,6 +104,8 @@ function choose(p) {
       !!current()?.sample &&
       !!sampleSets[studio.draft.source.id] &&
       !!sampleSets[p.id];
+  if (!p.sample)
+    studio.draft.style.open = availableOpen(p, studio.draft.style.open);
   studio.draft.product = p;
   studio.page = "studio";
   modal.close();
@@ -130,6 +132,12 @@ function setIntent(i) {
 }
 function setStyle(k, i) {
   if (studio.draft.intent === 1) return;
+  if (
+    k === "open" &&
+    !studio.draft.product.sample &&
+    !posePhoto(studio.draft.product, i)
+  )
+    return;
   const s = studio.draft.style;
   updateStyle(s, k, i, TryOn.available());
   changed(studio.draft.layerView === 3 && k.startsWith("sheer"));

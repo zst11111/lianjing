@@ -1,8 +1,8 @@
 import { canvas } from "./canvas.js";
-import { cutoutSource } from "./cutout.js";
+import { fullSource, selectedPose } from "./cutout.js";
 import { drawValance, rod } from "./hardware.js";
-import { drawPanel } from "./panel-geometry.js";
-import { panelSource, tintPanel } from "./material.js";
+import { drawPair } from "./panel-geometry.js";
+import { tintPanel } from "./material.js";
 import { drawSheer } from "./sheer.js";
 
 // A short contact shadow at the hem, separate from the diffuse wall shadow.
@@ -22,113 +22,89 @@ function hemShadow(c, width, height) {
 // One transparent assembly in local coordinates. Both panels start on row 0.
 // Its position, the room photo and foreground mask are never part of this cache.
 async function curtainLayer(p, style, width, height, curtain) {
-  const box = style.panelBox;
-  const src = style.cutout ? p.extra : box ? p.main : p.detail || p.main;
-  const key = JSON.stringify([width, height, style, p.id, !!p.detail]);
+  const pose = selectedPose(p, style);
+  const src = pose.src;
+  const key = JSON.stringify([
+    width,
+    height,
+    style,
+    p.id,
+    pose.bounds,
+    p.sampleColor,
+  ]);
   if (curtain?.key === key && curtain.src === src) return curtain;
   const finish = style.rod || 0;
-  const source = style.sheerOnly
-    ? null
-    : style.cutout
-      ? await cutoutSource(p)
-      : await panelSource(src, p, box);
-  const sw = source && tintPanel(source, style.tint);
   const margin = Math.ceil(height * 0.08) + 12;
-  // Keep resampling on the same canvas path before and after a colour
-  // change. Switching GPU/CPU filters changes folds when restoring a look.
-  const layer = canvas(width + 2 * margin, height + 2 * margin),
-    c = layer.getContext("2d", { willReadFrequently: true });
+  const layer = canvas(width + 2 * margin, height + 2 * margin);
+  const c = layer.getContext("2d", { willReadFrequently: true });
   c.translate(margin, margin);
-  const open = style.open || 2,
-    side = style.side || 1,
-    sheerSide = style.sheerSide || 1;
-  const amount = (o) => (o === 3 ? 1 : o === 1 ? 0.19 : 0.54);
-  const scale = height / 475;
-  function panel(right, sheer) {
-    c.save();
-    if (right) {
-      c.translate(width, 0);
-      c.scale(-1, 1);
-    }
-    const opening = sheer ? style.sheer || 1 : open,
-      paired = (sheer ? sheerSide : side) === 1;
-    const span = (width * amount(opening)) / (paired ? 2 : 1);
-    const pw = Math.max(
+  const radius = Math.max(1, Math.round((3 * height) / 475));
+  if (style.layers === 2) {
+    const side = style.sheerSide || 1;
+    const fraction = [0, 0.19, 0.54, 1][style.sheer || 1];
+    const span = (width * fraction) / (side === 1 ? 2 : 1);
+    for (const right of [false, true]) {
+      if ((right && side === 2) || (!right && side === 3)) continue;
+      const pw = Math.max(
         1,
-        sheer && paired && opening === 3 && right
+        right && side === 1 && fraction === 1
           ? Math.floor(span)
           : Math.round(span),
-      ),
-      ph = height;
-    const cloth = canvas(pw, ph),
-      g = cloth.getContext("2d", { willReadFrequently: true });
-    const folds = Math.max(3, Math.round((pw / width) * 16));
-    g.imageSmoothingQuality = "high";
-    if (sheer) {
+      );
+      const sheer = canvas(pw, height);
       drawSheer(
-        g,
+        sheer.getContext("2d", { willReadFrequently: true }),
         pw,
-        ph,
+        height,
         style.sheerKind || 0,
         style.sheerTint || 0,
-        folds,
+        Math.max(3, Math.round((pw / width) * 16)),
         height / 475,
       );
-    } else {
-      drawPanel(g, sw, pw, ph, style.cutout);
-    }
-    if (!sheer && !p.area && !box && !style.cutout) {
-      const shade = g.createLinearGradient(0, 0, pw, 0);
-      for (let j = 0; j < folds; j++) {
-        const at = (x, color) => shade.addColorStop((j + x) / folds, color);
-        at(0, "#21170f62");
-        at(0.12, "#2b1a1238");
-        at(0.32, "#50352500");
-        at(0.48, "#fff8e728");
-        at(0.67, "#fff8e700");
-        at(0.9, "#21170f25");
+      c.save();
+      if (right) {
+        c.translate(width, 0);
+        c.scale(-1, 1);
       }
-      shade.addColorStop(1, "#21170f62");
-      g.fillStyle = shade;
-      g.fillRect(0, 0, pw, ph);
-      const gradient = g.createLinearGradient(0, 0, 0, ph);
-      gradient.addColorStop(0, "#27170866");
-      gradient.addColorStop(0.08, "#4633220a");
-      gradient.addColorStop(0.67, "#42302002");
-      gradient.addColorStop(1, "#2f201d50");
-      g.fillStyle = gradient;
-      g.fillRect(0, 0, pw, ph);
-      g.fillStyle = "#22180f22";
-      g.fillRect(0, ph * 0.98, pw, ph * 0.02);
+      c.shadowColor = "#21170414";
+      c.shadowBlur = Math.max(2, height * 0.048);
+      c.shadowOffsetX = (right ? 1 : -1) * height * 0.017;
+      c.shadowOffsetY = height * 0.012;
+      c.drawImage(sheer, 0, 0);
+      c.restore();
     }
-    if (!sheer) hemShadow(c, pw, ph);
-    c.shadowColor = sheer ? "#21170414" : "#271e1766";
-    c.shadowBlur = Math.max(2, ph * 0.048);
-    c.shadowOffsetX = (right ? 1 : -1) * ph * 0.017;
-    c.shadowOffsetY = ph * 0.012;
-    c.drawImage(cloth, 0, 0);
-    c.restore();
   }
-  if (style.layers === 2) {
-    if (sheerSide !== 3) panel(false, true);
-    if (sheerSide !== 2) panel(true, true);
+  if (style.sheerOnly || !style.valance) rod(c, width, radius, radius, finish);
+  if (style.sheerOnly) return { layer, margin, key, src };
+  const { cloth, gap } = await fullSource(p, pose);
+  const fabric = tintPanel(cloth, style.tint, p.sampleColor);
+  const side = style.side || 1;
+  const left = gap ? (width * gap[0]) / cloth.width : width;
+  const right = gap ? width * (1 - gap[1] / cloth.width) : 0;
+  c.save();
+  if (!gap || side !== 1) {
+    c.translate(side === 3 ? width - left - right : 0, 0);
+    hemShadow(c, left + right, height);
+  } else {
+    hemShadow(c, left, height);
+    c.translate(width - right, 0);
+    hemShadow(c, right, height);
   }
-  const radius = Math.max(1, Math.round(3 * scale));
-  if (style.sheerOnly) {
-    rod(c, width, radius, radius, finish);
-    return { layer, margin, key, src };
-  }
-  if (!style.valance) rod(c, width, radius, radius, finish);
-  if (side !== 3) panel(false, false);
-  if (side !== 2) panel(true, false);
+  c.restore();
+  c.save();
+  c.imageSmoothingQuality = "high";
+  c.shadowColor = "#271e1766";
+  c.shadowBlur = Math.max(2, height * 0.048);
+  c.shadowOffsetY = height * 0.012;
+  drawPair(c, fabric, width, height, side, gap);
+  c.restore();
   if (style.valance) {
-    // A null selection follows the cloth. Zero explicitly pins the untinted fabric.
-    const headTint = style.valanceTint ?? style.tint;
-    const head = headTint === style.tint ? sw : tintPanel(source, headTint);
+    const tint = style.valanceTint ?? style.tint;
+    const head =
+      tint === style.tint ? fabric : tintPanel(cloth, tint, p.sampleColor);
     drawValance(c, head, width, height, style.valance, radius);
     rod(c, width, radius, radius, finish);
   }
   return { layer, margin, key, src };
 }
-
 export { curtainLayer };

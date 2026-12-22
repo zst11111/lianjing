@@ -1,3 +1,4 @@
+import { posePhoto, poses, readFrames } from "@lianjing/shared/catalog";
 import { choices, listPage, sourceLine } from "../catalog/views.js";
 import { previews, realRoom, refByFile } from "../domain/samples.js";
 import { labels, modes, options, styleLine } from "../domain/styles.js";
@@ -48,13 +49,12 @@ function settingsPanel() {
      : `<div class="swatches">${choices().slice(0, 3).map(fabricSample).join("")}</div>`
  }
  <div class="line productInfo"><small>货号 ${esc(p.code)}</small>${btn("detail", "photo", "查看整幅", "text")}</div>
- ${panelChoice(p, s)}
  ${local ? '<div class="line"><h2>布帘颜色</h2><small>示意色 · 以实物为准</small></div>' + TryOn.colorRow() : ""}
- <hr><div class="line"><h2>${local ? "布帘样式" : "窗帘样式"}</h2>${local ? "<small>换款保留挂法</small>" : btn("source", "", "参考 · " + esc(studio.draft.source.name) + icon("next", 14), "text muted")}</div>
+ <hr><div class="line"><h2>${local ? "布帘样式" : "窗帘样式"}</h2>${local ? "<small>按开合选图</small>" : btn("source", "", "参考 · " + esc(studio.draft.source.name) + icon("next", 14), "text muted")}</div>
  ${
    locked
      ? `<div class="locked">沿用 ${number(studio.draft.anchor || v)} 的挂法 · ${styleLine(s)}</div>`
-     : styleRow("open") +
+     : poseChoices(p, s) +
        (TryOn.available()
          ? styleRow("side") +
            "<hr><h2>罗马杆与帘头</h2>" +
@@ -70,29 +70,38 @@ function settingsPanel() {
  ${local ? "" : btn("roomGallery", "sofa", "进入样板间，自由搭配布帘与纱帘" + icon("next", 14), "studioLink")}
  </aside>`;
 }
-function panelChoice(p, s) {
-  if (!TryOn.available() || p.sample || studio.draft.intent === 1) return "";
-  const source = s.cutout ? "cutout:1" : s.panelBox ? "panelBox" : "cutout:0";
-  const modes = [
-    ["cutout:0", "面料模拟"],
-    ["panelBox", s.panelBox ? "重选帘片" : "框选帘片"],
-  ];
-  if (p.extra) modes.push(["cutout:1", "透明帘片"]);
-  const choices = modes.map(([op, label]) => {
-    const active = source === op;
+function poseChoices(p, s) {
+  const active = s.open || 2;
+  const buttons = poses.map(({ label }, i) => {
+    const src = posePhoto(p, i + 1);
     return btn(
-      op,
+      "set:open" + (i + 1),
       "",
-      label,
-      active ? "on" : "",
+      (src
+        ? '<img src="' + localImage(src) + '" alt="">'
+        : "<small>缺图</small>") + label,
+      active === i + 1 ? "on" : "",
       "",
-      'aria-pressed="' + active + '"',
+      'aria-pressed="' + (active === i + 1) + '" ' + (src ? "" : "disabled"),
     );
   });
+  const key = poses[active - 1].key;
+  const calibrated = s.adjustments?.[key] ?? readFrames(p)[key];
+  const note = p.sample
+    ? "整幅示例 · 颜色供参考"
+    : calibrated
+      ? "已校准本档整幅图"
+      : "普通照片请校准边界";
   return (
-    '<div class="setting"><span>布帘来源</span><div class="modes">' +
-    choices.join("") +
-    "</div></div>"
+    '<div class="poseChoices" role="group" aria-label="布帘开合">' +
+    buttons.join("") +
+    '</div><div class="line poseNote"><small>' +
+    note +
+    "</small>" +
+    (!p.sample && TryOn.available()
+      ? btn("alignCloth", "", "校准整幅", "text")
+      : "") +
+    "</div>"
   );
 }
 function versionList() {

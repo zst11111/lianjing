@@ -52,7 +52,7 @@ function handleApplyRoom() {
   render();
 }
 
-async function fitHere() {
+export async function fitHere() {
   const previous = studio.draft;
   if (!canFitHere()) return;
   await loadRoomAssets();

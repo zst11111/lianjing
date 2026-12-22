@@ -361,6 +361,73 @@ nav button.active:after {
     padding-inline: 10px;
   }
 }
+.poseChoices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+.poseChoices button {
+  display: grid;
+  place-items: center;
+  gap: 6px;
+  padding: 7px 4px;
+  border: 1px solid #ded8ce;
+  border-radius: 10px;
+  background: #fcfaf7;
+  font-size: 13px;
+}
+.poseChoices button.on {
+  border-color: var(--accent);
+  background: #f4eee4;
+  color: var(--accent);
+  font-weight: 600;
+}
+.poseChoices button:disabled {
+  opacity: 0.58;
+  cursor: default;
+}
+.poseChoices img,
+.poseChoices small {
+  width: 100%;
+  height: 52px;
+  object-fit: contain;
+  display: grid;
+  place-items: center;
+}
+.poseNote {
+  margin: 6px 0 10px;
+}
+.posePhotos figure img {
+  object-fit: contain;
+  background: #f7f5ef;
+}
+.poseUploads .editPhoto {
+  width: 100%;
+  font-size: 12px;
+  padding: 5px 0;
+  min-height: 36px;
+}
+#modal .inner details summary {
+  font-size: 13px;
+  cursor: pointer;
+  color: var(--accent);
+}
+#frameBox .pairGap {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  pointer-events: none;
+  border-inline: 2px dashed white;
+  background: #342b2366;
+}
+#frameBox button[data-edge^="gap"] {
+  top: 50%;
+  transform: translate(-50%, -50%);
+  cursor: ew-resize;
+  background: #ab5821;
+  border: 3px solid white;
+}
 
 /* Fabric, hanging style and accessories */
 .settings {

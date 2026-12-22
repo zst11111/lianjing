@@ -1,4 +1,11 @@
-import { photoLimitBytes, photoLimitMB } from "@lianjing/shared/catalog";
+import { photoBounds } from "../tryon/cutout.js";
+import {
+  poses,
+  hasPoses,
+  readFrames,
+  photoLimitBytes,
+  photoLimitMB,
+} from "@lianjing/shared/catalog";
 import { localImage } from "../../services/assets.js";
 import { studio } from "../studio/session.js";
 import { showPhotoAdvice } from "./room-photo.js";
@@ -14,25 +21,44 @@ import {
 } from "../../components/dom.js";
 
 function upload(key, label, src) {
-  return `<div class="uploadBox"><label class="upload" data-drop="${key}"><input type="file" accept="image/jpeg,image/png,image/webp" data-upload="${key}">${src ? '<img src="' + localImage(src) + '" alt="">' : icon("up", 23)}<span>${label}</span></label>${src ? btn("unset:" + key, "x", "", "remove", "移除图片") : ""}</div>`;
+  const calibrate =
+    src && poses.some((p) => p.key === key)
+      ? btn(
+          "editPhoto:" + key,
+          "",
+          readFrames(studio.temp)[key] ? "调整边界" : "校准整幅",
+          "text editPhoto",
+        )
+      : "";
+  return `<div class="uploadBox"><label class="upload" data-drop="${key}"><input type="file" accept="image/jpeg,image/png,image/webp" data-upload="${key}">${src ? '<img src="' + localImage(src) + '" alt="">' : icon("up", 23)}<span>${label}</span></label>${src ? btn("unset:" + key, "x", "", "remove", "移除图片") : ""}${calibrate}</div>`;
 }
 function productPhotos(p) {
   return (
-    '<div class="uploads">' +
-    upload("main", "整幅实拍 *", p.main) +
+    "<p>同一款至少传一种开合。请在同一机位正面拍全帘顶、左右两片和下摆，避开挂杆、帘头和家具。</p>" +
+    '<div class="uploads poseUploads">' +
+    poses
+      .map(({ key, label }) => upload(key, label + " · 整幅", p[key]))
+      .join("") +
+    "</div><p>普通照片请逐张校准外缘和中间窗景。透明底整幅 PNG 或 WebP 可直接试挂。</p>" +
+    "<details " +
+    (p.detail || p.extra ? "open" : "") +
+    '><summary>参考照片（选填，仅供查看）</summary><div class="uploads">' +
     upload("detail", "布料特写", p.detail) +
     upload("extra", "补充样图", p.extra) +
-    "</div><p>请正对窗户拍全帘顶、左右两片和下摆，避免家具遮挡。单片透明 PNG 可放在补充样图中，保留完整帘长，不含杆和帘头。</p>"
+    "</div></details>"
   );
 }
 function productForm(p = {}) {
   studio.temp = { ...p };
+  const legacy = p.main && !hasPoses(p);
+  if (legacy) studio.temp.half = p.main;
   popup(
     p.id ? "编辑窗帘" : "添加窗帘",
     field("pname", "款式名称", p.name, "例如 燕麦色雪尼尔", "text", 24) +
       field("code", "产品编号", p.code, "输入门店货号", "text", 30) +
-      productPhotos(p) +
-      `<p>只保存门店商品，勿选顾客照片。首张请选整幅帘，另建议补一张铺满画面的面料特写，每张不超过 ${photoLimitMB} MB。</p>`,
+      (legacy ? "<p>旧款整幅照暂列半拉，请核对开合后保存。</p>" : "") +
+      productPhotos(studio.temp) +
+      `<p>只保存门店商品，勿选顾客照片。每张不超过 ${photoLimitMB} MB。</p>`,
     footer("storeProduct", "保存窗帘"),
   );
 }
@@ -76,27 +102,28 @@ function roomForm(fresh = false) {
 }
 function refreshUpload(key, image) {
   if (key === "room") showPhotoAdvice($("#photoAdvice"), image);
+  const pose = poses.find((p) => p.key === key);
   const box = $('[data-drop="' + key + '"]').parentElement;
   box.outerHTML = upload(
     key,
-    {
-      main: "整幅实拍 *",
-      detail: "布料特写",
-      extra: "补充样图",
-      room: "更换照片",
-    }[key],
+    pose
+      ? pose.label + " · 整幅"
+      : {
+          detail: "布料特写",
+          extra: "补充样图",
+          room: "更换照片",
+        }[key],
     studio.temp[key],
   );
 }
-function quick() {
-  const p = !studio.draft.product.sample ? studio.draft.product : {};
+function quick(p = {}) {
   studio.temp = { ...p };
   popup(
     "现场选布 · 仅本次使用",
     field("pname", "款名", p.name, "可留空", "text", 24) +
       field("code", "货号 / 色号", p.code, "选填", "text", 30) +
       productPhotos(p) +
-      `<p>面料模拟优先取布料特写，建议让面料铺满画面。换一套布请更新或移除全部旧款参考。每张不超过 ${photoLimitMB} MB。</p>`,
+      `<p>仅本次试装使用，不写入门店库。每张不超过 ${photoLimitMB} MB。</p>`,
     footer("useQuick", "用于试装"),
   );
 }
@@ -122,17 +149,19 @@ async function uploadFile(key, file) {
     result === studio.draft.room
   )
     throw Error("当前房间照片仅供本次试装，请选择窗帘商品图。");
-  if (key === "main" && studio.temp.main && studio.temp.main !== result) {
-    studio.temp.detail = studio.temp.extra = "";
-    refreshUpload("detail");
-    refreshUpload("extra");
-    if ($('[data-do="useQuick"]')) {
-      $("#pname").value = "";
-      $("#code").value = "";
-    }
+  if (poses.some((p) => p.key === key)) {
+    photoBounds(image, key);
+    if (form[key] !== result) setFrame(form, key, null);
   }
-  studio.temp[key] = result;
+  form[key] = result;
   refreshUpload(key, image);
+}
+
+export function setFrame(form, key, rect) {
+  const frames = readFrames(form);
+  if (rect) frames[key] = rect;
+  else delete frames[key];
+  form.framing = Object.keys(frames).length ? JSON.stringify(frames) : "";
 }
 
 export { productForm, quick, refreshUpload, roomForm, uploadFile };

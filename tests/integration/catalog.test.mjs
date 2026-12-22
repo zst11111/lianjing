@@ -193,3 +193,32 @@ test("配对码只可使用一次，断开后不保留设备会话", async (t) =
   await sharing.action({ command: "stop" });
   assert(!sharing.authorize(req));
 });
+
+test("三种开合独立读写，校准与整幅图绑定，删图不影响其他开合", async () => {
+  const opened =
+    "data:image/jpeg;base64," +
+    readFileSync("apps/web/public/samples/stone.jpg").toString("base64");
+  const closed =
+    "data:image/jpeg;base64," +
+    readFileSync("apps/web/public/samples/navy.jpg").toString("base64");
+  const framing = JSON.stringify({ half: [0, 0, 1, 1, 0.26, 0.68] });
+  const item = { ...fabric, main, opened, half: main, closed, framing };
+  await assert.rejects(
+    db.commit(
+      payload({
+        ...item,
+        framing: JSON.stringify({ closed: [0, 0, 1, 1, 0.2, 0.8] }),
+      }),
+    ),
+    /校准/,
+  );
+  const saved = await db.commit(payload(item));
+  assert.deepEqual(await (await createCatalog(database.pool)).read(), saved);
+  const p = saved.products[0];
+  assert.equal(p.main, p.half);
+  assert.equal(new Set([p.opened, p.half, p.closed]).size, 3);
+  await db.commit({ ...saved, products: [{ ...p, opened: "" }] });
+  assert.equal(await db.readPhoto(p.opened), undefined);
+  assert.deepEqual(await db.readPhoto(p.half), jpeg);
+  assert(await db.readPhoto(p.closed));
+});
