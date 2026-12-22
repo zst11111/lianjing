@@ -41,6 +41,7 @@ const server = createServer();
   for (const file of [
     "styles/style.css",
     "styles/rooms.css",
+    "styles/studio.css",
     "styles/mobile.css",
     "join.html",
     "join.js",

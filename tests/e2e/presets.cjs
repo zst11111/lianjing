@@ -17,6 +17,54 @@ let browser;
       .click({ timeout: 5000 });
   await page.goto(offlineURL);
   await page.waitForSelector('[data-do="select:ref0"]');
+  for (const [width, height] of [
+    [320, 720],
+    [390, 844],
+    [768, 1024],
+    [1024, 768],
+    [1366, 860],
+  ]) {
+    await page.setViewportSize({ width, height });
+    const layout = await page.evaluate(() => {
+      const bounds = (selector) =>
+        document.querySelector(selector).getBoundingClientRect();
+      const stage = bounds("#stage"),
+        panel = bounds(".settings"),
+        nav = bounds("nav");
+      return {
+        fits: document.documentElement.scrollWidth <= innerWidth,
+        roomFirst: stage.top < innerHeight * 0.23 && stage.bottom < innerHeight,
+        separated:
+          innerWidth <= 760
+            ? panel.top > stage.bottom && nav.top > stage.bottom
+            : panel.left > stage.right,
+        visibleActions: [
+          "roomGallery",
+          "room",
+          "quick",
+          "pick",
+          "full",
+          "view:2",
+        ].every((op) => {
+          const b = bounds('[data-do="' + op + '"]');
+          return b.width > 0 && b.left >= 0 && b.right <= innerWidth;
+        }),
+      };
+    });
+    assert.deepEqual(
+      layout,
+      { fits: true, roomFirst: true, separated: true, visibleActions: true },
+      "screen " + width,
+    );
+  }
+  await click("view:0");
+  await page
+    .locator('[data-do="view:0"][aria-pressed="true"]')
+    .waitFor({ timeout: 2000 });
+  await click("view:2");
+  await page.locator("#stage .slider").press("ArrowRight");
+  assert.equal(await page.locator("#stage .slider").inputValue(), "51");
+  await click("view:1");
   const check = async (key) => {
     const actual = await page.evaluate(async () => {
       const img = document.querySelector("#stage img");
@@ -66,6 +114,9 @@ let browser;
   await check("tie");
   await click("set:tie1");
   await check("half");
+  await page.locator(".settings").evaluate((el) => el.scrollIntoView());
+  const preview = await page.locator("#stage").boundingBox();
+  assert(preview.y >= -1 && preview.y + preview.height < 420);
   console.log("Desktop & mobile sample checks passed");
 })()
   .catch((e) => {

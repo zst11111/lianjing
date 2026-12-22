@@ -150,7 +150,6 @@ function tools() {
       ? btn("calibrate", "", n ? "校准窗区" : "手动框选", "text")
       : "") +
     (studio.draft.failed ? btn("retryRoom", "", "重试", "text") : "") +
-    btn("full", "full", "", "round", "放大查看") +
     "</div>" +
     (mode === 1 && valid() && !conflict()
       ? referenceControls(studio.draft.reference)

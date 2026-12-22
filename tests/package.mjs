@@ -47,6 +47,7 @@ try {
       "apps/web/src/styles/style.css",
       "apps/web/src/styles/mobile.css",
       "apps/web/src/styles/rooms.css",
+      "apps/web/src/styles/studio.css",
       "node_modules/@lianjing/shared/package.json",
       "database/migrations/001_catalog.sql",
       "启动帘境.cmd",

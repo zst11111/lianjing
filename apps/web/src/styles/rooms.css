@@ -1,34 +1,3 @@
-/* Family scene and curtain sources */
-.entryStrip {
-  display: flex;
-  gap: 18px;
-  margin: 0 0 16px;
-}
-.entryStrip > div {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  border-radius: 14px;
-  padding: 10px 15px;
-  gap: 10px;
-  background: white;
-  border: 1px solid var(--line);
-}
-.entryStrip h2 {
-  font-size: 15px;
-  margin-right: auto;
-}
-.entryStrip button {
-  height: 39px;
-  background: #f4f6f3;
-  font-size: 14px;
-  padding: 0 14px;
-  color: #275b4f;
-}
-.entryStrip .startLayout {
-  background: #205847;
-  color: white;
-}
 .roomGrid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -50,7 +19,7 @@
   margin-bottom: 7px;
 }
 .roomGrid button:hover {
-  outline: 2px solid var(--green);
+  outline: 2px solid var(--accent);
 }
 .roomGrid strong,
 .roomGrid small {
@@ -59,7 +28,7 @@
 .roomIntro {
   margin: 0 0 15px;
   font-size: 14px;
-  color: #59635d;
+  color: #695c52;
 }
 .roomDialog {
   width: min(1270px, 97vw);
@@ -130,7 +99,7 @@
 .roomTune button:hover,
 .roomPanel button:hover,
 .roomPanel button.on {
-  color: var(--green);
+  color: var(--accent);
   background: #e5f0e9;
 }
 .roomBoard strong {
@@ -147,7 +116,7 @@
   font-size: 13px;
 }
 .roomScale input[type="range"] {
-  accent-color: var(--green);
+  accent-color: var(--accent);
   flex: 1;
   padding: 0;
   min-width: 32px;
@@ -175,7 +144,7 @@
 .roomTabs button.on {
   background: #fff;
   box-shadow: 0 1px 5px #282c2012;
-  color: var(--green);
+  color: var(--accent);
   font-weight: bold;
 }
 .roomPanel {
@@ -273,23 +242,12 @@
   margin: 10px 0;
 }
 .roomPanel button.on {
-  border-color: var(--green);
+  border-color: var(--accent);
 }
 #roomSelection {
   min-height: 72px;
 }
 @media (max-width: 960px) {
-  .entryStrip {
-    gap: 10px;
-  }
-  .entryStrip > div {
-    padding: 8px 10px;
-    gap: 6px;
-  }
-  .entryStrip button {
-    font-size: 13px;
-    padding: 0 11px;
-  }
   .roomWork {
     grid-template-columns: minmax(0, 1fr) 266px;
     gap: 12px;
@@ -303,33 +261,6 @@
   }
 }
 @media (max-width: 760px) {
-  .entryStrip {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-    margin-bottom: 10px;
-  }
-  .entryStrip > div {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    padding: 7px;
-    gap: 4px;
-  }
-  .entryStrip h2 {
-    font-size: 13px;
-    grid-column: 1/-1;
-    padding: 0 2px;
-  }
-  .entryStrip button {
-    font-size: 12px;
-    padding: 0;
-    height: 36px;
-    gap: 3px;
-    border-radius: 7px;
-  }
-  .entryStrip button svg {
-    display: none;
-  }
   .roomGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
@@ -446,7 +377,6 @@
     flex-wrap: wrap;
   }
 }
-
 .paperList,
 .swapSofa {
   display: grid;
@@ -486,7 +416,6 @@
     max-width: calc(50% - 5px);
   }
 }
-
 .trybar {
   display: flex;
   flex-wrap: wrap;
@@ -581,14 +510,14 @@ dialog.calibration {
   padding: 4px 14px;
 }
 .trybar [aria-pressed] {
-  background: #f3f5f2;
+  background: #f7f4ef;
 }
 .trybar [aria-pressed="true"] {
-  background: var(--green);
+  background: var(--accent);
   color: #fff;
 }
 .tryNote {
-  color: #52635b;
+  color: #73665b;
   font-size: 13px;
   text-align: center;
   padding: 4px 12px 12px;
@@ -611,7 +540,7 @@ dialog.calibration {
 .referenceBar small,
 .lookDetails small {
   font-size: 12px;
-  color: #556961;
+  color: #71675f;
 }
 dialog.lookComparison {
   width: min(95vw, 1020px);
@@ -624,7 +553,7 @@ dialog.lookComparison {
   position: absolute;
   top: 8px;
   left: 8px;
-  background: #142620cc;
+  background: #392920cc;
   color: white;
   font-weight: 600;
   font-size: 14px;
@@ -638,7 +567,7 @@ dialog.lookComparison {
   right: 8px;
 }
 .lookStage:focus-within {
-  outline: 2px solid var(--green);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 .lookModes {
@@ -646,11 +575,11 @@ dialog.lookComparison {
   gap: 4px;
 }
 .lookModes button {
-  background: #f0f4f1;
-  color: #314941;
+  background: #f7f3ed;
+  color: #604637;
 }
 .lookModes button[aria-pressed="true"] {
-  background: var(--green);
+  background: var(--accent);
   color: white;
 }
 .lookDetails {
@@ -677,9 +606,6 @@ dialog.lookComparison {
     padding: 5px 7px;
     font-size: 12px;
   }
-}
-.viewer:has(.trybar) {
-  align-self: stretch;
 }
 @media (max-width: 760px) {
   .trybar {

@@ -536,6 +536,12 @@
   var modal = $("#modal");
   var toast = $("#toast");
   var paths = {
+    desk: "M3 4H21V17H3ZM8 21H16M12 17V21M16 4V17",
+    bookmark: "M6 3H18Q19 3 19 4V21L12 16 5 21V4Q5 3 6 3Z",
+    sofa: "M5 11V7Q5 4 8 4H16Q19 4 19 7V11M7 14H17V12A2.5 2.5 0 0 1 22 12V17Q22 19 20 19H4Q2 19 2 17V12A2.5 2.5 0 0 1 7 12ZM5 19V21M19 19V21M12 4V14",
+    chevron: "M6 9L12 15 18 9",
+    list: "M8 4H5Q4 4 4 5V20Q4 21 5 21H19Q20 21 20 20V5Q20 4 19 4H16M8 3H16V6H8ZM8 11H16M8 15H14",
+    curtain: "M2 3H22M4 3V21H9L7 14Q11 10 11 3M20 3V21H15L17 14Q13 10 13 3M4 14H7M20 14H17",
     phone: "M8 2H16Q18 2 18 4V20Q18 22 16 22H8Q6 22 6 20V4Q6 2 8 2ZM11 19H13",
     home: "M3 10 12 3 21 10V20H3Z M9 20V13H15V20",
     shelf: "M3 3H9V9H3ZM15 3H21V9H15ZM3 15H9V21H3ZM15 15H21V21H15Z",
@@ -2047,7 +2053,7 @@
     }).join("") + "</div></div>";
     const header2 = '<hr><div class="line"><h2>纱帘</h2><small>颜色与挂法单独选择</small></div>' + row("layers", "层次", ["", "单层布帘", "布帘＋纱帘"]);
     if (s.layers !== 2) return header2;
-    const preview = canvas(112, 64), g = preview.getContext("2d");
+    const preview2 = canvas(112, 64), g = preview2.getContext("2d");
     const samples2 = sheerKinds.map((name, i) => {
       g.fillStyle = "#686f6c";
       g.fillRect(0, 0, 112, 64);
@@ -2056,7 +2062,7 @@
       return btn(
         "set:sheerKind" + i,
         "",
-        '<img src="' + preview.toDataURL() + '" alt="">' + name,
+        '<img src="' + preview2.toDataURL() + '" alt="">' + name,
         "",
         "",
         'aria-pressed="' + on + '"'
@@ -2408,7 +2414,14 @@
 
   // apps/web/src/features/tryon/compare.js
   function referenceControls(reference2) {
-    const action2 = (op, label2, cls) => btn(op, "", label2, cls, "", "data-needs-preview disabled");
+    const action2 = (op, label2, cls) => btn(
+      op,
+      cls === "text" ? "" : "compare",
+      label2,
+      cls,
+      "",
+      "data-needs-preview disabled"
+    );
     return '<div class="referenceBar">' + (reference2 ? action2("compareLooks", "对比 A / B", "primary") + action2("pinLook", "替换 A", "text") + btn("clearLook", "", "清除 A", "text") : action2("pinLook", "固定为 A", "outline") + "<small>再换一款，查看同窗对比</small>") + "</div>";
   }
   function makeLook(draft, src) {
@@ -2744,7 +2757,7 @@
       "",
       "换窗 " + ((studio.draft.which || 0) + 1) + "/" + n,
       "text"
-    ) : "") + (studio.draft.privateRoom && !studio.draft.processing ? btn("calibrate", "", n ? "校准窗区" : "手动框选", "text") : "") + (studio.draft.failed ? btn("retryRoom", "", "重试", "text") : "") + btn("full", "full", "", "round", "放大查看") + "</div>" + (mode === 1 && valid() && !conflict() ? referenceControls(studio.draft.reference) : "") + '<div class="tryNote" role="status">' + esc(info()) + "</div>";
+    ) : "") + (studio.draft.privateRoom && !studio.draft.processing ? btn("calibrate", "", n ? "校准窗区" : "手动框选", "text") : "") + (studio.draft.failed ? btn("retryRoom", "", "重试", "text") : "") + "</div>" + (mode === 1 && valid() && !conflict() ? referenceControls(studio.draft.reference) : "") + '<div class="tryNote" role="status">' + esc(info()) + "</div>";
   }
   function stage() {
     return `<img class="scene" src="${localImage(studio.draft.room)}" alt="房间原图"><canvas class="scene" id="localView" aria-label="本次试挂"></canvas><span class="tag">${studio.draft.privateRoom ? "实拍 · 仅本次使用" : "样板间"}${studio.draft.layerView === 3 ? " · 单看纱帘" : valid() && !conflict() && (studio.draft.layerView ?? 1) === 1 ? " · 试挂示意" : ""}</span>`;
@@ -2856,22 +2869,35 @@
   function styleRow(k, icons = []) {
     return `<div class="setting"><span>${labels[k]}</span><div class="modes">${options[k].map((t, i) => btn("set:" + k + i, icons[i] || "", !i && TryOn.available() ? "默认" : t, studio.draft.style[k] === i ? "on" : "", "", `aria-pressed="${studio.draft.style[k] === i}"`)).join("")}</div></div>`;
   }
+  function fabricSample(item) {
+    const active = same(item, studio.draft.product);
+    const check = active ? "<b>" + icon("check", 13) + "</b>" : "";
+    return btn(
+      "select:" + item.id,
+      "",
+      `<span class="fabric"><img src="${localImage(item.detail || item.main)}" alt="">${check}</span><span>${esc(item.name)}</span>`,
+      "swatch" + (active ? " chosen" : ""),
+      "",
+      `aria-pressed="${active}"`
+    );
+  }
   function settingsPanel() {
-    const p = studio.draft.product, s = studio.draft.style, v = current(), locked = studio.draft.intent === 1;
-    return `<aside class="panel">
- ${TryOn.available() ? "" : `<div class="intent">${modes.map((t, i) => btn("intent:" + i, "", t, i === studio.draft.intent ? "active" : "", "", i && !v ? "disabled" : "")).join("")}</div>`}
- <div class="line"><h2>窗帘面料</h2>${studio.draft.intent === 2 ? "<small>已锁定该款面料</small>" : btn("pick", "", "全部款式 " + icon("next", 15), "text")}</div>
- ${studio.draft.intent === 2 ? `<div class="locked"><img src="${localImage(p.main)}" alt="">${esc(p.name)} · ${esc(p.code)}</div>` : `<div class="swatches">${choices().slice(0, 3).map(
-      (item) => `<button class="swatch ${same(item, p) ? "chosen" : ""}" data-do="select:${item.id}"><span class="fabric"><img src="${localImage(item.main)}" alt="">${same(item, p) ? "<b>" + icon("check", 14) + "</b>" : ""}</span><span>${esc(item.name)}</span></button>`
-    ).join("")}</div>`}
- <div class="line">${studio.draft.intent === 2 ? "" : btn("quick", "up", "现场拍 / 选图", "text")}${btn("detail", "", esc(p.code) + " · 查看实拍", "text muted")}</div>
+    const p = studio.draft.product, s = studio.draft.style, v = current(), local = TryOn.available(), fixed = studio.draft.intent === 2, locked = studio.draft.intent === 1;
+    return `<aside class="panel settings" aria-label="窗帘搭配">
+ <div class="line panelHead"><h2>${icon("curtain", 23)}窗帘搭配</h2>${btn("quick", "up", "上传窗帘", "text", "上传窗帘实拍")}</div>
+ ${local ? "" : `<div class="intent" role="group" aria-label="试装模式">${modes.map((t, i) => btn("intent:" + i, "", t, i === studio.draft.intent ? "active" : "", "", `aria-pressed="${i === studio.draft.intent}" ${i && !v ? "disabled" : ""}`)).join("")}</div>`}
+ <div class="line"><h2>窗帘面料</h2>${btn("pick", "", "全部款式 " + icon("next", 15), "text")}</div>
+ ${fixed ? `<div class="locked"><img src="${localImage(p.main)}" alt="">${esc(p.name)} · 已锁定面料</div>` : `<div class="swatches">${choices().slice(0, 3).map(fabricSample).join("")}</div>`}
+ <div class="line productInfo"><small>货号 ${esc(p.code)}</small>${btn("detail", "photo", "查看实拍", "text")}</div>
  ${panelChoice(p, s)}
- ${TryOn.available() ? '<div class="line"><h2>布帘颜色</h2><small>示意色 · 以实物为准</small></div>' + TryOn.colorRow() : btn("roomGallery", "", "进入样板间选布帘、纱帘和帘头 " + icon("next", 15), "text")}
- <hr><div class="line"><h2>${TryOn.available() ? "布帘样式" : "窗帘样式"}</h2>${TryOn.available() ? "<small>换款保留挂法</small>" : btn("source", "photo", "参考 · " + esc(studio.draft.source.name), "text muted")}</div>
+ ${local ? '<div class="line"><h2>布帘颜色</h2><small>示意色 · 以实物为准</small></div>' + TryOn.colorRow() : ""}
+ <hr><div class="line"><h2>${local ? "布帘样式" : "窗帘样式"}</h2>${local ? "<small>换款保留挂法</small>" : btn("source", "", "参考 · " + esc(studio.draft.source.name) + icon("next", 14), "text muted")}</div>
  ${locked ? `<div class="locked">沿用 ${number(studio.draft.anchor || v)} 的挂法 · ${styleLine(s)}</div>` : styleRow("tie", ["", "half", "open"]) + styleRow("open") + (conflict() ? '<p class="warn">全闭时无法挽起，请改为竖直放下或调整开合。</p>' : "") + (TryOn.available() ? styleRow("side") + "<hr><h2>罗马杆与帘头</h2>" + TryOn.fittingRows() + TryOn.sheerControls() : styleRow("layers") + (s.layers === 2 ? styleRow("sheer") : "") + styleRow("side"))}
  ${!TryOn.available() && !aligned() ? `<p class="warn" role="status">${hint()}</p>` : ""}
  <div class="line extras">${btn("notes", "pen", studio.draft.note || studio.draft.target !== "主要窗户" ? "查看目标窗与要求" : "指定窗户 / 补充要求", "text")}</div>
- <div id="action">${action()}</div></aside>`;
+ <div id="action">${action()}</div>
+ ${local ? "" : btn("roomGallery", "sofa", "进入样板间，自由搭配布帘与纱帘" + icon("next", 14), "studioLink")}
+ </aside>`;
   }
   function panelChoice(p, s) {
     if (!TryOn.available() || p.sample || !p.extra) return "";
@@ -2890,50 +2916,77 @@
   }
   function action() {
     if (conflict()) return btn("fix", "", "改为竖直放下", "primary generate");
-    return btn("review", "check", "查看搭配清单", "primary generate");
+    return btn("review", "list", "查看搭配清单", "primary generate");
   }
   function versionList() {
     return `<div class="history"><div class="line"><h2>${icon("clock", 18)}本次方案 <small>${studio.draft.versions.length}</small></h2><div class="group">
+ ${current() && aligned() ? btn("inspect:" + studio.draft.index, "check", "核对", "text") : ""}
  ${studio.draft.versions.length > 1 ? btn("compare", "compare", "并排对比", "text") : ""}</div></div>
  <div class="strip">${studio.draft.versions.map((r, i) => `<button data-do="version:${i}" class="version ${i === studio.draft.index && aligned() ? "picked" : ""}"><img src="${localImage(r.src)}" alt=""><span>${number(r)}　${esc(r.product.name)}<small>${esc(r.status)}${r.preview ? " · " + previews[r.preview].label : r.style.tie ? " · " + options.tie[r.style.tie] : ""}</small></span></button>`).join("") || "<small>当前房间暂无挂帘样片。</small>"}</div></div>`;
+  }
+  function roomBar() {
+    const { layout, privateRoom, title } = studio.draft;
+    const [style, room, ...rest] = title.split(" · ");
+    const heading = layout && style && room && !rest.length ? `<span class="decorStyle">${esc(style)}<span> · </span></span>${esc(room)}` : esc(title);
+    const change = layout ? btn("editLayout", "sofa", "继续布置", "sceneLink") : privateRoom ? "" : btn("spaces", "", "实拍示例" + icon("chevron", 14), "sceneLink");
+    return `<div class="roomBar">
+    <div class="group title"><h1 title="${esc(title)}">${heading}</h1>${btn("rename", "pen", "", "round", "修改方案名称")}${change}</div>
+    <div class="group roomActions">
+      ${btn("roomGallery", "sofa", "预设场景", "outline")}
+      ${btn("room", "up", privateRoom ? "更换照片" : "上传房间", "outline", "上传房间实拍")}
+    </div>
+  </div>`;
+  }
+  function switchView(v) {
+    const buttons = ["原图", "效果图", "对比"].map(
+      (t, i) => btn(
+        "view:" + i,
+        i === 2 ? "compare" : "",
+        t,
+        "",
+        "",
+        `aria-pressed="${studio.view === i}" ${i && (!v || !aligned()) ? "disabled" : ""}`
+      )
+    );
+    return '<div class="viewSwitch" role="group" aria-label="切换预览">' + buttons.join("") + "</div>";
+  }
+  function preview(local, v) {
+    return `<div class="viewer">
+    <div class="stage" id="stage" aria-live="polite">
+      ${local ? TryOn.stage() : stage2()}
+      ${btn("full", "full", "", "expandPhoto", "放大查看")}
+      ${local ? "" : switchView(v)}
+    </div>
+    ${local ? TryOn.tools() : ""}
+  </div>`;
   }
   function render() {
     header();
     if (studio.page !== "studio") return listPage();
     const v = current(), ready2 = approved().length > 0, local = TryOn.available();
-    main.innerHTML = `<div class="wrap">
- <div class="titlebar"><div class="group title"><h1>${esc(studio.draft.title)}</h1>${btn("rename", "pen", "", "round", "修改方案名称")}${studio.draft.layout ? '<span class="badge">可编辑样板间</span>' : refByFile(studio.draft.room) ? '<span class="badge">实拍空间</span>' : ""}</div>
- <div class="group">${btn("end", "", "结束接待", "outline")}${btn("new", "plus", "新试装", "primary")}</div></div>
- <div class="entryStrip">
- <div><h2>家庭场景</h2>${btn("roomGallery", "home", "预设场景", "startLayout")}${btn("room", "up", "房间实拍", "", "上传房间实拍")}</div>
- <div><h2>窗帘</h2>${btn("pick", "shelf", "预设窗帘")}${btn("quick", "up", "上传实拍", "", "上传窗帘实拍")}</div>
- </div><div class="layout"><section class="left">
- <div class="panel viewer">
- <div class="stage" id="stage" aria-live="polite">${local ? TryOn.stage() : stage2()}${studio.draft.layout ? btn("editLayout", "pen", "继续布置", "spaceSwitch") : studio.draft.privateRoom ? btn("room", "photo", "更换照片", "spaceSwitch") : btn("spaces", "photo", "实拍示例", "spaceSwitch")}</div>
- ${local ? TryOn.tools() : `${quickBar()}
- <div class="bar">${btn("room", "up", "房间照片", "photoButton", "选取房间照片")}
- <div class="seg">${["原图", "效果图", "对比"].map((t, i) => btn("view:" + i, i === 2 ? "compare" : "", t, studio.view === i ? "selected" : "", "", i && (!v || !aligned()) ? "disabled" : "")).join("")}</div>
- <div class="group exports">${v && aligned() ? btn("inspect:" + studio.draft.index, "check", "核对", "text") : ""}${btn("full", "full", "", "round", "放大查看")}</div>
- </div>`}</div>
+    main.innerHTML = `<div class="wrap layout ${local ? "localStudio" : "sampleStudio"}"><section class="left">
+    ${roomBar()}
+    ${preview(local, v)}
+    ${local ? "" : quickBar()}
  ${local ? "" : `${versionList()}
- <div class="line handoff"><small>${!v ? studio.draft.layout ? "样板间布局 · 仅供选款参考" : "从房间原图开始" : !aligned() ? "当前显示原图 · 这组搭配暂无样片" : v.sample ? "样片仅供选款参考" : "方案 " + number(v) + " · " + v.status}</small>${ready2 ? btn("guest", "share", "顾客展示", "primary") : demoOnly() ? btn("compare", "compare", "浏览示例", "outline") : v ? btn("inspect:" + studio.draft.index, "check", "审核图片", "outline") : ""}</div>
+ <div class="line handoff"><small>${!v ? "从房间原图开始" : !aligned() ? "当前显示原图 · 这组搭配暂无样片" : v.sample ? "样片仅供选款参考" : "方案 " + number(v) + " · " + v.status}</small>${ready2 ? btn("guest", "share", "顾客展示", "primary") : demoOnly() ? btn("compare", "compare", "浏览示例", "outline") : v ? btn("inspect:" + studio.draft.index, "check", "审核图片", "outline") : ""}</div>
  `}
- ${trialCredits()}</section>${settingsPanel()}</div></div>`;
+ ${trialCredits()}</section>${settingsPanel()}</div>`;
     if (local) TryOn.paint();
     const picked = $(".version.picked"), strip2 = $(".strip");
     if (picked && strip2.scrollWidth > strip2.clientWidth)
       strip2.scrollLeft = picked.offsetLeft - strip2.firstElementChild.offsetLeft;
   }
   function header() {
-    $("header").innerHTML = `<div class="wrap top"><button data-do="studio" class="brand"><img src="${localImage("/mark.svg")}" alt="">帘境</button>
+    $("header").innerHTML = `<div class="wrap top"><button data-do="studio" class="brand"><img src="${localImage("/mark.svg")}" alt=""><span>帘境<small>LIANJING</small></span></button>
  <nav>${[
-      ["studio", "home", "试装工作台"],
+      ["studio", "desk", "试装工作台"],
       ["library", "shelf", "窗帘库"],
-      ["selection", "check", "本次选款"]
+      ["selection", "bookmark", "本次选款"]
     ].map(
       ([id, i, label2]) => btn(id, i, label2, studio.page === id ? "active" : "")
     ).join("")}</nav>
- <div class="tools">${offline ? "" : btn("devices", "phone", "<span>" + (studio.db.remote ? "已连接门店" : "手机 / 平板") + "</span>", "devices", studio.db.remote ? "设备连接" : "连接手机或平板")}</div></div>`;
+ <div class="tools">${offline ? "" : btn("devices", "phone", "<span>" + (studio.db.remote ? "已连接门店" : "手机 / 平板") + "</span>", "devices", studio.db.remote ? "设备连接" : "连接手机或平板")}${studio.page === "studio" ? btn("end", "", "结束接待", "endVisit") + btn("new", "plus", "新试装", "primary newVisit") : ""}</div></div>`;
   }
   function stage2() {
     const v = current();
@@ -2943,7 +2996,7 @@
     return `<img class="scene" src="${localImage(before ? studio.draft.room : v.src)}" alt="${before ? "房间原图" : "试装效果图"}">
  ${studio.view === 2 && v ? `<img class="scene split" src="${localImage(studio.draft.room)}" alt="原图"><div class="handle">${icon("compare")}</div><input type="range" aria-label="拖动对比原图和效果图" value="50" min="0" max="100" class="slider"><span class="tag rightTag">${v.sample ? "示例" : "试装"}效果</span>` : ""}
  ${!aligned() && !studio.draft.layout ? '<span class="missing">' + esc(hint()) + "</span>" : ""}
- <span class="tag">${studio.view === 2 || before ? studio.draft.layout ? "样板间布局" : "房间原图" : (v.sample ? "预制示例 " + number(v) : "方案 " + number(v)) + " · " + esc(v.product.name) + (v.preview ? " · " + previews[v.preview].label : "")}</span>`;
+ <span class="tag">${studio.view === 2 || before ? studio.draft.layout ? "样板间布局" : "房间原图" : (v.sample ? "" : "方案 " + number(v) + " · ") + esc(v.product.name) + (v.preview ? " · " + previews[v.preview].label : "")}</span>`;
   }
   function quickBar() {
     const set = getSet();

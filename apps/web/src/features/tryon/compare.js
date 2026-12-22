@@ -4,7 +4,14 @@ import { colors, directions, openings, ties } from "./options.js";
 
 export function referenceControls(reference) {
   const action = (op, label, cls) =>
-    btn(op, "", label, cls, "", "data-needs-preview disabled");
+    btn(
+      op,
+      cls === "text" ? "" : "compare",
+      label,
+      cls,
+      "",
+      "data-needs-preview disabled",
+    );
   return (
     '<div class="referenceBar">' +
     (reference
