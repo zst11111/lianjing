@@ -1,3 +1,4 @@
+import { calibratePair } from "../../tryon/calibrate.js";
 import { detail } from "../../catalog/views.js";
 import { localImage } from "../../../services/assets.js";
 import {
@@ -10,6 +11,8 @@ import {
 import { catalog, current, studio } from "../session.js";
 import { render } from "../workspace.js";
 import { TryOn } from "../../tryon/preview.js";
+import { picture } from "../../tryon/canvas.js";
+import { selectedPose, photoBounds } from "../../tryon/cutout.js";
 import { $, btn, esc, modal, popup, val } from "../../../components/dom.js";
 import { enlarge, notes } from "../../../components/review.js";
 
@@ -29,13 +32,42 @@ function handleTint({ id }) {
   if (TryOn.available()) setStyle("tint", +id);
 }
 
+function canSelectPanel() {
+  return (
+    TryOn.available() &&
+    !studio.draft.product.sample &&
+    studio.draft.intent !== 1
+  );
+}
+
+async function openPanel() {
+  if (!canSelectPanel()) return;
+  const { product, style } = studio.draft;
+  const pose = selectedPose(product, style);
+  const image = await picture(pose.src);
+  if (
+    studio.draft.product !== product ||
+    style.open !== studio.draft.style.open ||
+    !canSelectPanel()
+  )
+    return;
+  studio.temp = { key: pose.key };
+  calibratePair(studio.temp, pose, photoBounds(image, pose.key));
+}
+
+function savePanel() {
+  if (!canSelectPanel() || !studio.temp.frame) return;
+  const { key, frame } = studio.temp;
+  modal.close();
+  setStyle("adjustments", {
+    ...studio.draft.style.adjustments,
+    [key]: frame.slice(),
+  });
+}
+
 function handleValanceTint({ id }) {
   if (TryOn.available() && studio.draft.style.valance)
     setStyle("valanceTint", id === "follow" ? null : +id);
-}
-
-function handleFix() {
-  setStyle("tie", 1);
 }
 
 function handleSource() {
@@ -97,6 +129,7 @@ function handleLocal({ id }) {
 }
 
 function handleNextWindow() {
+  delete studio.draft.reference;
   studio.draft.which =
     ((studio.draft.which || 0) + 1) % studio.draft.layers.frames.length;
   studio.draft.target = "窗户 " + (studio.draft.which + 1);
@@ -104,6 +137,7 @@ function handleNextWindow() {
 }
 
 function handleRetryRoom() {
+  delete studio.draft.reference;
   studio.draft.failed = false;
   TryOn.prepare(studio.draft, render);
   render();
@@ -129,12 +163,13 @@ function handleVersion({ id }) {
   pickVersion(+id);
 }
 export const stylingCommands = {
+  alignCloth: openPanel,
+  savePanel,
   showStyle: handleShowStyle,
   intent: handleIntent,
   set: handleSet,
   tint: handleTint,
   valanceTint: handleValanceTint,
-  fix: handleFix,
   source: handleSource,
   pickSource: handlePickSource,
   setSource: handleSetSource,

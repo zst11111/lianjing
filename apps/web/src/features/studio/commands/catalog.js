@@ -1,21 +1,104 @@
+import {
+  availableOpen,
+  imageKeys,
+  poses,
+  readFrames,
+} from "@lianjing/shared/catalog";
+import { fitHere } from "./rooms.js";
+import { calibratePair } from "../../tryon/calibrate.js";
+import { photoBounds } from "../../tryon/cutout.js";
 import { uid } from "../../../utils/id.js";
 import { saveProduct, sync } from "../../../services/catalog.js";
-import { productForm, quick, refreshUpload } from "../../catalog/forms.js";
+import {
+  productForm,
+  quick,
+  refreshUpload,
+  setFrame,
+} from "../../catalog/forms.js";
 import { detail, drawCards, picker } from "../../catalog/views.js";
 import { choose } from "../actions.js";
-import { catalog, studio } from "../session.js";
+import { canFitHere, catalog, studio } from "../session.js";
 import { render } from "../workspace.js";
 import { modal, notify, requireIt, val } from "../../../components/dom.js";
+
+async function chooseProduct(p) {
+  choose(p);
+  if (!p.sample && studio.draft.product === p && canFitHere()) await fitHere();
+}
+
+function productImages() {
+  const {
+    opened = "",
+    half = "",
+    closed = "",
+    framing = "",
+    detail = "",
+    extra = "",
+  } = studio.temp;
+  const main = half || opened || closed;
+  requireIt(main, "请至少上传一种开合的整幅窗帘照片");
+  return { opened, half, closed, main, framing, detail, extra };
+}
+async function editPhoto({ id }) {
+  const form = studio.temp;
+  const image = modal.querySelector('[data-drop="' + id + '"] img');
+  if (!image) return;
+  await image.decode();
+  if (studio.temp !== form || !modal.open) return;
+  const original = photoBounds(image, id);
+  form.name = val("pname");
+  form.code = val("code");
+  studio.temp = {
+    key: id,
+    form,
+    quick: !!modal.querySelector('[data-do="useQuick"]'),
+    scroll: modal.scrollTop,
+  };
+  calibratePair(
+    studio.temp,
+    {
+      ...poses.find((p) => p.key === id),
+      src: form[id],
+      bounds: readFrames(form)[id],
+    },
+    original,
+    true,
+  );
+  modal.addEventListener("cancel", cancelPhoto);
+  modal.addEventListener("close", stopEditing, { once: true });
+}
+
+function cancelPhoto(e) {
+  e.preventDefault();
+  backPhoto();
+}
+
+function stopEditing() {
+  modal.removeEventListener("cancel", cancelPhoto);
+  modal.removeEventListener("close", stopEditing);
+}
+function backPhoto() {
+  stopEditing();
+  const { form, quick: temporary, scroll } = studio.temp;
+  if (temporary) quick(form);
+  else productForm(form);
+  modal.scrollTop = scroll;
+}
+
+function applyPhoto() {
+  const { form, key, frame } = studio.temp;
+  setFrame(form, key, frame);
+  backPhoto();
+}
 
 function handleQuick() {
   quick();
 }
 
 function handleUseQuick() {
-  requireIt(studio.temp.main, "请先选择整幅照");
   const key = uid();
-  choose({
-    ...studio.temp,
+  return chooseProduct({
+    ...productImages(),
     id: key,
     name: val("pname") || "现场面料",
     code: val("code") || "T-" + key.slice(-5),
@@ -27,8 +110,10 @@ async function handleDeleteProduct({ id }) {
     ![
       studio.draft.product,
       studio.draft.source,
+      studio.draft.reference?.product,
+      studio.draft.reference?.source,
       ...studio.draft.versions.flatMap((x) => [x.product, x.source]),
-    ].some((x) => x.id === id),
+    ].some((x) => x?.id === id),
     "本次接待正在使用这款窗帘，请结束后再删除",
   );
   if (confirm("确定从门店库删除此款？")) {
@@ -56,13 +141,13 @@ function handleDetail() {
   detail(studio.draft.product);
 }
 
-function handleUseTemp() {
-  choose(studio.temp);
+async function handleUseTemp() {
+  await chooseProduct(studio.temp);
   window.scrollTo(0, 0);
 }
 
-function handleSelect({ product }) {
-  choose(product);
+async function handleSelect({ product }) {
+  await chooseProduct(product);
   window.scrollTo(0, 0);
 }
 
@@ -76,24 +161,25 @@ function handleFilter({ id }) {
 
 function handleEdit({ id, product }) {
   requireIt(
-    !studio.draft.versions.some((v) =>
-      [v.product.id, v.source.id].includes(id),
-    ),
+    ![studio.draft.reference?.product, studio.draft.reference?.source].some(
+      (x) => x?.id === id,
+    ) &&
+      !studio.draft.versions.some((v) =>
+        [v.product.id, v.source.id].includes(id),
+      ),
     "本次试装正在使用该款，请结束接待后编辑",
   );
   productForm(product);
 }
 
 function handleUnset({ id }) {
+  setFrame(studio.temp, id, null);
   studio.temp[id] = "";
   refreshUpload(id);
 }
 
 async function handleStoreProduct() {
-  requireIt(
-    val("pname") && val("code") && studio.temp.main,
-    "请填写名称、产品编号并上传整幅窗帘照片",
-  );
+  requireIt(val("pname") && val("code"), "请填写名称和产品编号");
   requireIt(
     !catalog().some(
       (x) =>
@@ -106,23 +192,27 @@ async function handleStoreProduct() {
     id: studio.temp.id || uid(),
     name: val("pname"),
     code: val("code"),
-    main: studio.temp.main,
-    detail: studio.temp.detail || "",
-    extra: studio.temp.extra || "",
+    ...productImages(),
   };
   requireIt(
     !studio.draft.privateRoom ||
-      ![item.main, item.detail, item.extra].includes(studio.draft.room),
+      !imageKeys.some((key) => item[key] === studio.draft.room),
     "房间照片不能加入商品库",
   );
   await saveProduct(item.id, item);
   modal.close();
   studio.search = "";
   studio.filter = "全部";
-  if (studio.page === "studio") choose(studio.db.products[0]);
+  if (studio.page === "studio") await chooseProduct(studio.db.products[0]);
   else {
-    if (studio.draft.product.id === item.id)
+    if (studio.draft.product.id === item.id) {
+      delete studio.draft.style.adjustments;
       studio.draft.product = studio.db.products[0];
+      studio.draft.style.open = availableOpen(
+        studio.draft.product,
+        studio.draft.style.open,
+      );
+    }
     if (studio.draft.source.id === item.id)
       studio.draft.source = studio.db.products[0];
     render();
@@ -130,6 +220,9 @@ async function handleStoreProduct() {
   notify("已加入门店窗帘库");
 }
 export const catalogCommands = {
+  editPhoto,
+  backPhoto,
+  applyPhoto,
   quick: handleQuick,
   useQuick: handleUseQuick,
   deleteProduct: handleDeleteProduct,

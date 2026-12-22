@@ -1,7 +1,7 @@
 import { localImage } from "../../services/assets.js";
 import { frame } from "../rooms/layout.js";
 import { foreground } from "../rooms/scene.js";
-import { conflict, studio } from "../studio/session.js";
+import { studio } from "../studio/session.js";
 import { canvas, picture } from "./canvas.js";
 import {
   colorRow,
@@ -11,6 +11,7 @@ import {
   sheerSummary,
 } from "./controls.js";
 import { curtainLayer } from "./curtain.js";
+import { referenceControls } from "./compare.js";
 import { finish, normalize, reference } from "./daylight.js";
 import { measureLight, relight } from "./lighting.js";
 import { mount } from "./mount.js";
@@ -83,10 +84,15 @@ const valid = () =>
   !!(studio.draft.layout || studio.draft.layers?.frames.length);
 function info() {
   if (studio.draft.processing) return "正在本机识别窗户和前景…";
-  if (studio.draft.failed) return "本机识别未完成，可重试或继续核对选款。";
+  if (studio.draft.failed) return "本机识别未完成，可重试或手动框选窗户。";
   if (!valid())
-    return "没有识别到清晰的窗户。请换一张正对窗户、窗帘拉开的照片，或选用样板间。";
-  if (conflict()) return "全闭时无法挽起，请调整开合或改为垂放。";
+    return "没有识别到清晰的窗户。请手动框选窗户、换一张照片或选用样板间。";
+  if (
+    studio.draft.privateRoom &&
+    !studio.draft.layers?.mask &&
+    studio.draft.layerView !== 0
+  )
+    return "手动窗区 · 未识别前景，窗帘可能盖住家具。";
   if (studio.draft.layerView === 2)
     return "蓝色标出试挂区域，绿色标出会挡住窗帘的前景。";
   if (studio.draft.layerView === 0)
@@ -100,15 +106,14 @@ function info() {
     s.layers === 2 &&
     (s.open === 3 ||
       ((s.side || 1) === 1 &&
-        s.tie !== 2 &&
         (s.sheerSide || 1) === 1 &&
         (s.sheer || 1) <= (s.open || 2)))
   )
     return "布帘挡住了纱帘，点「单看纱帘」查看配色和样式。";
   if (studio.draft.layers?.oldCurtain)
     return "原图可能有旧帘，试挂时会保留。建议换用窗帘拉开的照片。";
-  if (!studio.draft.product.sample && !studio.draft.product.detail)
-    return "当前取整幅照局部估计花色。补拍布料特写，可减少背景干扰。";
+  if (!studio.draft.product.sample)
+    return "按对应开合的整幅图试挂 · 普通照片可校准外缘和中间窗景。";
   return "房间和窗帘已统一为自然光色调 · 颜色以实物为准。";
 }
 function tools() {
@@ -138,22 +143,25 @@ function tools() {
           "text",
         )
       : "") +
+    (studio.draft.privateRoom && !studio.draft.processing
+      ? btn("calibrate", "", n ? "校准窗区" : "手动框选", "text")
+      : "") +
     (studio.draft.failed ? btn("retryRoom", "", "重试", "text") : "") +
-    btn("full", "full", "", "round", "放大查看") +
     "</div>" +
+    (mode === 1 && valid() ? referenceControls(studio.draft.reference) : "") +
     '<div class="tryNote" role="status">' +
     esc(info()) +
     "</div>"
   );
 }
 function stage() {
-  return `<img class="scene" src="${localImage(studio.draft.room)}" alt="房间原图"><canvas class="scene" id="localView" aria-label="本次试挂"></canvas><span class="tag">${studio.draft.privateRoom ? "实拍 · 仅本次使用" : "样板间"}${studio.draft.layerView === 3 ? " · 单看纱帘" : valid() && !conflict() && (studio.draft.layerView ?? 1) === 1 ? " · 试挂示意" : ""}</span>`;
+  return `<img class="scene" src="${localImage(studio.draft.room)}" alt="房间原图"><canvas class="scene" id="localView" aria-label="本次试挂"></canvas><span class="tag">${studio.draft.privateRoom ? "实拍 · 仅本次使用" : "样板间"}${studio.draft.layerView === 3 ? " · 单看纱帘" : valid() && (studio.draft.layerView ?? 1) === 1 ? " · 试挂示意" : ""}</span>`;
 }
 async function paint() {
   const el = $("#localView"),
     session = studio.draft,
     id = ++stageID;
-  if (!el || !valid() || studio.draft.layerView === 0 || conflict()) return;
+  if (!el || !valid() || studio.draft.layerView === 0) return;
   const p = studio.draft.product,
     overlay = studio.draft.layerView === 2;
   const active = () =>
@@ -173,7 +181,9 @@ async function paint() {
     const frames = layout ? [frame(layout)] : session.layers.frames;
     const index = layout ? 0 : session.which || 0;
     const rect = frames[index];
-    const frontLayer = layout ? foreground(layout) : session.layers.mask;
+    const frontLayer = layout
+      ? foreground(layout)
+      : (session.layers.mask ?? canvas(1, 1));
     if (overlay) {
       c.drawImage(frontLayer, 0, 0, w, h);
       c.globalCompositeOperation = "source-in";
@@ -228,6 +238,10 @@ async function paint() {
     }
     c.globalCompositeOperation = "source-over";
     el.dataset.done = "1";
+    for (const button of el
+      .closest(".viewer")
+      .querySelectorAll("[data-needs-preview]"))
+      button.disabled = false;
   } catch {
     if (active()) notify("这次未能显示试挂，请检查窗帘照片。");
   }

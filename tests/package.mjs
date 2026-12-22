@@ -21,6 +21,11 @@ try {
     const list = Object.keys(files).map((f) =>
       f.slice(paths.archiveRoot.length + 1),
     );
+    assert.equal(
+      list.includes("brife.md"),
+      dev,
+      "单店需求文档仅随开发源码分发",
+    );
     assert.deepEqual(
       list.filter((f) => f.includes(".env")),
       dev ? [".env.example"] : [],
@@ -42,6 +47,7 @@ try {
       "apps/web/src/styles/style.css",
       "apps/web/src/styles/mobile.css",
       "apps/web/src/styles/rooms.css",
+      "apps/web/src/styles/studio.css",
       "node_modules/@lianjing/shared/package.json",
       "database/migrations/001_catalog.sql",
       "启动帘境.cmd",

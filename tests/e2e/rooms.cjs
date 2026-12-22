@@ -59,7 +59,7 @@ let page, br;
   await click("rs:add-plant");
   await click("rs:apply");
   await click("select:ref2");
-  await click("set:tie2");
+  await click("set:open1");
   await page.waitForSelector("#localView[data-done]");
   await shot4("custom");
   await click("editLayout");
@@ -172,10 +172,10 @@ let page, br;
   await el("editLayout").waitFor();
   await click("quick");
   await page.setInputFiles(
-    '[data-upload="main"]',
-    "apps/web/public/samples/a85.jpg",
+    '[data-upload="half"]',
+    "apps/web/public/samples/stone.jpg",
   );
-  await page.waitForSelector('[data-drop="main"] img');
+  await page.waitForSelector('[data-drop="half"] img');
   await click("useQuick");
   await click("review");
   await page.waitForSelector(".confirmPics");

@@ -1,7 +1,8 @@
+import { availableOpen, posePhoto } from "@lianjing/shared/catalog";
 import {
   initial,
   realRoom,
-  realSources,
+  roomSources,
   sampleRoom,
   sampleSets,
   sampleStyle,
@@ -51,9 +52,13 @@ function pickVersion(i) {
 }
 function changeSpace(id) {
   if (!leave()) return;
-  const r = realSources.slice(8).find((x) => x.id === id);
+  const r = roomSources.find((x) => x.id === id);
   studio.draft =
-    id === "old" ? initial(sampleRoom, "示例客厅") : initial(r.main, r.name);
+    id === "showroom"
+      ? initial()
+      : id === "old"
+        ? initial(sampleRoom, "示例客厅")
+        : initial(r.main, r.name);
   resetScreen();
 }
 function resetScreen() {
@@ -79,7 +84,11 @@ function choose(p) {
     studio.draft.intent = 0;
     studio.draft.anchor = null;
   }
-  if (!studio.draft.intent && !same(studio.draft.product, p)) {
+  const changing = !same(studio.draft.product, p);
+  if (changing) {
+    delete studio.draft.style.adjustments;
+  }
+  if (!studio.draft.intent && changing) {
     delete studio.draft.style.tint;
     const sampleRoomActive = studio.draft.room === realRoom && sampleSets[p.id];
     const keepStyle =
@@ -95,6 +104,8 @@ function choose(p) {
       !!current()?.sample &&
       !!sampleSets[studio.draft.source.id] &&
       !!sampleSets[p.id];
+  if (!p.sample)
+    studio.draft.style.open = availableOpen(p, studio.draft.style.open);
   studio.draft.product = p;
   studio.page = "studio";
   modal.close();
@@ -121,8 +132,14 @@ function setIntent(i) {
 }
 function setStyle(k, i) {
   if (studio.draft.intent === 1) return;
+  if (
+    k === "open" &&
+    !studio.draft.product.sample &&
+    !posePhoto(studio.draft.product, i)
+  )
+    return;
   const s = studio.draft.style;
-  updateStyle(s, k, i, TryOn.available(), !!getSet());
+  updateStyle(s, k, i, TryOn.available());
   changed(studio.draft.layerView === 3 && k.startsWith("sheer"));
   render();
 }

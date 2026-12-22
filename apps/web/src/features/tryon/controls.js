@@ -7,7 +7,6 @@ import {
   rods,
   sheerColors,
   sheerKinds,
-  ties,
   valances,
 } from "./options.js";
 import { drawSheer } from "./sheer.js";
@@ -164,7 +163,6 @@ function sheerControls() {
     samples +
     "</div>" +
     row("sheer", "纱帘开合", openings) +
-    row("sheerTie", "纱帘收束", ties) +
     row("sheerSide", "纱帘方向", directions)
   );
 }
@@ -176,8 +174,6 @@ function sheerSummary(s) {
         sheerKinds[s.sheerKind || 0] +
         "，纱帘开合 · " +
         openings[s.sheer || 1] +
-        "，纱帘收束 · " +
-        ties[s.sheerTie || 1] +
         "，纱帘方向 · " +
         directions[s.sheerSide || 1]
     : "";

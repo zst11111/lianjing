@@ -1,4 +1,10 @@
-import { realSources, refByFile, sampleRoom } from "../domain/samples.js";
+import { posePhoto, poses } from "@lianjing/shared/catalog";
+import {
+  roomSources,
+  realRoom,
+  refByFile,
+  sampleRoom,
+} from "../domain/samples.js";
 import { localImage } from "../../services/assets.js";
 import { catalog, same, studio } from "../studio/session.js";
 import { $, btn, esc, icon, main, popup } from "../../components/dom.js";
@@ -39,7 +45,7 @@ function drawCards() {
           ? p.code +
             " · " +
             (p.reference
-              ? "网络实拍"
+              ? "整幅参考"
               : p.sample
                 ? "示例款"
                 : p.detail
@@ -66,13 +72,33 @@ function picker() {
   );
   drawCards();
 }
+function posePhotos(p) {
+  return (
+    '<div class="references posePhotos">' +
+    poses
+      .map(({ label }, i) => {
+        const src = posePhoto(p, i + 1);
+        return (
+          "<figure>" +
+          (src
+            ? '<img src="' + localImage(src) + '" alt="' + label + '整幅">'
+            : "<small>缺图</small>") +
+          "<figcaption>" +
+          label +
+          "</figcaption></figure>"
+        );
+      })
+      .join("") +
+    "</div>"
+  );
+}
 function detail(p) {
   studio.temp = p;
   if (p.reference) {
     const source = refByFile(p.main);
     popup(
       p.name,
-      `<p>${esc(p.code)} · 网络实拍，非门店商品</p><div class="realRef">${[
+      `<p>${esc(p.code)} · 整幅参考，非门店商品</p><div class="realRef">${[
         p.main,
         p.extra,
       ]
@@ -81,7 +107,7 @@ function detail(p) {
           (src) =>
             `<figure><img src="${localImage(src)}" alt="窗帘实拍">${sourceLine(refByFile(src))}</figure>`,
         )
-        .join("")}</div><p>${esc(source.note)}</p>`,
+        .join("")}</div><p>${esc(source.note)}</p>${posePhotos(p)}`,
       btn("useTemp", "", "用于试装", "primary"),
       "wide",
     );
@@ -89,7 +115,7 @@ function detail(p) {
   }
   popup(
     p.name,
-    `<p>${esc(p.code)} · ${p.sample ? "预置布料示例" : "门店窗帘"}</p><div class="references">${[p.main, p.detail, p.extra].map((src, i) => (src ? '<figure><img src="' + localImage(src) + '" alt=""><figcaption>' + ["款式参考", "布料特写", "补充样图"][i] + "</figcaption></figure>" : "")).join("")}</div>`,
+    `<p>${esc(p.code)} · ${p.sample ? "整幅示例 · 配色参考" : "门店窗帘"}</p>${posePhotos(p)}<div class="references">${[p.detail, p.extra].map((src, i) => (src ? '<figure><img src="' + localImage(src) + '" alt=""><figcaption>' + ["布料特写", "补充样图"][i] + "</figcaption></figure>" : "")).join("")}</div>`,
     btn("useTemp", "", "用于试装", "primary"),
     "wide",
   );
@@ -100,7 +126,13 @@ function sourceLine(r) {
 }
 function roomList() {
   const list = [
-    ...realSources.slice(8),
+    {
+      id: "showroom",
+      name: "落地窗客厅",
+      main: realRoom,
+      note: "样板间 · 3 款整帘，12 张搭配示例",
+    },
+    ...roomSources,
     {
       id: "old",
       name: "原版示例空间",
@@ -110,7 +142,7 @@ function roomList() {
   ];
   popup(
     "选择房间",
-    `<div class="spaces">${list.map((r) => `<article class="panel"><button class="cover" data-do="changeSpace:${r.id}"><img src="${localImage(r.main)}" alt=""><strong>${r.name}</strong><small>${r.note}</small></button>${r.url ? sourceLine(r) : ""}</article>`).join("")}</div><p>实拍图片来自 Wikimedia Commons。阳台客厅提供三款窗帘的 13 张挂帘样片。其他实拍房间可用来选布、选挂法和查看搭配清单。</p>`,
+    `<div class="spaces">${list.map((r) => `<article class="panel"><button class="cover" data-do="changeSpace:${r.id}"><img src="${localImage(r.main)}" alt=""><strong>${r.name}</strong><small>${r.note}</small></button>${r.url ? sourceLine(r) : ""}</article>`).join("")}</div><p>落地窗客厅可直接切换挂法。实拍房间来自 Wikimedia Commons，可用来选布、选挂法和查看搭配清单。</p>`,
     btn("room", "up", "上传自己的房间", "primary"),
     "wide",
   );

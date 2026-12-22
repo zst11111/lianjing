@@ -138,6 +138,14 @@ function shape(m) {
     h,
   };
 }
+// The editable scene and the bundled quick previews share a single layout.
+function showroomLayout() {
+  const layout = preset(themes.find(([id]) => id === "cream"));
+  layout.window = { type: "full", color: "#614831", scale: 1, x: 750 };
+  layout.items.find((item) => item.kind === "ivory").x = 319;
+  layout.items.find((item) => item.kind === "tree").x = 1320;
+  return layout;
+}
 function frame(scene) {
   const { x, y, w, h } = shape(scene);
   return [x / W, y / H, w / W, h / H];
@@ -166,6 +174,7 @@ export {
   preset,
   put,
   shape,
+  showroomLayout,
   sofas,
   themes,
   types,

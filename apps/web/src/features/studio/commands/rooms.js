@@ -1,12 +1,39 @@
 import { roomForm } from "../../catalog/forms.js";
 import { roomList } from "../../catalog/views.js";
 import { initial, realProducts } from "../../domain/samples.js";
+import { loadRoomAssets } from "../../rooms/assets.js";
+import { showroomLayout } from "../../rooms/layout.js";
+import { shot } from "../../rooms/scene.js";
 import { RoomStudio } from "../../rooms/editor.js";
 import { changeSpace, resetScreen } from "../actions.js";
-import { leave, studio } from "../session.js";
+import { canFitHere, leave, studio } from "../session.js";
 import { render } from "../workspace.js";
 import { TryOn } from "../../tryon/preview.js";
-import { btn, popup, requireIt, val } from "../../../components/dom.js";
+import { calibrateWindow } from "../../tryon/calibrate.js";
+import { calibratedLayers } from "../../tryon/window-frame.js";
+import { btn, modal, popup, requireIt, val } from "../../../components/dom.js";
+
+function openFrame() {
+  if (!studio.draft.privateRoom || studio.draft.processing) return;
+  studio.temp = {};
+  calibrateWindow(studio.draft, studio.temp);
+}
+
+function saveFrame() {
+  const draft = studio.draft;
+  if (!draft.privateRoom || !studio.temp.frame || draft.processing) return;
+  draft.layers = calibratedLayers(
+    draft.layers,
+    draft.which || 0,
+    studio.temp.frame,
+  );
+  draft.failed = false;
+  delete draft.reference;
+  draft.layerView = 1;
+  studio.dirty = true;
+  modal.close();
+  render();
+}
 
 function handleApplyRoom() {
   requireIt(studio.temp.room, "请选择房间照片");
@@ -23,6 +50,30 @@ function handleApplyRoom() {
   studio.dirty = true;
   TryOn.prepare(studio.draft, render);
   render();
+}
+
+export async function fitHere() {
+  const previous = studio.draft;
+  if (!canFitHere()) return;
+  await loadRoomAssets();
+  if (
+    previous !== studio.draft ||
+    studio.page !== "studio" ||
+    modal.open ||
+    !canFitHere()
+  )
+    return;
+  const layout = showroomLayout();
+  studio.draft = {
+    ...initial(shot(layout), previous.title, previous.product),
+    layout,
+    style: { ...previous.style },
+    source: previous.source,
+    note: previous.note,
+    target: previous.target,
+  };
+  resetScreen();
+  studio.dirty = true;
 }
 
 function handleNew() {
@@ -63,6 +114,10 @@ function handleChangeSpace({ id }) {
   changeSpace(id);
 }
 export const roomsCommands = {
+  fitHere,
+  calibrate: openFrame,
+  resetFrame: () => studio.temp.resetFrame?.(),
+  saveFrame,
   applyRoom: handleApplyRoom,
   new: handleNew,
   freshRoom: handleRoom,
