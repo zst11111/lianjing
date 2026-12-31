@@ -35,7 +35,7 @@
     );
   }
 
-  // ../../packages/shared/src/catalog.mjs
+  // packages/shared/src/catalog.mjs
   var photoLimitMB = 15;
   var photoLimitBytes = photoLimitMB * 1024 * 1024;
   var poses = [
