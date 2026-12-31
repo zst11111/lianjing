@@ -3059,7 +3059,7 @@
     const scroll = previous?.scrollTop || 0;
     const keep = main.firstElementChild?.dataset.step === String(flow.step);
     const credit = refByFile(d.product.main);
-    main.innerHTML = show ? displayRoom(d, live) : '<div class="wrap journey" data-step="' + flow.step + '">' + progress(flow) + '<div class="choiceGrid"><section class="previewColumn">' + (first ? roomPreview(d) : live()) + roomCaption(d, flow.step) + (first || !credit ? "" : '<div class="photoCredits">选色参考 ' + sourceLine(credit) + "</div>") + "</section>" + panel(d, flow) + "</div></div>";
+    main.innerHTML = show ? displayRoom(d, live) : '<div class="wrap journey" data-step="' + flow.step + '"><div class="choiceGrid"><section class="previewColumn">' + (first ? roomPreview(d) : live()) + progress(flow) + roomCaption(d, flow.step) + (first || !credit ? "" : '<div class="photoCredits">选色参考 ' + sourceLine(credit) + "</div>") + "</section>" + panel(d, flow) + "</div></div>";
     if (keep && !show) main.querySelector(".stepBody").scrollTop = scroll;
     if (show || first) fillRooms();
     if (!first) TryOn.paint();

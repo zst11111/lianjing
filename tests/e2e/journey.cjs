@@ -26,6 +26,30 @@ let browser, page;
         Array.from(document.images).map((im) => im.decode().catch(() => {})),
       ),
     );
+    // Option clicks scroll under the sticky preview on phones. Check the starting layout.
+    await page.evaluate(() => window.scrollTo(0, 0));
+    const positions = await page.evaluate(() => {
+      const bar = document.querySelector(".steps");
+      if (!bar) return null;
+      const box = bar.getBoundingClientRect();
+      const viewer = document
+        .querySelector(".previewColumn .viewer")
+        .getBoundingClientRect();
+      return {
+        below: box.top >= viewer.bottom - 1,
+        aligned:
+          Math.abs(viewer.left - box.left) < 1 &&
+          Math.abs(viewer.right - box.right) < 1,
+        fits: bar.scrollWidth <= bar.clientWidth + 1,
+      };
+    });
+    if (label.startsWith("show")) assert.equal(positions, null);
+    else
+      assert.deepEqual(
+        positions,
+        { below: true, aligned: true, fits: true },
+        label,
+      );
     await page.screenshot({ path: "test-results/step-" + label + ".png" });
     assert(
       await page.evaluate(
@@ -45,6 +69,8 @@ let browser, page;
   await shot("home");
   for (const [width, height] of [
     [768, 1024],
+    [712, 650],
+    [820, 670],
     [320, 700],
     [390, 844],
     [1024, 768],

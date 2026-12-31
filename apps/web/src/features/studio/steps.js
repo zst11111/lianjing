@@ -390,10 +390,9 @@ export function renderJourney(live) {
     ? displayRoom(d, live)
     : '<div class="wrap journey" data-step="' +
       flow.step +
-      '">' +
-      progress(flow) +
-      '<div class="choiceGrid"><section class="previewColumn">' +
+      '"><div class="choiceGrid"><section class="previewColumn">' +
       (first ? roomPreview(d) : live()) +
+      progress(flow) +
       roomCaption(d, flow.step) +
       (first || !credit
         ? ""
