@@ -1,11 +1,10 @@
 import { sync } from "./services/catalog.js";
 import { roomForm, uploadFile } from "./features/catalog/forms.js";
 import { drawCards } from "./features/catalog/views.js";
-import { initial } from "./features/domain/samples.js";
 import { RoomStudio } from "./features/rooms/editor.js";
 import { resetScreen } from "./features/studio/actions.js";
 import { dispatch } from "./features/studio/dispatch.js";
-import { studio } from "./features/studio/session.js";
+import { studio, resetVisit } from "./features/studio/session.js";
 import { render } from "./features/studio/workspace.js";
 import { TryOn } from "./features/tryon/preview.js";
 import { $, modal, notify } from "./components/dom.js";
@@ -72,8 +71,14 @@ window.addEventListener("pagehide", () => {
   modal.close();
   clearDialog();
   TryOn.stop();
-  if (studio.draft.privateRoom || studio.draft.layout || studio.dirty) {
-    studio.draft = initial();
+  if (
+    studio.journey.home ||
+    studio.journey.sampleReturn ||
+    studio.draft.privateRoom ||
+    studio.draft.layout ||
+    studio.dirty
+  ) {
+    resetVisit();
     resetScreen();
   }
 });

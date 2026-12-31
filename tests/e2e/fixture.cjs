@@ -2,11 +2,26 @@ const { offlineURL } = require("../../scripts/paths.cjs");
 async function setup(br) {
   const p = await br.newPage({ viewport: { width: 1240, height: 900 } });
   await p.goto(offlineURL);
-  const click = (a) =>
+  const press = (a) =>
     p
       .locator('[data-do="' + a + '"]')
       .first()
       .click({ timeout: 7000 });
+  const click = async (op) => {
+    const step =
+      /^(select:|tint:|quick$|alignCloth|set:(open|side|textile))/.test(op)
+        ? 1
+        : /^(valanceTint:|set:(rod|valance))/.test(op)
+          ? 2
+          : /^set:(layers|sheer)/.test(op)
+            ? 3
+            : op === "editLayout"
+              ? 0
+              : null;
+    if (step !== null && !(await p.locator('[data-do="' + op + '"]').count()))
+      await press("step:" + step);
+    await press(op);
+  };
   await click("roomGallery");
   await click("rs:style-modern");
   await click("rs:start-modern-0");
@@ -34,8 +49,9 @@ async function setup(br) {
   await click("rs:tab-theme");
   await click("rs:paper-sage");
   await click("rs:apply");
+  for (const op of ["advance", "advance", "advance", "step:1"]) await click(op);
   await click("select:ref0");
-  await click("set:tie1");
+
   await click("set:open2");
 
   const snap = async () => {
@@ -54,7 +70,7 @@ async function setup(br) {
         alpha,
         hash,
         center: rgb(661, 350),
-        pole: rgb(684, 161),
+        pole: rgb(684, 149),
         headerRod: rgb(684, 149),
         cloth: rgb(912, 477),
       };

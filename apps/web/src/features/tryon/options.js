@@ -24,7 +24,6 @@ const sheerColors = [
 ];
 const sheerKinds = ["素纱", "竖条纱", "格纹纱", "绣叶纱"];
 const directions = ["", "对开", "收向左", "收向右"],
-  ties = ["", "竖直放下", "绑带挽起"],
   openings = ["", "全开", "半拉", "全闭"];
 
 export {
@@ -34,6 +33,5 @@ export {
   rods,
   sheerColors,
   sheerKinds,
-  ties,
   valances,
 };

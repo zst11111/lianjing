@@ -2,7 +2,7 @@
 
 帘境是面向窗帘门店的试装应用。可以用预设样板间或房间实拍预览布帘、纱帘与配件。门店版可在局域网内共享商品库，单文件版可离线使用。两种版本共用一份前端源码，顾客实拍和试装记录仅保留在当前页面。
 
-[门店使用说明](docs/使用说明.md) · [开发指南](docs/开发指南.md) · [贡献规范](CONTRIBUTING.md) · [离线识别](docs/离线识别说明.md) · [实拍素材来源](docs/实拍素材来源.md) · [示例素材](docs/示例素材.md)
+[门店使用说明](docs/使用说明.md) · [单店需求与验收](brife.md) · [开发指南](docs/开发指南.md) · [贡献规范](CONTRIBUTING.md) · [离线识别](docs/离线识别说明.md) · [实拍素材来源](docs/实拍素材来源.md) · [示例素材](docs/示例素材.md)
 
 ## 快速启动
 
@@ -72,17 +72,17 @@ npm run verify
 npm start
 ```
 
-| 命令                                            | 用途                                                                             |
-| ----------------------------------------------- | -------------------------------------------------------------------------------- |
-| `npm run format`、`npm run check`               | 格式化源码，或执行 Prettier 与 ESLint 检查                                       |
-| `npm test`                                      | 依次运行单元测试和 PostgreSQL 集成测试                                           |
-| `npm run test:unit`、`npm run test:integration` | 单独运行单元或集成测试                                                           |
-| `npm run db:migrate`                            | 应用待执行的数据库迁移，不导入旧商品库                                           |
-| `npm run test:package`                          | 校验两个发行包，解压门店包并验证导入和重启                                       |
-| `npm run build`                                 | 检查前端循环依赖，生成 `apps/web/public/app.js` 和 `dist/` 下的离线 HTML         |
-| `npm run test:e2e`                              | 对已构建版本运行七组浏览器测试，截图写入 `test-results/`，数据库使用系统临时目录 |
-| `npm run verify`                                | 依次执行静态检查、单元测试、集成测试、构建与浏览器测试                           |
-| `npm run package`                               | 重新构建，生成门店版和源码版 ZIP，并解压逐文件校验                               |
+| 命令                                            | 用途                                                                               |
+| ----------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `npm run format`、`npm run check`               | 格式化源码，或执行 Prettier 与 ESLint 检查                                         |
+| `npm test`                                      | 依次运行单元测试和 PostgreSQL 集成测试                                             |
+| `npm run test:unit`、`npm run test:integration` | 单独运行单元或集成测试                                                             |
+| `npm run db:migrate`                            | 应用待执行的数据库迁移，不导入旧商品库                                             |
+| `npm run test:package`                          | 校验两个发行包，解压门店包并验证导入和重启                                         |
+| `npm run build`                                 | 检查前端循环依赖，生成 `apps/web/public/app.js` 和 `dist/` 下的离线 HTML           |
+| `npm run test:e2e`                              | 运行 [浏览器测试](tests/run.mjs)，截图写入 `test-results/`，数据库使用系统临时目录 |
+| `npm run verify`                                | 依次执行静态检查、单元测试、集成测试、构建与浏览器测试                             |
+| `npm run package`                               | 重新构建，生成门店版和源码版 ZIP，并解压逐文件校验                                 |
 
 修改前端后执行 `npm run build`，将更新后的 `apps/web/public/app.js` 与源码一起提交。修改门店服务后重启。刷新页面前请先结束当前接待。
 

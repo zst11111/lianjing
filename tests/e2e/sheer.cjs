@@ -102,13 +102,17 @@ let br;
   assert.notDeepEqual(solo.cloth, before.cloth);
   assert.deepEqual(solo.sheer, before.sheer);
   await screenshot("solo");
-  await pick("sheerTie2");
+  assert.doesNotMatch(
+    await p.locator(".settings").innerText(),
+    /绑带|收束|挽起/,
+  );
+  await pick("sheer2");
   await pick("sheerSide3");
   assert.equal(
     await p.locator('[data-do="local:3"]').getAttribute("aria-pressed"),
     "true",
   );
-  await screenshot("solo-tie");
+  await screenshot("solo-half");
   await pick("sheerSide1");
   await pick("sheer3");
   await click("local:1");

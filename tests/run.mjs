@@ -4,6 +4,10 @@ import { fileURLToPath } from "node:url";
 const root = fileURLToPath(new URL("../", import.meta.url));
 mkdirSync(new URL("../test-results/", import.meta.url), { recursive: true });
 const suites = [
+  "journey",
+  "layers",
+  "compare",
+  "cutout",
   "presets",
   "rooms",
   "privacy",

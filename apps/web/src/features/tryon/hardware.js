@@ -79,8 +79,14 @@ function drawValance(c, sw, width, height, kind, r) {
   );
   const tex = t.getImageData(0, 0, 64, 48).data,
     base = [0, 0, 0];
-  for (let i = 0; i < tex.length; i += 4)
-    for (let k = 0; k < 3; k++) base[k] += tex[i + k] / (64 * 48);
+  // Transparent cutout edges should not darken the independent valance.
+  let weight = 0;
+  for (let i = 0; i < tex.length; i += 4) {
+    const alpha = tex[i + 3] / 255;
+    weight += alpha;
+    for (let k = 0; k < 3; k++) base[k] += tex[i + k] * alpha;
+  }
+  for (let k = 0; k < 3; k++) base[k] /= Math.max(1, weight);
   const pixels = g.createImageData(w, h),
     d = pixels.data;
   const swags = Math.max(2, Math.min(5, Math.round((w / height) * 2)));

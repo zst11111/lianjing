@@ -17,6 +17,8 @@ const publicFiles = [
   "/app.js",
   "/segment-worker.js",
   "/styles/rooms.css",
+  "/styles/studio.css",
+  "/styles/journey.css",
 ];
 const jpgType = "image/jpeg";
 const types = {

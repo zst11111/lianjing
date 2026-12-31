@@ -1,5 +1,7 @@
+import { sageLinen } from "../domain/layered-samples.js";
+import { defaultRoom, newJourney } from "./journey.js";
+import { productKeys } from "@lianjing/shared/catalog";
 import {
-  initial,
   previews,
   realProducts,
   realRoom,
@@ -11,7 +13,8 @@ import {
 
 // Reception data lives only in this page. Only the catalog may be persisted.
 const studio = {
-  draft: initial(),
+  draft: defaultRoom(),
+  journey: newJourney(),
   db: null,
   view: 1,
   page: "studio",
@@ -24,19 +27,12 @@ const studio = {
 const current = () => studio.draft.versions[studio.draft.index];
 const catalog = () => [
   ...studio.db.products,
+  ...(studio.draft.layout || studio.draft.privateRoom ? [sageLinen] : []),
   ...(studio.draft.room === sampleRoom
     ? [...samples, ...realProducts]
     : [...realProducts, ...samples]),
 ];
-const same = (a, b) =>
-  a &&
-  b &&
-  a.id === b.id &&
-  a.main === b.main &&
-  a.detail === b.detail &&
-  a.extra === b.extra &&
-  a.name === b.name &&
-  a.code === b.code;
+const same = (a, b) => a && b && productKeys.every((key) => a[key] === b[key]);
 const number = (v) => String(v.num).padStart(2, "0");
 const match = (a, b) =>
   !!b &&
@@ -46,14 +42,15 @@ const match = (a, b) =>
   a.target === b.target &&
   JSON.stringify(a.style) === JSON.stringify(b.style);
 const aligned = () => match(studio.draft, current()) || canUseSample();
-const conflict = () =>
-  studio.draft.style.tie === 2 && studio.draft.style.open === 3;
 const approved = () =>
   studio.draft.versions.filter((v) => v.status === "可展示" && !v.sample);
 const demoOnly = () =>
   studio.draft.versions.length > 0 &&
   studio.draft.versions.every((v) => v.sample);
+const canFitHere = () =>
+  studio.draft.room === realRoom && !studio.draft.intent && demoOnly();
 function getSet() {
+  if (studio.draft.layout) return null;
   if (
     studio.draft.room !== realRoom ||
     !studio.draft.product.sample ||
@@ -71,11 +68,10 @@ function getSet() {
 function styleKey() {
   const s = studio.draft.style;
   if (s.side > 1 || s.layers === 1 || s.sheer === 2) return;
-  const tie = s.tie || 1,
-    open = s.open || 2;
+  const open = s.open || 2;
   return Object.keys(previews).find((k) => {
     const a = previews[k];
-    return a.tie === tie && a.open === open && a.sheer === (s.sheer || 1);
+    return a.open === open && a.sheer === (s.sheer || 1);
   });
 }
 function bindPicture(key) {
@@ -98,7 +94,7 @@ function bindPicture(key) {
     } else studio.view = 0;
     return;
   }
-  const src = "/samples/" + name + ".png";
+  const src = "/samples/" + name + ".jpg";
   // Equivalent labels (e.g. “照原样” and “对开”) can use the same photo.
   let i = studio.draft.versions.findIndex(
     (v) => v.sample && v.src === src && same(v.source, studio.draft.source),
@@ -133,6 +129,18 @@ function canUseSample() {
     getSet()?.[v.preview]
   );
 }
+export function resetVisit() {
+  studio.journey = newJourney();
+  studio.draft = defaultRoom();
+}
+export function isRoomPhoto(src) {
+  return (
+    !!src &&
+    [studio.draft, studio.journey.home].some(
+      (d) => d?.privateRoom && d.room === src,
+    )
+  );
+}
 function leave() {
   return (
     !studio.dirty ||
@@ -146,8 +154,8 @@ export {
   aligned,
   approved,
   bindPicture,
+  canFitHere,
   catalog,
-  conflict,
   current,
   demoOnly,
   getSet,

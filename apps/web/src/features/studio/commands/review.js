@@ -1,7 +1,10 @@
-import { pickVersion } from "../actions.js";
+import { changed, pickVersion } from "../actions.js";
+import { render } from "../workspace.js";
+import { TryOn } from "../../tryon/preview.js";
+import { compareLooks, makeLook } from "../../tryon/compare.js";
 import { audit } from "../audit.js";
 import { studio } from "../session.js";
-import { $, modal } from "../../../components/dom.js";
+import { $, modal, notify, requireIt } from "../../../components/dom.js";
 import {
   comparison,
   delivery,
@@ -13,6 +16,37 @@ import {
 
 function handleReview() {
   review();
+}
+
+function currentLook() {
+  requireIt(
+    (studio.draft.layerView ?? 1) === 1 && $("#localView")?.dataset.done,
+    "请等待整套试挂完成",
+  );
+  return makeLook(studio.draft, TryOn.full());
+}
+
+function pinLook() {
+  studio.draft.reference = currentLook();
+  render();
+  notify("已固定 A，换款或换色后点「对比 A / B」");
+}
+
+function clearLook() {
+  delete studio.draft.reference;
+  render();
+}
+
+function restoreLook() {
+  const draft = studio.draft;
+  const a = draft.reference;
+  if (!a) return;
+  draft.product = a.product;
+  draft.source = a.source;
+  draft.style = { ...a.style };
+  changed();
+  modal.close();
+  render();
 }
 
 function handleInspect({ id }) {
@@ -64,6 +98,11 @@ async function handleShare({ id, op }) {
   await exportImage(op === "share", +id);
 }
 export const reviewCommands = {
+  pinLook,
+  clearLook,
+  restoreLook,
+  compareLooks: () =>
+    compareLooks(studio.draft.reference, currentLook(), $("#localView")),
   selection: handleReview,
   review: handleReview,
   inspect: handleInspect,

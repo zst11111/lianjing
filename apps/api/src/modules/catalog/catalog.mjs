@@ -3,7 +3,13 @@ import { catalogRepository } from "./repository.mjs";
 import { check } from "../../utils/check.mjs";
 import { createHash } from "node:crypto";
 import { photo, sample, parseData } from "./media.mjs";
-import { imageKeys, productKeys } from "@lianjing/shared/catalog";
+import {
+  imageKeys,
+  productKeys,
+  readFrames,
+  hasPoses,
+  poses,
+} from "@lianjing/shared/catalog";
 
 const catalogKeys = new Set(["revision", "products", "plans"]);
 function validate(body) {
@@ -30,6 +36,12 @@ function validate(body) {
       item.id && item.name?.trim() && item.code?.trim() && item.main,
       "请填写完整商品信息",
     );
+    readFrames(item);
+    if (hasPoses(item))
+      check(
+        poses.some(({ key }) => item[key] === item.main),
+        "封面需选用本款整幅图",
+      );
     check(/^[a-zA-Z0-9-]{1,64}$/.test(item.id), "记录编号无效");
     check(!ids.has(item.id), "商品记录编号重复");
     ids.add(item.id);

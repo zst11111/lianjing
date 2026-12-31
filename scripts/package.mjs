@@ -45,6 +45,7 @@ const development = [
   ".gitignore",
   ".env.example",
   "README.md",
+  "brife.md",
 ];
 // Source archives can be rebuilt without Git, so enforce exclusions here as well.
 const localNames = new Set([
