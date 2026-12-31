@@ -1,3 +1,5 @@
+import { usesVoile, voile } from "../domain/layered-samples.js";
+import { localImage } from "../../services/assets.js";
 import { studio } from "../studio/session.js";
 import { canvas } from "./canvas.js";
 import {
@@ -139,14 +141,19 @@ function sheerControls() {
     g = preview.getContext("2d");
   const samples = sheerKinds
     .map((name, i) => {
-      g.fillStyle = "#686f6c";
-      g.fillRect(0, 0, 112, 64);
-      drawSheer(g, 112, 64, i, s.sheerTint || 0, 3, 1);
+      let src;
+      if (usesVoile({ ...s, sheerKind: i })) src = localImage(voile.src);
+      else {
+        g.fillStyle = "#686f6c";
+        g.fillRect(0, 0, 112, 64);
+        drawSheer(g, 112, 64, i, s.sheerTint || 0, 3, 1);
+        src = preview.toDataURL();
+      }
       const on = i === (s.sheerKind || 0);
       return btn(
         "set:sheerKind" + i,
         "",
-        '<img src="' + preview.toDataURL() + '" alt="">' + name,
+        '<img src="' + src + '" alt="">' + name,
         "",
         "",
         'aria-pressed="' + on + '"',
@@ -163,7 +170,8 @@ function sheerControls() {
     samples +
     "</div>" +
     row("sheer", "纱帘开合", openings) +
-    row("sheerSide", "纱帘方向", directions)
+    row("sheerSide", "纱帘方向", directions) +
+    (usesVoile(s) ? "<small>全闭素纱 · 独立整幅图层</small>" : "")
   );
 }
 function sheerSummary(s) {

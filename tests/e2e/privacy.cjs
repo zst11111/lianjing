@@ -39,6 +39,10 @@ const server = createServer();
     assert.equal((await fetch(endpoint + file)).status, 404, file);
   }
   for (const file of [
+    "samples/sage-open.png",
+    "samples/sage-half.png",
+    "samples/sage-closed.png",
+    "samples/voile-closed.png",
     "styles/style.css",
     "styles/rooms.css",
     "styles/studio.css",
@@ -115,8 +119,12 @@ const server = createServer();
   await size(390, 844);
   await shot("phone");
   const openSamples = async () => {
-    for (const op of ["advance", "advance", "advance", "present", "samples"])
-      await click(op);
+    for (const step of [1, 2, 3]) {
+      await click("advance");
+      await page.locator('.journey[data-step="' + step + '"]').waitFor();
+    }
+    await click("present");
+    await click("samples");
   };
   await openSamples();
   await click("compare");

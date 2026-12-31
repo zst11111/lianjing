@@ -51,11 +51,13 @@ function poseChoices(p, s) {
   });
   const key = poses[active - 1].key;
   const calibrated = s.adjustments?.[key] ?? readFrames(p)[key];
-  const note = p.sample
-    ? "整幅示例 · 颜色供参考"
-    : calibrated
-      ? "已校准本档整幅图"
-      : "普通照片请校准边界";
+  const note = p.layered
+    ? "三档独立整幅 · 示例款"
+    : p.sample
+      ? "整幅示例 · 颜色供参考"
+      : calibrated
+        ? "已校准本档整幅图"
+        : "普通照片请校准边界";
   return (
     '<div class="poseChoices" role="group" aria-label="布帘开合">' +
     buttons.join("") +
@@ -228,7 +230,7 @@ function cloth(d) {
     action("pick", "全部款式") +
     "</div>" +
     '<div class="swatches">' +
-    choices().slice(0, 3).map(fabricSample).join("") +
+    choices().slice(0, 4).map(fabricSample).join("") +
     "</div>" +
     '<div class="line productInfo"><small>' +
     esc(d.product.code) +

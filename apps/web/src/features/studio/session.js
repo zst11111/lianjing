@@ -1,3 +1,4 @@
+import { sageLinen } from "../domain/layered-samples.js";
 import { defaultRoom, newJourney } from "./journey.js";
 import { productKeys } from "@lianjing/shared/catalog";
 import {
@@ -26,6 +27,7 @@ const studio = {
 const current = () => studio.draft.versions[studio.draft.index];
 const catalog = () => [
   ...studio.db.products,
+  ...(studio.draft.layout || studio.draft.privateRoom ? [sageLinen] : []),
   ...(studio.draft.room === sampleRoom
     ? [...samples, ...realProducts]
     : [...realProducts, ...samples]),

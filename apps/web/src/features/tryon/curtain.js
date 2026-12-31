@@ -1,3 +1,5 @@
+import { usesVoile } from "../domain/layered-samples.js";
+import { drawVoile } from "./voile.js";
 import { canvas } from "./canvas.js";
 import { fullSource, selectedPose } from "./cutout.js";
 import { drawValance, rod } from "./hardware.js";
@@ -39,7 +41,9 @@ async function curtainLayer(p, style, width, height, curtain) {
   const c = layer.getContext("2d", { willReadFrequently: true });
   c.translate(margin, margin);
   const radius = Math.max(1, Math.round((3 * height) / 475));
-  if (style.layers === 2) {
+  if (style.layers === 2 && usesVoile(style)) {
+    await drawVoile(c, width, height, style.sheerTint);
+  } else if (style.layers === 2) {
     const side = style.sheerSide || 1;
     const fraction = [0, 0.19, 0.54, 1][style.sheer || 1];
     const span = (width * fraction) / (side === 1 ? 2 : 1);

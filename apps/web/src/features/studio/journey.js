@@ -1,3 +1,4 @@
+import { sageLinen } from "../domain/layered-samples.js";
 import { initial, realRoom } from "../domain/samples.js";
 import { preset, showroomLayout, themes, types } from "../rooms/layout.js";
 import { shot } from "../rooms/scene.js";
@@ -13,6 +14,8 @@ export function defaultRoom() {
   const d = initial();
   return {
     ...d,
+    product: sageLinen,
+    source: sageLinen,
     versions: [],
     index: -1,
     next: 1,

@@ -345,11 +345,19 @@
   margin: 19px 0;
 }
 .selectionPanel .swatches {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   margin: 10px 0 4px;
   gap: 10px;
 }
 .selectionPanel .fabric {
-  aspect-ratio: 1.18;
+  aspect-ratio: 1;
+}
+.selectionPanel .swatch {
+  min-width: 0;
+  font-size: clamp(12px, 1.03vw, 15px);
+}
+.selectionPanel .swatch .fabric img {
+  object-fit: contain;
 }
 .selectionPanel .setting:not(.fittings) .modes button {
   padding: 0 3px;
@@ -832,11 +840,12 @@
     gap: 3px;
   }
 }
-@media (max-width: 760px) and (max-height: 655px) {
+@media (max-width: 760px) and (max-height: 655px),
+  (min-width: 521px) and (max-width: 760px) {
   .journey[data-step]:not([data-step="0"]) .viewer {
     position: static;
   }
-  .journey .viewer #stage {
-    max-height: 42dvh;
+  .journey[data-step]:not([data-step="0"]) .viewer #stage {
+    max-height: none;
   }
 }
