@@ -1,3 +1,4 @@
+import { newJourney, selection } from "../journey.js";
 import { roomForm } from "../../catalog/forms.js";
 import { roomList } from "../../catalog/views.js";
 import { initial, realProducts } from "../../domain/samples.js";
@@ -38,6 +39,11 @@ function saveFrame() {
 function handleApplyRoom() {
   requireIt(studio.temp.room, "请选择房间照片");
   if (!leave()) return;
+  const previous = studio.draft;
+  const fresh = studio.temp.fresh || !!studio.journey.sampleReturn;
+  if (fresh) studio.journey = newJourney();
+  studio.journey.home = null;
+  studio.journey.step = 0;
   studio.draft = initial(
     studio.temp.room,
     (studio.temp.fresh && val("title")) || "房间试装",
@@ -45,6 +51,7 @@ function handleApplyRoom() {
       ? studio.db.products[0] || realProducts[0]
       : studio.draft.product,
   );
+  if (!fresh) Object.assign(studio.draft, selection(previous));
   studio.draft.privateRoom = true;
   resetScreen();
   studio.dirty = true;
@@ -64,6 +71,8 @@ export async function fitHere() {
   )
     return;
   const layout = showroomLayout();
+  studio.journey.sampleReturn = null;
+  studio.journey.step = 1;
   studio.draft = {
     ...initial(shot(layout), previous.title, previous.product),
     layout,
@@ -80,7 +89,7 @@ function handleNew() {
   popup(
     "开始新试装",
     "<p>有照片时，在本机识别窗户和前景，只用于这次接待。没带照片时，先选装修风格和布局，再调整家具和墙纸。</p>",
-    btn("roomGallery", "home", "预设场景", "outline") +
+    btn("startFresh", "home", "从预设场景开始", "outline") +
       btn("freshRoom", "up", "上传房间实拍", "primary"),
   );
 }
@@ -107,7 +116,11 @@ async function handleEditLayout({ op, button }) {
 }
 
 function handleRs({ id }) {
-  RoomStudio.act(id, resetScreen);
+  RoomStudio.act(id, () => {
+    if (studio.journey.sampleReturn) studio.journey = newJourney();
+    studio.journey.home = null;
+    resetScreen();
+  });
 }
 
 function handleChangeSpace({ id }) {

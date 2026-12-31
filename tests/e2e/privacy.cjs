@@ -42,6 +42,7 @@ const server = createServer();
     "styles/style.css",
     "styles/rooms.css",
     "styles/studio.css",
+    "styles/journey.css",
     "styles/mobile.css",
     "join.html",
     "join.js",
@@ -113,6 +114,11 @@ const server = createServer();
   await size(320, 720);
   await size(390, 844);
   await shot("phone");
+  const openSamples = async () => {
+    for (const op of ["advance", "advance", "advance", "present", "samples"])
+      await click(op);
+  };
+  await openSamples();
   await click("compare");
   await click("right:3");
   await click("pin:3");
@@ -127,6 +133,7 @@ const server = createServer();
   assert(!(await el("set:sheer3").count()));
   await click("end");
   await clean();
+  await openSamples();
   await click("devices");
   await clean();
   await click("close");
@@ -197,6 +204,16 @@ const server = createServer();
     { timeout: 52000 },
   );
   console.log(await page.locator(".tryNote").innerText());
+  for (const op of [
+    "advance",
+    "advance",
+    "advance",
+    "present",
+    "showRoom:modern",
+    "showRoom:home",
+    "step:1",
+  ])
+    await click(op);
   assert(await el("local:1").isEnabled());
   const orig = await painted();
   assert.equal(await page.locator("#daylightRoom").count(), 1);
@@ -229,6 +246,7 @@ const server = createServer();
   assert.notEqual(await painted(), orig);
   await click("tint:0");
   assert.equal(await painted(), orig);
+  await click("step:2");
   await click("set:rod1");
   const blackRod = await painted();
   assert.notEqual(blackRod, orig);
@@ -247,6 +265,7 @@ const server = createServer();
   await click("local:1");
   assert.equal(await painted(), orig);
   assert.equal(await page.locator("#daylightRoom").count(), 1);
+  await click("step:1");
   await click("set:open3");
   assert.notEqual(await painted(), orig);
   await click("library");
@@ -265,6 +284,7 @@ const server = createServer();
   await click("useQuick");
   await click("set:open2");
   await click("set:side1");
+  await click("step:3");
   await click("set:layers2");
   await click("set:sheer3");
   const fabric = await painted();
@@ -276,14 +296,17 @@ const server = createServer();
   assert.notEqual(await painted(), blueSheer);
   await click("local:1");
   assert.equal(await painted(), blueSheer);
+  await click("step:1");
   await click("tint:4");
   assert.notEqual(await painted(), fabric);
+  await click("step:2");
   await click("set:rod2");
   await click("set:valance1");
   await painted();
   const linkedHead = await painted();
   await click("valanceTint:2");
   assert.notEqual(await painted(), linkedHead);
+  await click("present");
   await click("notes");
   await page.fill("#target", "沙发旁");
   await click("applyNotes");
@@ -311,7 +334,8 @@ const server = createServer();
   assert.deepEqual(requests, []);
   await click("close");
   await click("end");
-  assert.equal(await page.locator(".version").count(), 3);
+  assert.equal(await page.locator(".steps button").count(), 4);
+  assert(await el("step:3").isDisabled());
   assert(!fs.existsSync(home + "/store.json"));
   assert.deepEqual(await catalog.read(), {
     products: [],
@@ -372,6 +396,7 @@ const server = createServer();
   assert(!JSON.stringify(saved).includes("沙发旁"));
   assert.deepEqual(requests, [endpoint + "api/state"]);
   await click("studio");
+  await click("advance");
   await click("pick");
   await page.fill("#search", "P-12");
   await click("deleteProduct:" + saved.products[0].id);
@@ -394,12 +419,14 @@ const server = createServer();
       .count(),
     0,
   );
+  await click("advance");
   await click("quick");
   assert.equal(await page.locator("dialog .upload img").count(), 0);
   await click("close");
   assert.deepEqual(requests, [endpoint + "api/state", endpoint + "api/state"]);
   console.log("local-only UI, upload privacy, samples and catalog OK");
   await page.goto(offlineURL, { timeout: 30000 });
+  await openSamples();
   await click("source");
   await click("pickSource");
   await click("setSource:ref1");
@@ -433,6 +460,7 @@ const server = createServer();
   await click("room");
   await up("room", "d2.jpg");
   await click("applyRoom");
+  await el("advance").click({ timeout: 55000 });
   await painted();
   await shot("offline-photo");
   await click("pinLook");
@@ -452,6 +480,7 @@ const server = createServer();
   await click("calibrate");
   await page.locator('[data-edge="move"]').press("ArrowLeft");
   await click("saveFrame");
+  await click("advance");
   await painted();
   assert.match(await page.locator(".tryNote").innerText(), /盖住家具/);
   assert.equal(await el("compareLooks").count(), 0);

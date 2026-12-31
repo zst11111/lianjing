@@ -17,11 +17,17 @@ import {
 } from "../../catalog/forms.js";
 import { detail, drawCards, picker } from "../../catalog/views.js";
 import { choose } from "../actions.js";
-import { canFitHere, catalog, studio } from "../session.js";
+import { canFitHere, catalog, studio, isRoomPhoto } from "../session.js";
 import { render } from "../workspace.js";
 import { modal, notify, requireIt, val } from "../../../components/dom.js";
 
 async function chooseProduct(p) {
+  if (
+    studio.page === "library" &&
+    studio.journey.step > 0 &&
+    !studio.journey.sampleReturn
+  )
+    studio.journey.step = 1;
   choose(p);
   if (!p.sample && studio.draft.product === p && canFitHere()) await fitHere();
 }
@@ -195,8 +201,7 @@ async function handleStoreProduct() {
     ...productImages(),
   };
   requireIt(
-    !studio.draft.privateRoom ||
-      !imageKeys.some((key) => item[key] === studio.draft.room),
+    !imageKeys.some((key) => isRoomPhoto(item[key])),
     "房间照片不能加入商品库",
   );
   await saveProduct(item.id, item);

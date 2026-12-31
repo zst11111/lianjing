@@ -1,3 +1,4 @@
+import { journeyCommands } from "./commands/journey.js";
 import { stylingCommands } from "./commands/styling.js";
 import { catalogCommands } from "./commands/catalog.js";
 import { reviewCommands } from "./commands/review.js";
@@ -6,6 +7,7 @@ import { navigationCommands } from "./commands/navigation.js";
 import { studio, catalog } from "./session.js";
 const commands = new Map();
 for (const group of [
+  journeyCommands,
   stylingCommands,
   roomsCommands,
   catalogCommands,

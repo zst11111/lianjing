@@ -101,6 +101,7 @@ let br;
   await click("select:ref2");
   await snap();
   await screenshot("side");
+  await click("step:2");
   for (const key of ["rod1", "valance2"])
     assert.equal(
       await p

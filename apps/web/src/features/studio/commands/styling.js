@@ -145,7 +145,7 @@ function handleRetryRoom() {
 
 function handleFull() {
   enlarge(
-    TryOn.available()
+    TryOn.available() && studio.journey.step > 0
       ? TryOn.full()
       : studio.view && current()
         ? current().src

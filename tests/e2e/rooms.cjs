@@ -58,10 +58,12 @@ let page, br;
   await click("rs:tab-furniture");
   await click("rs:add-plant");
   await click("rs:apply");
+  await click("advance");
   await click("select:ref2");
   await click("set:open1");
   await page.waitForSelector("#localView[data-done]");
   await shot4("custom");
+  await click("step:0");
   await click("editLayout");
   await click("rs:tab-theme");
   assert(await el("rs:paper-mist").evaluate((e) => e.classList.contains("on")));
@@ -120,6 +122,7 @@ let page, br;
   assert.equal(await shotCanvas(), clean);
   await click("close");
   await page.waitForTimeout(100);
+  await click("advance");
   await click("review");
   assert((await page.locator("dialog").innerText()).includes("样板间布局"));
   await click("close");
@@ -170,6 +173,7 @@ let page, br;
   await shot4("touch");
   await click("rs:apply");
   await el("editLayout").waitFor();
+  await click("advance");
   await click("quick");
   await page.setInputFiles(
     '[data-upload="half"]',

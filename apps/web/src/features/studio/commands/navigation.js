@@ -1,7 +1,6 @@
 import { api, sync } from "../../../services/catalog.js";
-import { initial } from "../../domain/samples.js";
 import { resetScreen } from "../actions.js";
-import { leave, studio } from "../session.js";
+import { leave, studio, resetVisit } from "../session.js";
 import { render } from "../workspace.js";
 import { deviceInfo, devices } from "../../../components/devices.js";
 import {
@@ -17,9 +16,9 @@ import {
 
 function handleEnd() {
   if (leave()) {
-    studio.draft = initial();
+    resetVisit();
     resetScreen();
-    notify("接待已结束，已返回示例空间");
+    notify("接待已结束，已返回家装选择");
   }
 }
 

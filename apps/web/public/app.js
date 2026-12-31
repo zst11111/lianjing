@@ -35,7 +35,7 @@
     );
   }
 
-  // packages/shared/src/catalog.mjs
+  // ../../packages/shared/src/catalog.mjs
   var photoLimitMB = 15;
   var photoLimitBytes = photoLimitMB * 1024 * 1024;
   var poses = [
@@ -333,9 +333,594 @@
     };
   }
 
+  // apps/web/src/features/rooms/layout.js
+  var W = 1500;
+  var H = 1e3;
+  var themes = [
+    [
+      "cream",
+      "奶油风",
+      "暖白墙面 · 浅木地板",
+      "ivory",
+      "large",
+      "#f8f4ee",
+      696
+    ],
+    [
+      "modern",
+      "现代简约",
+      "微水泥 · 深色木饰面",
+      "gray",
+      "full",
+      "#3d4040",
+      710
+    ],
+    ["french", "法式", "精致线条 · 拼花地板", "ivory", "arch", "#fffaf1", 749],
+    ["orient", "新中式", "胡桃木 · 格栅", "wood", "lattice", "#553b2d", 730],
+    ["nordic", "北欧", "浅绿墙面 · 原木", "gray", "bay", "#f5f4ed", 738],
+    ["loft", "工业风", "砖墙 · 哑黑窗框", "leather", "grid", "#2c3033", 722]
+  ];
+  var parts = {
+    ivory: ["奶油沙发", 565],
+    gray: ["灰色沙发", 560],
+    leather: ["皮沙发", 545],
+    wood: ["木框沙发", 545],
+    tree: ["橄榄树", 335],
+    shelf: ["书架", 411],
+    lamp: ["落地灯", 333],
+    plant: ["盆栽", 206],
+    table: ["茶几", 322],
+    chair: ["单人椅", 226]
+  };
+  var types = {
+    large: "大横窗",
+    full: "落地窗",
+    arch: "拱形窗",
+    lattice: "中式格窗",
+    bay: "飘窗",
+    grid: "格子窗"
+  };
+  var serial = 0;
+  var clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+  var copy = (o) => JSON.parse(JSON.stringify(o));
+  var put = (kind, x, y, scale = 1) => ({
+    id: "piece" + ++serial,
+    kind,
+    x,
+    y,
+    scale,
+    flip: false
+  });
+  var design = (m) => themes.find((t) => t[0] === m.theme);
+  var bottom = (m) => design(m)[6];
+  var layouts = ["休闲客厅", "窗边阅读", "围坐会客"];
+  var papers = {
+    original: ["原墙面", ""],
+    linen: ["麦色亚麻", "#d1b58e"],
+    mist: ["雾蓝细纹", "#99b6c2"],
+    sage: ["青绿格纹", "#97aa98"],
+    rose: ["浅杏花纹", "#e6bfa8"]
+  };
+  var walls = {
+    cream: [114, 141, 1364, 534],
+    modern: [85, 136, 1276, 560],
+    french: [175, 153, 1145, 540],
+    orient: [132, 139, 1240, 568],
+    nordic: [61, 135, 1386, 573],
+    loft: [87, 89, 1328, 613]
+  };
+  var sofas = ["ivory", "gray", "leather", "wood"];
+  function preset(t, variant = 0) {
+    const [theme, , , sofa, type, color, floor] = t;
+    const at = (x) => ["modern", "nordic", "loft"].includes(theme) ? W - x : x;
+    const items = [
+      put(
+        ["orient", "loft"].includes(theme) ? "shelf" : "lamp",
+        at(175),
+        floor + 46
+      ),
+      put(sofa, at(450), floor + 105),
+      put("table", at(740), Math.min(961, floor + 236)),
+      put("tree", at(1260), floor + 60)
+    ];
+    if (["french", "modern", "nordic"].includes(theme))
+      items.push(put("chair", at(1090), Math.min(933, floor + 164)));
+    const make = (kind, x, offset, scale) => put(kind, x, floor + offset, scale);
+    const plan = {
+      theme,
+      variant,
+      paper: "original",
+      window: { type, color, x: theme === "french" ? 750 : at(838), scale: 1 },
+      items
+    };
+    if (variant === 1) {
+      plan.window = { type: "bay", color, x: 865, scale: 0.95 };
+      plan.items = [
+        make("shelf", 219, 48),
+        make("chair", 516, 139, 1.23),
+        make("lamp", 1288, 46),
+        make("plant", 1088, 96),
+        make("table", 863, 201, 0.8)
+      ];
+    }
+    if (variant === 2) {
+      plan.window = { type: "full", color, x: 544, scale: 0.86 };
+      plan.items = [
+        make("tree", 187, 59),
+        make(sofa, 1010, 99, 1.1),
+        make("chair", 437, 135, 1.06),
+        make("table", 767, 208),
+        make("plant", 1367, 125, 0.91)
+      ];
+    }
+    return plan;
+  }
+  function shape(m) {
+    const a = m.window;
+    const [width, height, offset] = {
+      large: [716, 361, 153],
+      full: [695, 515, 12],
+      arch: [465, 480, 64],
+      lattice: [655, 380, 135],
+      bay: [724, 380, 132],
+      grid: [670, 464, 59]
+    }[a.type];
+    const w = width * a.scale, h = Math.min(height, bottom(m) - offset - 142);
+    return {
+      x: clamp(a.x, 148 + w / 2, W - 148 - w / 2) - w / 2,
+      y: bottom(m) - offset - h,
+      w,
+      h
+    };
+  }
+  function showroomLayout() {
+    const layout = preset(themes.find(([id]) => id === "cream"));
+    layout.window = { type: "full", color: "#614831", scale: 1, x: 750 };
+    layout.items.find((item) => item.kind === "ivory").x = 319;
+    layout.items.find((item) => item.kind === "tree").x = 1320;
+    return layout;
+  }
+  function frame(scene) {
+    const { x, y, w, h } = shape(scene);
+    return [x / W, y / H, w / W, h / H];
+  }
+  function curtainBounds(scene) {
+    const { y } = shape(scene);
+    return [
+      Math.max(walls[scene.theme][1] + 9, y - 40) / H,
+      (bottom(scene) - 1) / H
+    ];
+  }
+
+  // apps/web/src/features/rooms/assets.js
+  var photos = {};
+  var sprites = {};
+  var ready;
+  function loadRoomAssets() {
+    if (!ready)
+      ready = Promise.all(
+        [...themes.map((t) => t[0]), "outside", "seat", "items"].map(
+          async (id) => {
+            const file = "/rooms/" + id + (["seat", "items"].includes(id) ? ".png" : ".jpg");
+            const im = new Image();
+            im.src = localImage(file);
+            await im.decode();
+            photos[id] = im;
+          }
+        )
+      ).then(() => {
+        extract(photos.seat, 2, ["ivory", "gray", "leather", "wood"]);
+        extract(photos.items, 3, [
+          "tree",
+          "shelf",
+          "lamp",
+          "plant",
+          "table",
+          "chair"
+        ]);
+      }).catch((e) => {
+        ready = null;
+        console.error(e);
+        throw Error("样板间素材未加载，请重新打开完整的内测版。");
+      });
+    return ready;
+  }
+  function surface(w = W, h = H) {
+    const c = document.createElement("canvas");
+    c.width = w;
+    c.height = h;
+    return c;
+  }
+  function extract(im, n, keys) {
+    const w = im.naturalWidth, h = im.naturalHeight, src = surface(w, h), ctx = src.getContext("2d", { willReadFrequently: true });
+    ctx.drawImage(im, 0, 0);
+    const pixels = ctx.getImageData(0, 0, w, h).data;
+    const bounds = n === 2 ? [
+      [0, 0.5, 1],
+      [0, 0.5, 1]
+    ] : [
+      [0, 1 / 3, 2 / 3, 1],
+      [0, 0.5, 1]
+    ];
+    keys.forEach((key, i) => {
+      const col = i % n, row = Math.floor(i / n);
+      const x1 = Math.round(bounds[0][col] * w), y1 = Math.round(bounds[1][row] * h);
+      const x2 = Math.round(bounds[0][col + 1] * w), y2 = Math.round(bounds[1][row + 1] * h);
+      let l = x2, t = y2, r = x1, b = y1;
+      for (let y = y1; y < y2; y++)
+        for (let x = x1; x < x2; x++) {
+          if (pixels[(y * w + x) * 4 + 3] > 60) {
+            l = Math.min(l, x);
+            r = Math.max(r, x);
+            t = Math.min(t, y);
+            b = Math.max(b, y);
+          }
+        }
+      const c = surface(r - l + 1, b - t + 1);
+      c.getContext("2d").drawImage(im, -l, -t);
+      sprites[key] = c;
+    });
+  }
+
+  // apps/web/src/features/rooms/scene.js
+  var cache;
+  function clearBackdrop() {
+    cache = null;
+  }
+  function box(m, it) {
+    if (it === m.window) return shape(m);
+    const pic = sprites[it.kind], size = parts[it.kind][1] * it.scale * clamp(1 + (it.y - bottom(m) - 95) / 1060, 0.86, 1.23);
+    const wide = ["ivory", "gray", "wood", "leather", "chair", "table"].includes(
+      it.kind
+    );
+    const w = wide ? size : size * pic.width / pic.height, h = wide ? size * pic.height / pic.width : size;
+    return { x: it.x - w / 2, y: it.y - h, w, h };
+  }
+  function limit(m, it) {
+    if (it === m.window) {
+      const rect = shape(m);
+      it.x = rect.x + rect.w / 2;
+    } else {
+      it.y = clamp(it.y, bottom(m) + 24, 980);
+      const { w } = box(m, it);
+      it.x = clamp(it.x, w / 2 + 6, W - w / 2 - 6);
+    }
+  }
+  function ellipse(c, x, y, w, h, strength) {
+    c.save();
+    c.translate(x, y);
+    c.scale(w, h);
+    const g = c.createRadialGradient(0, 0, 0, 0, 0, 1);
+    g.addColorStop(0, `rgba(37,21,9,${strength})`);
+    g.addColorStop(1, "rgba(37,21,9,0)");
+    c.fillStyle = g;
+    c.fillRect(-1, -1, 2, 2);
+    c.restore();
+  }
+  function windowArt(c, m) {
+    const { x, y, w, h } = shape(m), { type, color } = m.window;
+    const arch = type === "arch", rim = arch ? Math.min(w * 0.5, h * 0.49) : 0;
+    const outline = (inset) => {
+      c.beginPath();
+      c.moveTo(inset, h - inset);
+      c.lineTo(inset, rim + inset);
+      if (arch)
+        c.ellipse(
+          w / 2,
+          rim,
+          w / 2 - inset,
+          rim - inset,
+          0,
+          Math.PI,
+          Math.PI * 2
+        );
+      else c.lineTo(w - inset, inset);
+      c.lineTo(w - inset, h - inset);
+      c.closePath();
+    };
+    c.save();
+    c.translate(x, y);
+    c.shadowColor = "#291c1270";
+    c.shadowBlur = 24;
+    c.shadowOffsetX = 8;
+    c.shadowOffsetY = 10;
+    outline(-8);
+    c.fillStyle = "#877a67";
+    c.fill();
+    c.shadowColor = "transparent";
+    outline(-6);
+    c.fillStyle = color;
+    c.fill();
+    outline(7);
+    c.strokeStyle = "#0006";
+    c.lineWidth = 3;
+    c.stroke();
+    c.save();
+    outline(10);
+    c.clip();
+    const bg = photos.outside, ratio = Math.max(w / bg.width, h / bg.height);
+    c.drawImage(
+      bg,
+      (w - bg.width * ratio) / 2,
+      (h - bg.height * ratio) / 2,
+      bg.width * ratio,
+      bg.height * ratio
+    );
+    const light = c.createLinearGradient(0, 0, w, h);
+    light.addColorStop(0, "#fff9");
+    light.addColorStop(0.3, "#ffffff16");
+    light.addColorStop(0.76, "#fff4");
+    light.addColorStop(1, "#e1f5ff12");
+    c.fillStyle = light;
+    c.fillRect(0, 0, w, h);
+    c.shadowColor = "#2822116b";
+    c.shadowBlur = 8;
+    c.shadowOffsetX = 3;
+    c.shadowOffsetY = 3;
+    const rail = (a, b, d, e, width = 9) => {
+      c.beginPath();
+      c.moveTo(a, b);
+      c.lineTo(d, e);
+      c.strokeStyle = color;
+      c.lineWidth = width;
+      c.stroke();
+      c.save();
+      c.shadowColor = "transparent";
+      c.beginPath();
+      c.moveTo(a - width * 0.38, b - 1);
+      c.lineTo(d - width * 0.38, e - 1);
+      c.strokeStyle = "#fff6";
+      c.lineWidth = 1.5;
+      c.stroke();
+      c.restore();
+    };
+    const vertical = (p, width) => rail(w * p, 0, w * p, h, width), horizontal = (p, width) => rail(0, h * p, w, h * p, width);
+    if (type === "full") {
+      vertical(0.5, 16);
+      vertical(0.22);
+      vertical(0.78);
+    }
+    if (type === "large") {
+      vertical(0.19, 12);
+      vertical(0.81, 12);
+    }
+    if (type === "bay") {
+      vertical(0.17, 14);
+      vertical(0.83, 14);
+      horizontal(0.23, 8);
+    }
+    if (type === "grid") {
+      for (let i = 1; i < 5; i++) vertical(i / 5, 8);
+      for (let i = 1; i < 4; i++) horizontal(i / 4, 8);
+    }
+    if (type === "lattice") {
+      for (let i = 1; i < 6; i++) vertical(i / 6, 10);
+      for (const v of [0.1, 0.23, 0.77, 0.9]) horizontal(v, 7);
+      for (let i = 0; i < 6; i++)
+        for (const p of [0, 0.77])
+          rail(
+            w * (i + 0.5) / 6,
+            h * p,
+            w * (i + 0.5) / 6,
+            h * (p + 0.23),
+            6
+          );
+    }
+    if (arch) {
+      horizontal(rim / h, 12);
+      for (let i = 1; i <= 5; i++) {
+        const a = Math.PI * i / 6;
+        rail(
+          w / 2,
+          rim,
+          w / 2 + Math.cos(a) * w / 2,
+          rim - Math.sin(a) * rim,
+          7
+        );
+      }
+      for (let i = 1; i < 4; i++) rail(w * i / 4, rim, w * i / 4, h, 9);
+      horizontal((rim + (h - rim) * 0.5) / h, 8);
+    }
+    c.restore();
+    if (type !== "full") {
+      const bay = type === "bay";
+      c.shadowColor = "#3e2d1f65";
+      c.shadowBlur = 16;
+      c.shadowOffsetY = 10;
+      if (bay) {
+        c.fillStyle = "#b3a58f";
+        c.fillRect(-10, h, w + 20, 130);
+        c.fillStyle = "#e8dfd0";
+        c.fillRect(-8, h + 6, w + 16, 116);
+        c.fillStyle = "#c7bdaa";
+        for (let i = 1; i < 3; i++) c.fillRect(w * i / 3, h + 8, 3, 110);
+      }
+      c.fillStyle = bay ? "#d3c5ab" : color;
+      c.fillRect(-20, h, w + 40, bay ? 23 : 11);
+      c.fillStyle = "#ffffff85";
+      c.fillRect(-20, h, w + 40, 3);
+    }
+    c.restore();
+  }
+  function wallPaper(c, m) {
+    if (!m.paper || m.paper === "original") return;
+    const [x, y, w, h] = walls[m.theme], tile = surface(70, 70), a = tile.getContext("2d");
+    a.fillStyle = papers[m.paper][1];
+    a.fillRect(0, 0, 70, 70);
+    a.strokeStyle = "#fff5";
+    a.lineWidth = 1;
+    const step = m.paper === "linen" ? 5 : m.paper === "mist" ? 14 : 35;
+    for (let i = 0.5; i < 70; i += step) {
+      a.beginPath();
+      a.moveTo(i, 0);
+      a.lineTo(i, 70);
+      if (m.paper !== "mist") {
+        a.moveTo(0, i);
+        a.lineTo(70, i);
+      }
+      a.stroke();
+    }
+    if (m.paper === "rose") {
+      for (let j = 0; j < 4; j++) {
+        a.beginPath();
+        a.ellipse(35, 35, 28, 8, Math.PI * j / 4, 0, 2 * Math.PI);
+        a.stroke();
+      }
+    }
+    c.save();
+    c.globalCompositeOperation = "multiply";
+    c.globalAlpha = 0.55;
+    c.fillStyle = a.createPattern(tile, "repeat");
+    c.fillRect(x, y, w, h);
+    c.globalCompositeOperation = "source-over";
+    c.globalAlpha = 0.48;
+    c.fillRect(x, y, w, h);
+    c.restore();
+  }
+  function background(m) {
+    const key = JSON.stringify([m.theme, m.paper, m.window]);
+    if (cache?.key === key) return cache.canvas;
+    const canvas2 = surface(), c = canvas2.getContext("2d");
+    c.drawImage(photos[m.theme], 0, 0, W, H);
+    wallPaper(c, m);
+    const { x, y, w, h } = shape(m);
+    const g = c.createRadialGradient(
+      x + w / 2,
+      y + h / 2,
+      w * 0.3,
+      x + w / 2,
+      y + h / 2,
+      w
+    );
+    g.addColorStop(0, "#fff7da70");
+    g.addColorStop(1, "#fffbe000");
+    c.fillStyle = g;
+    c.fillRect(0, 0, W, H);
+    windowArt(c, m);
+    const floor = bottom(m);
+    c.save();
+    c.beginPath();
+    c.moveTo(x + 20, floor + 1);
+    c.lineTo(x + w - 12, floor + 1);
+    c.lineTo(x + w + 100, H);
+    c.lineTo(x - 250, H);
+    c.closePath();
+    const glow = c.createLinearGradient(0, floor, 0, H);
+    glow.addColorStop(0, "#fff9e72b");
+    glow.addColorStop(1, "#fffce400");
+    c.fillStyle = glow;
+    c.fill();
+    c.restore();
+    cache = { key, canvas: canvas2 };
+    return canvas2;
+  }
+  var sorted = (m) => [...m.items].sort((a, b) => a.y - b.y);
+  function draw(c, m, selected2 = null, objectsOnly = false) {
+    c.save();
+    c.scale(c.canvas.width / W, c.canvas.height / H);
+    if (!objectsOnly) c.drawImage(background(m), 0, 0);
+    for (const it of sorted(m)) {
+      const { x, y, w, h } = box(m, it), mid = x + w / 2, slim = ["plant", "tree", "lamp"].includes(it.kind);
+      ellipse(
+        c,
+        mid + 8,
+        y + h - 3,
+        w * (slim ? 0.46 : 0.69),
+        Math.min(h * 0.25, 42),
+        0.38
+      );
+      ellipse(
+        c,
+        mid,
+        y + h - 6,
+        w * (slim ? 0.28 : 0.54),
+        Math.min(h * 0.12, 23),
+        0.47
+      );
+      c.save();
+      if (it.flip) {
+        c.translate(mid * 2, 0);
+        c.scale(-1, 1);
+      }
+      c.drawImage(sprites[it.kind], x, y, w, h);
+      c.restore();
+    }
+    if (selected2) {
+      const { x, y, w, h } = box(m, selected2);
+      c.beginPath();
+      c.roundRect(x - 6, y - 6, w + 12, h + 12, 12);
+      c.strokeStyle = "#ffffffcf";
+      c.lineWidth = 7;
+      c.stroke();
+      c.strokeStyle = "#136454";
+      c.lineWidth = 4;
+      c.stroke();
+    }
+    c.restore();
+  }
+  function shot(m, width = W) {
+    const c = surface(width, Math.round(width * H / W));
+    draw(c.getContext("2d"), m);
+    return c.toDataURL("image/jpeg", 0.94);
+  }
+  function foreground(scene) {
+    const layer = surface(), c = layer.getContext("2d");
+    draw(c, scene, null, true);
+    return layer;
+  }
+
+  // apps/web/src/features/studio/journey.js
+  var steps = ["家装场景", "窗帘选择", "罗马杆与帘头", "纱帘选择"];
+  var display = steps.length;
+  function newJourney() {
+    return { step: 0, reached: 0, home: null, sampleReturn: null };
+  }
+  function defaultRoom() {
+    const d = initial();
+    return {
+      ...d,
+      versions: [],
+      index: -1,
+      next: 1,
+      layout: showroomLayout(),
+      presetKey: "cream",
+      style: { open: 2, side: 1, layers: 1, sheer: 0 }
+    };
+  }
+  function roomModel(theme) {
+    return theme[0] === "cream" ? showroomLayout() : preset(theme);
+  }
+  function inRoom(previous, key) {
+    const theme = themes.find((t) => t[0] === key);
+    const layout = roomModel(theme);
+    const title = key === "cream" ? "落地窗客厅" : theme[1] + " · 休闲客厅";
+    const room = key === "cream" ? realRoom : shot(layout);
+    return {
+      ...initial(room, title, previous.product),
+      versions: [],
+      index: -1,
+      next: 1,
+      layout,
+      presetKey: key,
+      target: "主墙上的" + types[layout.window.type],
+      ...selection(previous)
+    };
+  }
+  function selection({ product, source, style, note }) {
+    return { product, source, style: { ...style }, note, layerView: 1 };
+  }
+  function changeStep(journey, index) {
+    if (!Number.isInteger(index) || index < 0 || index > display || index > journey.reached + 1)
+      return false;
+    journey.step = index;
+    journey.reached = Math.max(journey.reached, index);
+    return true;
+  }
+
   // apps/web/src/features/studio/session.js
   var studio = {
-    draft: initial(),
+    draft: defaultRoom(),
+    journey: newJourney(),
     db: null,
     view: 1,
     page: "studio",
@@ -358,6 +943,7 @@
   var demoOnly = () => studio.draft.versions.length > 0 && studio.draft.versions.every((v) => v.sample);
   var canFitHere = () => studio.draft.room === realRoom && !studio.draft.intent && demoOnly();
   function getSet() {
+    if (studio.draft.layout) return null;
     if (studio.draft.room !== realRoom || !studio.draft.product.sample || studio.draft.note.trim() || studio.draft.target !== "主要窗户")
       return null;
     if (!same(studio.draft.product, studio.draft.source) && !(studio.draft.sampleSwap && sampleSets[studio.draft.source.id]))
@@ -420,6 +1006,15 @@
     const v = current();
     return !!(v?.sample && v.preview && v.preview === styleKey() && same(v.product, studio.draft.product) && same(v.source, studio.draft.source) && getSet()?.[v.preview]);
   }
+  function resetVisit() {
+    studio.journey = newJourney();
+    studio.draft = defaultRoom();
+  }
+  function isRoomPhoto(src) {
+    return !!src && [studio.draft, studio.journey.home].some(
+      (d) => d?.privateRoom && d.room === src
+    );
+  }
   function leave() {
     return !studio.dirty || confirm(
       "继续会清空本次接待的照片和选款信息。已另存的图片不受影响。确定继续？"
@@ -428,9 +1023,9 @@
 
   // apps/web/src/features/catalog/merge.js
   function mergeProduct(previous, latest, id, item) {
-    const original = previous.find((row) => row.id === id);
+    const original2 = previous.find((row) => row.id === id);
     const current2 = latest.find((row) => row.id === id);
-    if (productKeys.some((key) => original?.[key] !== current2?.[key])) {
+    if (productKeys.some((key) => original2?.[key] !== current2?.[key])) {
       throw Error("此记录刚被另一台设备修改，请重新进入列表确认");
     }
     const others = latest.filter((row) => row.id !== id);
@@ -486,7 +1081,7 @@
   };
 
   // apps/web/src/features/tryon/daylight.js
-  var clamp = (v, low = 0, high = 1) => Math.max(low, Math.min(high, v));
+  var clamp2 = (v, low = 0, high = 1) => Math.max(low, Math.min(high, v));
   var luminance = (r, g, b) => 0.24 * r + 0.68 * g + 0.08 * b;
   function percentile(histogram, count, fraction) {
     let n = count * fraction;
@@ -508,8 +1103,8 @@
       count++;
       const high = Math.max(r, g, b);
       const spread = high - Math.min(r, g, b);
-      const neutral = clamp(1 - spread / (fabric ? 60 : 100)) ** 2;
-      const confidence = neutral * clamp((value - 90) / 115) ** 2 * clamp((255 - high) / 18);
+      const neutral = clamp2(1 - spread / (fabric ? 60 : 100)) ** 2;
+      const confidence = neutral * clamp2((value - 90) / 115) ** 2 * clamp2((255 - high) / 18);
       weight += confidence;
       for (let k = 0; k < 3; k++)
         cast[k] += (value - data[i + k]) * confidence / Math.max(value, 1);
@@ -517,12 +1112,12 @@
     if (!count) return { balance: [1, 1, 1], exposure: 1, lift: 0 };
     const limit3 = fabric ? 0.045 : 0.12;
     const balance = cast.map(
-      (v) => 1 + clamp(v / (weight + count * 8e-3), -limit3, limit3)
+      (v) => 1 + clamp2(v / (weight + count * 8e-3), -limit3, limit3)
     );
     const black = percentile(histogram, count, 0.08);
     const white = percentile(histogram, count, 0.94);
-    const exposure = fabric ? clamp(1 + (206 - white) / 450, 0.94, 1.1) : clamp(1 + (218 - white) / 325, 0.9, 1.18);
-    const lift = clamp((55 - black) / 46) * (fabric ? 0.6 : 0.16);
+    const exposure = fabric ? clamp2(1 + (206 - white) / 450, 0.94, 1.1) : clamp2(1 + (218 - white) / 325, 0.9, 1.18);
+    const lift = clamp2((55 - black) / 46) * (fabric ? 0.6 : 0.16);
     return { balance, exposure, lift };
   }
   function normalize({ data }, { balance, exposure, lift }) {
@@ -605,7 +1200,7 @@
   }
 
   // apps/web/src/features/tryon/cutout.js
-  var cache = /* @__PURE__ */ new WeakMap();
+  var cache2 = /* @__PURE__ */ new WeakMap();
   function selectedPose(product, style) {
     const open2 = style.open || 2;
     const { key, label: label2 } = poses[open2 - 1];
@@ -643,7 +1238,7 @@
   }
   async function fullSource(product, { src, key, bounds }) {
     if (!src) throw Error("缺少对应开合的整幅窗帘图");
-    const cached = cache.get(product);
+    const cached = cache2.get(product);
     const id = JSON.stringify([key, bounds]);
     if (cached?.id === id && cached.src === src) return cached;
     const image = await picture(src);
@@ -652,17 +1247,17 @@
       (v, i) => v * (i % 2 ? image.naturalHeight : image.naturalWidth)
     );
     const scale = Math.min(1, 1536 / Math.max(w, h));
-    const cloth = canvas(
+    const cloth2 = canvas(
       Math.max(1, Math.round(w * scale)),
       Math.max(1, Math.round(h * scale))
     );
-    const g = cloth.getContext("2d", { willReadFrequently: true });
-    g.drawImage(image, x, y, w, h, 0, 0, cloth.width, cloth.height);
+    const g = cloth2.getContext("2d", { willReadFrequently: true });
+    g.drawImage(image, x, y, w, h, 0, 0, cloth2.width, cloth2.height);
     if (box2.length === 6) {
-      const l = Math.round(box2[4] * cloth.width), r = Math.round(box2[5] * cloth.width);
-      g.clearRect(l, 0, r - l, cloth.height);
+      const l = Math.round(box2[4] * cloth2.width), r = Math.round(box2[5] * cloth2.width);
+      g.clearRect(l, 0, r - l, cloth2.height);
     }
-    const pixels = g.getImageData(0, 0, cloth.width, cloth.height);
+    const pixels = g.getImageData(0, 0, cloth2.width, cloth2.height);
     if (product.sample)
       for (let i = 3; i < pixels.data.length; i += 4) {
         if (pixels.data[i] > 245) pixels.data[i] = 255;
@@ -671,8 +1266,8 @@
     const gap = findGap(pixels);
     normalize(pixels, reference(pixels, true));
     g.putImageData(pixels, 0, 0);
-    const result = { cloth, gap, src, id };
-    cache.set(product, result);
+    const result = { cloth: cloth2, gap, src, id };
+    cache2.set(product, result);
     return result;
   }
 
@@ -877,7 +1472,7 @@
     }
     if (!modal.open || studio.temp !== form) return;
     const result = image.src;
-    if (key !== "room" && studio.draft.privateRoom && result === studio.draft.room)
+    if (key !== "room" && isRoomPhoto(result))
       throw Error("当前房间照片仅供本次试装，请选择窗帘商品图。");
     if (poses.some((p) => p.key === key)) {
       photoBounds(image, key);
@@ -988,542 +1583,6 @@
       btn("room", "up", "上传自己的房间", "primary"),
       "wide"
     );
-  }
-
-  // apps/web/src/features/rooms/layout.js
-  var W = 1500;
-  var H = 1e3;
-  var themes = [
-    [
-      "cream",
-      "奶油风",
-      "暖白墙面 · 浅木地板",
-      "ivory",
-      "large",
-      "#f8f4ee",
-      696
-    ],
-    [
-      "modern",
-      "现代简约",
-      "微水泥 · 深色木饰面",
-      "gray",
-      "full",
-      "#3d4040",
-      710
-    ],
-    ["french", "法式", "精致线条 · 拼花地板", "ivory", "arch", "#fffaf1", 749],
-    ["orient", "新中式", "胡桃木 · 格栅", "wood", "lattice", "#553b2d", 730],
-    ["nordic", "北欧", "浅绿墙面 · 原木", "gray", "bay", "#f5f4ed", 738],
-    ["loft", "工业风", "砖墙 · 哑黑窗框", "leather", "grid", "#2c3033", 722]
-  ];
-  var parts = {
-    ivory: ["奶油沙发", 565],
-    gray: ["灰色沙发", 560],
-    leather: ["皮沙发", 545],
-    wood: ["木框沙发", 545],
-    tree: ["橄榄树", 335],
-    shelf: ["书架", 411],
-    lamp: ["落地灯", 333],
-    plant: ["盆栽", 206],
-    table: ["茶几", 322],
-    chair: ["单人椅", 226]
-  };
-  var types = {
-    large: "大横窗",
-    full: "落地窗",
-    arch: "拱形窗",
-    lattice: "中式格窗",
-    bay: "飘窗",
-    grid: "格子窗"
-  };
-  var serial = 0;
-  var clamp2 = (x, a, b) => Math.max(a, Math.min(b, x));
-  var copy = (o) => JSON.parse(JSON.stringify(o));
-  var put = (kind, x, y, scale = 1) => ({
-    id: "piece" + ++serial,
-    kind,
-    x,
-    y,
-    scale,
-    flip: false
-  });
-  var design = (m) => themes.find((t) => t[0] === m.theme);
-  var bottom = (m) => design(m)[6];
-  var layouts = ["休闲客厅", "窗边阅读", "围坐会客"];
-  var papers = {
-    original: ["原墙面", ""],
-    linen: ["麦色亚麻", "#d1b58e"],
-    mist: ["雾蓝细纹", "#99b6c2"],
-    sage: ["青绿格纹", "#97aa98"],
-    rose: ["浅杏花纹", "#e6bfa8"]
-  };
-  var walls = {
-    cream: [114, 141, 1364, 534],
-    modern: [85, 136, 1276, 560],
-    french: [175, 153, 1145, 540],
-    orient: [132, 139, 1240, 568],
-    nordic: [61, 135, 1386, 573],
-    loft: [87, 89, 1328, 613]
-  };
-  var sofas = ["ivory", "gray", "leather", "wood"];
-  function preset(t, variant = 0) {
-    const [theme, , , sofa, type, color, floor] = t;
-    const at = (x) => ["modern", "nordic", "loft"].includes(theme) ? W - x : x;
-    const items = [
-      put(
-        ["orient", "loft"].includes(theme) ? "shelf" : "lamp",
-        at(175),
-        floor + 46
-      ),
-      put(sofa, at(450), floor + 105),
-      put("table", at(740), Math.min(961, floor + 236)),
-      put("tree", at(1260), floor + 60)
-    ];
-    if (["french", "modern", "nordic"].includes(theme))
-      items.push(put("chair", at(1090), Math.min(933, floor + 164)));
-    const make = (kind, x, offset, scale) => put(kind, x, floor + offset, scale);
-    const plan = {
-      theme,
-      variant,
-      paper: "original",
-      window: { type, color, x: theme === "french" ? 750 : at(838), scale: 1 },
-      items
-    };
-    if (variant === 1) {
-      plan.window = { type: "bay", color, x: 865, scale: 0.95 };
-      plan.items = [
-        make("shelf", 219, 48),
-        make("chair", 516, 139, 1.23),
-        make("lamp", 1288, 46),
-        make("plant", 1088, 96),
-        make("table", 863, 201, 0.8)
-      ];
-    }
-    if (variant === 2) {
-      plan.window = { type: "full", color, x: 544, scale: 0.86 };
-      plan.items = [
-        make("tree", 187, 59),
-        make(sofa, 1010, 99, 1.1),
-        make("chair", 437, 135, 1.06),
-        make("table", 767, 208),
-        make("plant", 1367, 125, 0.91)
-      ];
-    }
-    return plan;
-  }
-  function shape(m) {
-    const a = m.window;
-    const [width, height, offset] = {
-      large: [716, 361, 153],
-      full: [695, 515, 12],
-      arch: [465, 480, 64],
-      lattice: [655, 380, 135],
-      bay: [724, 380, 132],
-      grid: [670, 464, 59]
-    }[a.type];
-    const w = width * a.scale, h = Math.min(height, bottom(m) - offset - 142);
-    return {
-      x: clamp2(a.x, 148 + w / 2, W - 148 - w / 2) - w / 2,
-      y: bottom(m) - offset - h,
-      w,
-      h
-    };
-  }
-  function showroomLayout() {
-    const layout = preset(themes.find(([id]) => id === "cream"));
-    layout.window = { type: "full", color: "#614831", scale: 1, x: 750 };
-    layout.items.find((item) => item.kind === "ivory").x = 319;
-    layout.items.find((item) => item.kind === "tree").x = 1320;
-    return layout;
-  }
-  function frame(scene) {
-    const { x, y, w, h } = shape(scene);
-    return [x / W, y / H, w / W, h / H];
-  }
-  function curtainBounds(scene) {
-    const { y } = shape(scene);
-    return [
-      Math.max(walls[scene.theme][1] + 9, y - 40) / H,
-      (bottom(scene) - 1) / H
-    ];
-  }
-
-  // apps/web/src/features/rooms/assets.js
-  var photos = {};
-  var sprites = {};
-  var ready;
-  function loadRoomAssets() {
-    if (!ready)
-      ready = Promise.all(
-        [...themes.map((t) => t[0]), "outside", "seat", "items"].map(
-          async (id) => {
-            const file = "/rooms/" + id + (["seat", "items"].includes(id) ? ".png" : ".jpg");
-            const im = new Image();
-            im.src = localImage(file);
-            await im.decode();
-            photos[id] = im;
-          }
-        )
-      ).then(() => {
-        extract(photos.seat, 2, ["ivory", "gray", "leather", "wood"]);
-        extract(photos.items, 3, [
-          "tree",
-          "shelf",
-          "lamp",
-          "plant",
-          "table",
-          "chair"
-        ]);
-      }).catch((e) => {
-        ready = null;
-        console.error(e);
-        throw Error("样板间素材未加载，请重新打开完整的内测版。");
-      });
-    return ready;
-  }
-  function surface(w = W, h = H) {
-    const c = document.createElement("canvas");
-    c.width = w;
-    c.height = h;
-    return c;
-  }
-  function extract(im, n, keys) {
-    const w = im.naturalWidth, h = im.naturalHeight, src = surface(w, h), ctx = src.getContext("2d", { willReadFrequently: true });
-    ctx.drawImage(im, 0, 0);
-    const pixels = ctx.getImageData(0, 0, w, h).data;
-    const bounds = n === 2 ? [
-      [0, 0.5, 1],
-      [0, 0.5, 1]
-    ] : [
-      [0, 1 / 3, 2 / 3, 1],
-      [0, 0.5, 1]
-    ];
-    keys.forEach((key, i) => {
-      const col = i % n, row = Math.floor(i / n);
-      const x1 = Math.round(bounds[0][col] * w), y1 = Math.round(bounds[1][row] * h);
-      const x2 = Math.round(bounds[0][col + 1] * w), y2 = Math.round(bounds[1][row + 1] * h);
-      let l = x2, t = y2, r = x1, b = y1;
-      for (let y = y1; y < y2; y++)
-        for (let x = x1; x < x2; x++) {
-          if (pixels[(y * w + x) * 4 + 3] > 60) {
-            l = Math.min(l, x);
-            r = Math.max(r, x);
-            t = Math.min(t, y);
-            b = Math.max(b, y);
-          }
-        }
-      const c = surface(r - l + 1, b - t + 1);
-      c.getContext("2d").drawImage(im, -l, -t);
-      sprites[key] = c;
-    });
-  }
-
-  // apps/web/src/features/rooms/scene.js
-  var cache2;
-  function clearBackdrop() {
-    cache2 = null;
-  }
-  function box(m, it) {
-    if (it === m.window) return shape(m);
-    const pic = sprites[it.kind], size = parts[it.kind][1] * it.scale * clamp2(1 + (it.y - bottom(m) - 95) / 1060, 0.86, 1.23);
-    const wide = ["ivory", "gray", "wood", "leather", "chair", "table"].includes(
-      it.kind
-    );
-    const w = wide ? size : size * pic.width / pic.height, h = wide ? size * pic.height / pic.width : size;
-    return { x: it.x - w / 2, y: it.y - h, w, h };
-  }
-  function limit(m, it) {
-    if (it === m.window) {
-      const rect = shape(m);
-      it.x = rect.x + rect.w / 2;
-    } else {
-      it.y = clamp2(it.y, bottom(m) + 24, 980);
-      const { w } = box(m, it);
-      it.x = clamp2(it.x, w / 2 + 6, W - w / 2 - 6);
-    }
-  }
-  function ellipse(c, x, y, w, h, strength) {
-    c.save();
-    c.translate(x, y);
-    c.scale(w, h);
-    const g = c.createRadialGradient(0, 0, 0, 0, 0, 1);
-    g.addColorStop(0, `rgba(37,21,9,${strength})`);
-    g.addColorStop(1, "rgba(37,21,9,0)");
-    c.fillStyle = g;
-    c.fillRect(-1, -1, 2, 2);
-    c.restore();
-  }
-  function windowArt(c, m) {
-    const { x, y, w, h } = shape(m), { type, color } = m.window;
-    const arch = type === "arch", rim = arch ? Math.min(w * 0.5, h * 0.49) : 0;
-    const outline = (inset) => {
-      c.beginPath();
-      c.moveTo(inset, h - inset);
-      c.lineTo(inset, rim + inset);
-      if (arch)
-        c.ellipse(
-          w / 2,
-          rim,
-          w / 2 - inset,
-          rim - inset,
-          0,
-          Math.PI,
-          Math.PI * 2
-        );
-      else c.lineTo(w - inset, inset);
-      c.lineTo(w - inset, h - inset);
-      c.closePath();
-    };
-    c.save();
-    c.translate(x, y);
-    c.shadowColor = "#291c1270";
-    c.shadowBlur = 24;
-    c.shadowOffsetX = 8;
-    c.shadowOffsetY = 10;
-    outline(-8);
-    c.fillStyle = "#877a67";
-    c.fill();
-    c.shadowColor = "transparent";
-    outline(-6);
-    c.fillStyle = color;
-    c.fill();
-    outline(7);
-    c.strokeStyle = "#0006";
-    c.lineWidth = 3;
-    c.stroke();
-    c.save();
-    outline(10);
-    c.clip();
-    const bg = photos.outside, ratio = Math.max(w / bg.width, h / bg.height);
-    c.drawImage(
-      bg,
-      (w - bg.width * ratio) / 2,
-      (h - bg.height * ratio) / 2,
-      bg.width * ratio,
-      bg.height * ratio
-    );
-    const light = c.createLinearGradient(0, 0, w, h);
-    light.addColorStop(0, "#fff9");
-    light.addColorStop(0.3, "#ffffff16");
-    light.addColorStop(0.76, "#fff4");
-    light.addColorStop(1, "#e1f5ff12");
-    c.fillStyle = light;
-    c.fillRect(0, 0, w, h);
-    c.shadowColor = "#2822116b";
-    c.shadowBlur = 8;
-    c.shadowOffsetX = 3;
-    c.shadowOffsetY = 3;
-    const rail = (a, b, d, e, width = 9) => {
-      c.beginPath();
-      c.moveTo(a, b);
-      c.lineTo(d, e);
-      c.strokeStyle = color;
-      c.lineWidth = width;
-      c.stroke();
-      c.save();
-      c.shadowColor = "transparent";
-      c.beginPath();
-      c.moveTo(a - width * 0.38, b - 1);
-      c.lineTo(d - width * 0.38, e - 1);
-      c.strokeStyle = "#fff6";
-      c.lineWidth = 1.5;
-      c.stroke();
-      c.restore();
-    };
-    const vertical = (p, width) => rail(w * p, 0, w * p, h, width), horizontal = (p, width) => rail(0, h * p, w, h * p, width);
-    if (type === "full") {
-      vertical(0.5, 16);
-      vertical(0.22);
-      vertical(0.78);
-    }
-    if (type === "large") {
-      vertical(0.19, 12);
-      vertical(0.81, 12);
-    }
-    if (type === "bay") {
-      vertical(0.17, 14);
-      vertical(0.83, 14);
-      horizontal(0.23, 8);
-    }
-    if (type === "grid") {
-      for (let i = 1; i < 5; i++) vertical(i / 5, 8);
-      for (let i = 1; i < 4; i++) horizontal(i / 4, 8);
-    }
-    if (type === "lattice") {
-      for (let i = 1; i < 6; i++) vertical(i / 6, 10);
-      for (const v of [0.1, 0.23, 0.77, 0.9]) horizontal(v, 7);
-      for (let i = 0; i < 6; i++)
-        for (const p of [0, 0.77])
-          rail(
-            w * (i + 0.5) / 6,
-            h * p,
-            w * (i + 0.5) / 6,
-            h * (p + 0.23),
-            6
-          );
-    }
-    if (arch) {
-      horizontal(rim / h, 12);
-      for (let i = 1; i <= 5; i++) {
-        const a = Math.PI * i / 6;
-        rail(
-          w / 2,
-          rim,
-          w / 2 + Math.cos(a) * w / 2,
-          rim - Math.sin(a) * rim,
-          7
-        );
-      }
-      for (let i = 1; i < 4; i++) rail(w * i / 4, rim, w * i / 4, h, 9);
-      horizontal((rim + (h - rim) * 0.5) / h, 8);
-    }
-    c.restore();
-    if (type !== "full") {
-      const bay = type === "bay";
-      c.shadowColor = "#3e2d1f65";
-      c.shadowBlur = 16;
-      c.shadowOffsetY = 10;
-      if (bay) {
-        c.fillStyle = "#b3a58f";
-        c.fillRect(-10, h, w + 20, 130);
-        c.fillStyle = "#e8dfd0";
-        c.fillRect(-8, h + 6, w + 16, 116);
-        c.fillStyle = "#c7bdaa";
-        for (let i = 1; i < 3; i++) c.fillRect(w * i / 3, h + 8, 3, 110);
-      }
-      c.fillStyle = bay ? "#d3c5ab" : color;
-      c.fillRect(-20, h, w + 40, bay ? 23 : 11);
-      c.fillStyle = "#ffffff85";
-      c.fillRect(-20, h, w + 40, 3);
-    }
-    c.restore();
-  }
-  function wallPaper(c, m) {
-    if (!m.paper || m.paper === "original") return;
-    const [x, y, w, h] = walls[m.theme], tile = surface(70, 70), a = tile.getContext("2d");
-    a.fillStyle = papers[m.paper][1];
-    a.fillRect(0, 0, 70, 70);
-    a.strokeStyle = "#fff5";
-    a.lineWidth = 1;
-    const step = m.paper === "linen" ? 5 : m.paper === "mist" ? 14 : 35;
-    for (let i = 0.5; i < 70; i += step) {
-      a.beginPath();
-      a.moveTo(i, 0);
-      a.lineTo(i, 70);
-      if (m.paper !== "mist") {
-        a.moveTo(0, i);
-        a.lineTo(70, i);
-      }
-      a.stroke();
-    }
-    if (m.paper === "rose") {
-      for (let j = 0; j < 4; j++) {
-        a.beginPath();
-        a.ellipse(35, 35, 28, 8, Math.PI * j / 4, 0, 2 * Math.PI);
-        a.stroke();
-      }
-    }
-    c.save();
-    c.globalCompositeOperation = "multiply";
-    c.globalAlpha = 0.55;
-    c.fillStyle = a.createPattern(tile, "repeat");
-    c.fillRect(x, y, w, h);
-    c.globalCompositeOperation = "source-over";
-    c.globalAlpha = 0.48;
-    c.fillRect(x, y, w, h);
-    c.restore();
-  }
-  function background(m) {
-    const key = JSON.stringify([m.theme, m.paper, m.window]);
-    if (cache2?.key === key) return cache2.canvas;
-    const canvas2 = surface(), c = canvas2.getContext("2d");
-    c.drawImage(photos[m.theme], 0, 0, W, H);
-    wallPaper(c, m);
-    const { x, y, w, h } = shape(m);
-    const g = c.createRadialGradient(
-      x + w / 2,
-      y + h / 2,
-      w * 0.3,
-      x + w / 2,
-      y + h / 2,
-      w
-    );
-    g.addColorStop(0, "#fff7da70");
-    g.addColorStop(1, "#fffbe000");
-    c.fillStyle = g;
-    c.fillRect(0, 0, W, H);
-    windowArt(c, m);
-    const floor = bottom(m);
-    c.save();
-    c.beginPath();
-    c.moveTo(x + 20, floor + 1);
-    c.lineTo(x + w - 12, floor + 1);
-    c.lineTo(x + w + 100, H);
-    c.lineTo(x - 250, H);
-    c.closePath();
-    const glow = c.createLinearGradient(0, floor, 0, H);
-    glow.addColorStop(0, "#fff9e72b");
-    glow.addColorStop(1, "#fffce400");
-    c.fillStyle = glow;
-    c.fill();
-    c.restore();
-    cache2 = { key, canvas: canvas2 };
-    return canvas2;
-  }
-  var sorted = (m) => [...m.items].sort((a, b) => a.y - b.y);
-  function draw(c, m, selected2 = null, objectsOnly = false) {
-    c.save();
-    c.scale(c.canvas.width / W, c.canvas.height / H);
-    if (!objectsOnly) c.drawImage(background(m), 0, 0);
-    for (const it of sorted(m)) {
-      const { x, y, w, h } = box(m, it), mid = x + w / 2, slim = ["plant", "tree", "lamp"].includes(it.kind);
-      ellipse(
-        c,
-        mid + 8,
-        y + h - 3,
-        w * (slim ? 0.46 : 0.69),
-        Math.min(h * 0.25, 42),
-        0.38
-      );
-      ellipse(
-        c,
-        mid,
-        y + h - 6,
-        w * (slim ? 0.28 : 0.54),
-        Math.min(h * 0.12, 23),
-        0.47
-      );
-      c.save();
-      if (it.flip) {
-        c.translate(mid * 2, 0);
-        c.scale(-1, 1);
-      }
-      c.drawImage(sprites[it.kind], x, y, w, h);
-      c.restore();
-    }
-    if (selected2) {
-      const { x, y, w, h } = box(m, selected2);
-      c.beginPath();
-      c.roundRect(x - 6, y - 6, w + 12, h + 12, 12);
-      c.strokeStyle = "#ffffffcf";
-      c.lineWidth = 7;
-      c.stroke();
-      c.strokeStyle = "#136454";
-      c.lineWidth = 4;
-      c.stroke();
-    }
-    c.restore();
-  }
-  function shot(m, width = W) {
-    const c = surface(width, Math.round(width * H / W));
-    draw(c.getContext("2d"), m);
-    return c.toDataURL("image/jpeg", 0.94);
-  }
-  function foreground(scene) {
-    const layer = surface(), c = layer.getContext("2d");
-    draw(c, scene, null, true);
-    return layer;
   }
 
   // apps/web/src/features/rooms/editor.js
@@ -2115,7 +2174,7 @@
     const header2 = '<hr><div class="line"><h2>纱帘</h2><small>颜色与挂法单独选择</small></div>' + row("layers", "层次", ["", "单层布帘", "布帘＋纱帘"]);
     if (s.layers !== 2) return header2;
     const preview2 = canvas(112, 64), g = preview2.getContext("2d");
-    const samples2 = sheerKinds.map((name, i) => {
+    const samples3 = sheerKinds.map((name, i) => {
       g.fillStyle = "#686f6c";
       g.fillRect(0, 0, 112, 64);
       drawSheer(g, 112, 64, i, s.sheerTint || 0, 3, 1);
@@ -2129,7 +2188,7 @@
         'aria-pressed="' + on + '"'
       );
     }).join("");
-    return header2 + '<div class="line"><strong>纱帘颜色</strong><small>' + sheerColors[s.sheerTint || 0][0] + "</small></div>" + colorRow("sheerTint") + '<div class="sheerSamples" role="group" aria-label="纱帘款式">' + samples2 + "</div>" + row("sheer", "纱帘开合", openings) + row("sheerSide", "纱帘方向", directions);
+    return header2 + '<div class="line"><strong>纱帘颜色</strong><small>' + sheerColors[s.sheerTint || 0][0] + "</small></div>" + colorRow("sheerTint") + '<div class="sheerSamples" role="group" aria-label="纱帘款式">' + samples3 + "</div>" + row("sheer", "纱帘开合", openings) + row("sheerSide", "纱帘方向", directions);
   }
   function sheerSummary(s) {
     return s.layers === 2 ? "，纱帘 · " + sheerColors[s.sheerTint || 0][0] + " " + sheerKinds[s.sheerKind || 0] + "，纱帘开合 · " + openings[s.sheer || 1] + "，纱帘方向 · " + directions[s.sheerSide || 1] : "";
@@ -2330,11 +2389,11 @@
     }
     if (style.sheerOnly || !style.valance) rod(c, width, radius, radius, finish2);
     if (style.sheerOnly) return { layer, margin, key, src };
-    const { cloth, gap } = await fullSource(p, pose);
-    const fabric = tintPanel(cloth, style.tint, p.sampleColor);
+    const { cloth: cloth2, gap } = await fullSource(p, pose);
+    const fabric = tintPanel(cloth2, style.tint, p.sampleColor);
     const side = style.side || 1;
-    const left = gap ? width * gap[0] / cloth.width : width;
-    const right = gap ? width * (1 - gap[1] / cloth.width) : 0;
+    const left = gap ? width * gap[0] / cloth2.width : width;
+    const right = gap ? width * (1 - gap[1] / cloth2.width) : 0;
     c.save();
     if (!gap || side !== 1) {
       c.translate(side === 3 ? width - left - right : 0, 0);
@@ -2354,7 +2413,7 @@
     c.restore();
     if (style.valance) {
       const tint = style.valanceTint ?? style.tint;
-      const head = tint === style.tint ? fabric : tintPanel(cloth, tint, p.sampleColor);
+      const head = tint === style.tint ? fabric : tintPanel(cloth2, tint, p.sampleColor);
       drawValance(c, head, width, height, style.valance, radius);
       rod(c, width, radius, radius, finish2);
     }
@@ -2363,7 +2422,7 @@
 
   // apps/web/src/features/tryon/compare.js
   function referenceControls(reference2) {
-    const action = (op, label2, cls) => btn(
+    const action2 = (op, label2, cls) => btn(
       op,
       cls === "text" ? "" : "compare",
       label2,
@@ -2371,7 +2430,7 @@
       "",
       "data-needs-preview disabled"
     );
-    return '<div class="referenceBar">' + (reference2 ? action("compareLooks", "对比 A / B", "primary") + action("pinLook", "替换 A", "text") + btn("clearLook", "", "清除 A", "text") : action("pinLook", "固定为 A", "outline") + "<small>再换一款，查看同窗对比</small>") + "</div>";
+    return '<div class="referenceBar">' + (reference2 ? action2("compareLooks", "对比 A / B", "primary") + action2("pinLook", "替换 A", "text") + btn("clearLook", "", "清除 A", "text") : action2("pinLook", "固定为 A", "outline") + "<small>再换一款，查看同窗对比</small>") + "</div>";
   }
   function makeLook(draft, src) {
     return {
@@ -2448,7 +2507,7 @@
         }
         if (u > -0.04 && u < 1.04 && v > -0.04) continue;
         const s = u < 0.5 ? left : right;
-        s.sum += clamp(luma, 38, 229);
+        s.sum += clamp2(luma, 38, 229);
         s.count++;
       }
     }
@@ -2456,13 +2515,13 @@
     const mean = (s) => (s.sum + 12 * ambient) / (s.count + 12);
     const glass = pane.count ? pane.sum / pane.count : ambient;
     return {
-      exposure: clamp(1 + (ambient - 165) / 510, 0.79, 1.08),
-      direction: clamp((mean(right) - mean(left)) / 460, -0.13, 0.13),
-      daylight: clamp((glass - 85) / 145) * clamp(0.85 + (glass - ambient) / 175)
+      exposure: clamp2(1 + (ambient - 165) / 510, 0.79, 1.08),
+      direction: clamp2((mean(right) - mean(left)) / 460, -0.13, 0.13),
+      daylight: clamp2((glass - 85) / 145) * clamp2(0.85 + (glass - ambient) / 175)
     };
   }
   function falloff(t) {
-    const f = clamp(0.5 + t);
+    const f = clamp2(0.5 + t);
     return f * f * (3 - 2 * f);
   }
   function relight({ data, width, height }, light, [x, y, w, h], margin = 0) {
@@ -2473,7 +2532,7 @@
       across[col] = falloff(Math.min(col - x, x + w - col) / (0.44 * drop));
     }
     for (let row = 0; row < height; row++) {
-      const v = clamp((row - margin) / drop);
+      const v = clamp2((row - margin) / drop);
       const sky = daylight * falloff(Math.min(row - y, y + h - row) / (0.32 * drop)) * (1.16 - 0.4 * v);
       const shade = 1 - 0.15 * Math.exp(-v * 22) - 0.13 * Math.exp((v - 1) * 14);
       for (let col = 0; col < width; col++) {
@@ -2810,7 +2869,7 @@
     sheerSummary
   };
 
-  // apps/web/src/features/studio/workspace.js
+  // apps/web/src/features/studio/steps.js
   function styleRow(k) {
     return `<div class="setting"><span>${labels[k]}</span><div class="modes">${options[k].map((t, i) => btn("set:" + k + i, "", !i && TryOn.available() ? "默认" : t, studio.draft.style[k] === i ? "on" : "", "", `aria-pressed="${studio.draft.style[k] === i}"`)).join("")}</div></div>`;
   }
@@ -2825,23 +2884,6 @@
       "",
       `aria-pressed="${active}"`
     );
-  }
-  function settingsPanel() {
-    const p = studio.draft.product, s = studio.draft.style, v = current(), local = TryOn.available(), fixed = studio.draft.intent === 2, locked = studio.draft.intent === 1;
-    return `<aside class="panel settings" aria-label="窗帘搭配">
- <div class="line panelHead"><h2>${icon("curtain", 23)}窗帘搭配</h2>${btn("quick", "up", "上传窗帘", "text", "上传窗帘实拍")}</div>
- ${local ? "" : `<div class="intent" role="group" aria-label="试装模式">${modes.map((t, i) => btn("intent:" + i, "", t, i === studio.draft.intent ? "active" : "", "", `aria-pressed="${i === studio.draft.intent}" ${i && !v ? "disabled" : ""}`)).join("")}</div>`}
- <div class="line"><h2>窗帘面料</h2>${btn("pick", "", "全部款式 " + icon("next", 15), "text")}</div>
- ${fixed ? `<div class="locked"><img src="${localImage(p.main)}" alt="">${esc(p.name)} · 已锁定面料</div>` : `<div class="swatches">${choices().slice(0, 3).map(fabricSample).join("")}</div>`}
- <div class="line productInfo"><small>货号 ${esc(p.code)}</small>${btn("detail", "photo", "查看整幅", "text")}</div>
- ${local ? '<div class="line"><h2>布帘颜色</h2><small>示意色 · 以实物为准</small></div>' + TryOn.colorRow() : ""}
- <hr><div class="line"><h2>${local ? "布帘样式" : "窗帘样式"}</h2>${local ? "<small>按开合选图</small>" : btn("source", "", "参考 · " + esc(studio.draft.source.name) + icon("next", 14), "text muted")}</div>
- ${locked ? `<div class="locked">沿用 ${number(studio.draft.anchor || v)} 的挂法 · ${styleLine(s)}</div>` : poseChoices(p, s) + (TryOn.available() ? styleRow("side") + "<hr><h2>罗马杆与帘头</h2>" + TryOn.fittingRows() + TryOn.sheerControls() : styleRow("layers") + (s.layers === 2 ? styleRow("sheer") : "") + styleRow("side"))}
- ${!TryOn.available() && !aligned() ? `<p class="warn" role="status">${hint()}</p>` : ""}
- <div class="line extras">${btn("notes", "pen", studio.draft.note || studio.draft.target !== "主要窗户" ? "查看目标窗与要求" : "指定窗户 / 补充要求", "text")}</div>
- <div id="action">${btn("review", "list", "查看搭配清单", "primary generate")}</div>
- ${local ? "" : btn("roomGallery", "sofa", "进入样板间，自由搭配布帘与纱帘" + icon("next", 14), "studioLink")}
- </aside>`;
   }
   function poseChoices(p, s) {
     const active = s.open || 2;
@@ -2861,6 +2903,186 @@
     const note = p.sample ? "整幅示例 · 颜色供参考" : calibrated ? "已校准本档整幅图" : "普通照片请校准边界";
     return '<div class="poseChoices" role="group" aria-label="布帘开合">' + buttons.join("") + '</div><div class="line poseNote"><small>' + note + "</small>" + (!p.sample && TryOn.available() ? btn("alignCloth", "", "校准整幅", "text") : "") + "</div>";
   }
+  var thumbs2 = /* @__PURE__ */ new Map();
+  var compact = ["家装", "窗帘", "杆与帘头", "纱帘"];
+  var stepTitles = ["选择家装场景", "选择窗帘", "罗马杆与帘头", "选择纱帘"];
+  var nameOf = (d) => d.privateRoom ? "我家实拍" : design(d.layout)[1];
+  var selectedRoom = (d) => d.privateRoom ? "实拍房间" : types[d.layout.window.type];
+  var action = (key, label2, i = "next", cls = "text") => btn(key, "", label2 + icon(i, 15), cls);
+  function progress({ step, reached }) {
+    return '<div class="steps" role="group" aria-label="选配进度">' + steps.map((label2, i) => {
+      const done = i < reached && i !== step;
+      return btn(
+        "step:" + i,
+        "",
+        "<b>" + (done ? icon("check", 16) : i + 1) + "</b><span>" + label2 + "</span><em>" + compact[i] + "</em>",
+        done ? "stepDone" : "",
+        label2,
+        (step === i ? 'aria-current="step" ' : "") + (i > reached ? "disabled" : "")
+      );
+    }).join("<i></i>") + "</div>";
+  }
+  function roomOption(cmd, id, title, src, active) {
+    const img = src ? '<img src="' + localImage(src) + '" alt="">' : '<canvas data-theme="' + id + '" width="390" height="260" aria-hidden="true"></canvas>';
+    return btn(
+      cmd + ":" + id,
+      "",
+      "<span>" + img + (active ? "<b>" + icon("check", 14) + "</b>" : "") + "</span><strong>" + esc(title) + "</strong>",
+      "roomOption",
+      "",
+      'aria-pressed="' + active + '"'
+    );
+  }
+  function roomGrid(show = false) {
+    const { journey, draft } = studio;
+    const home = journey.home || draft;
+    const active = draft.presetKey;
+    let buttons = "";
+    if (show && !home.presetKey)
+      buttons += roomOption(
+        "showRoom",
+        "home",
+        home.privateRoom ? "我家实拍" : "我的布置",
+        home.room,
+        !journey.home
+      );
+    for (const [id, title] of themes)
+      buttons += roomOption(
+        show ? "showRoom" : "chooseRoom",
+        id,
+        title,
+        null,
+        active === id
+      );
+    return '<div class="roomOptions" role="group" aria-label="装修风格">' + buttons + "</div>";
+  }
+  async function fillRooms() {
+    const grid = main.querySelector(".roomOptions");
+    if (!grid?.querySelector("[data-theme]")) return;
+    try {
+      await loadRoomAssets();
+      for (const theme of themes) {
+        if (!grid.isConnected) return;
+        const key = theme[0], el = grid.querySelector('[data-theme="' + key + '"]');
+        if (!el) continue;
+        if (!thumbs2.has(key)) {
+          const canvas2 = surface(el.width, el.height);
+          draw(canvas2.getContext("2d"), roomModel(theme));
+          thumbs2.set(key, canvas2);
+        }
+        el.getContext("2d").drawImage(thumbs2.get(key), 0, 0);
+        el.dataset.ready = "true";
+      }
+    } catch (e) {
+      if (grid.isConnected) notify(e.message);
+    }
+  }
+  function rooms(d) {
+    return btn(
+      "room",
+      "up",
+      d.privateRoom ? "更换房间照片" : "上传我家照片",
+      "ownPhoto",
+      "上传房间实拍"
+    ) + '<div class="line"><h2>装修风格</h2>' + action("roomGallery", "全部布局") + "</div>" + roomGrid();
+  }
+  function photoTools(d) {
+    if (!d.privateRoom) return "";
+    const n = d.layers?.frames.length || 0;
+    return '<div class="photoCalibration"><span class="tryNote" role="status">' + (d.processing ? "正在本机识别窗户和前景…" : n ? "已选窗户 " + ((d.which || 0) + 1) + " / " + n : "未识别到窗户，请手动框选。") + "</span>" + (n > 1 ? btn("nextWindow", "", "换窗", "text") : "") + (d.processing ? "" : btn("calibrate", "", n ? "校准窗区" : "手动框选", "outline")) + (d.failed ? btn("retryRoom", "", "重试", "text") : "") + "</div>";
+  }
+  function roomPreview(d) {
+    return '<div class="viewer"><div class="stage" id="stage"><img class="scene" src="' + localImage(d.room) + '" alt="房间原图"><span class="tag">' + (d.privateRoom ? "实拍 · 仅本次使用" : "样板间 · " + nameOf(d)) + "</span>" + btn("full", "full", "", "expandPhoto", "放大查看") + "</div>" + photoTools(d) + "</div>";
+  }
+  function cloth(d) {
+    return '<div class="line"><h2>窗帘款式</h2>' + action("pick", "全部款式") + '</div><div class="swatches">' + choices().slice(0, 3).map(fabricSample).join("") + '</div><div class="line productInfo"><small>' + esc(d.product.code) + "</small>" + btn("detail", "photo", "查看整幅", "text") + "</div><h2>布帘开合</h2>" + poseChoices(d.product, d.style) + "<h2>布帘颜色</h2>" + TryOn.colorRow() + styleRow("side");
+  }
+  function panel(d, flow) {
+    const { step, reached } = flow;
+    const confirm2 = reached === display || step === display - 1;
+    const next = confirm2 ? reached === display ? "返回效果展示" : "查看装修效果" : "下一步<span> · " + steps[step + 1] + "</span>";
+    const canContinue = step !== 0 || !d.processing && TryOn.valid();
+    const body = [
+      () => rooms(d),
+      () => cloth(d),
+      () => TryOn.fittingRows(),
+      () => TryOn.sheerControls()
+    ][step]();
+    const head = step === 1 ? btn("quick", "up", "上传窗帘", "text", "上传窗帘实拍") : "<small>0" + (step + 1) + " / 04</small>";
+    return '<aside class="settings selectionPanel"><div class="line selectionHead"><h1>' + stepTitles[step] + "</h1>" + head + '</div><div class="stepBody">' + body + '</div><div class="stepActions">' + (step > 0 && reached < display ? btn("step:" + (step - 1), "back", "上一步", "outline") : "") + btn(
+      confirm2 ? "present" : "advance",
+      "",
+      next + icon("next", 17),
+      "primary",
+      "",
+      canContinue ? "" : "disabled"
+    ) + "</div></aside>";
+  }
+  function roomCaption(d, step) {
+    const label2 = d.privateRoom ? d.title : d.title.includes(" · ") ? d.title : nameOf(d) + " · " + d.title;
+    return '<div class="line roomCaption"><div class="group"><h2>' + esc(label2) + "</h2>" + btn("rename", "pen", "", "round", "修改方案名称") + "</div>" + (step === 0 && d.layout ? btn("editLayout", "sofa", "布置房间", "outline") : step > 0 ? btn("review", "list", "搭配清单", "text") : "") + "</div>";
+  }
+  function editSummary(d) {
+    const { product: p, style: s } = d;
+    const lines = [
+      [nameOf(d), selectedRoom(d), "home"],
+      [p.name, colors[s.tint || 0][0] + " · " + openings[s.open || 2], "curtain"],
+      [
+        rods[s.rod || 0][0],
+        s.valance ? valances[s.valance] + " · " + (s.valanceTint == null ? "随布帘" : colors[s.valanceTint][0]) : "无帘头",
+        "list"
+      ],
+      s.layers === 2 ? [
+        sheerKinds[s.sheerKind || 0],
+        sheerColors[s.sheerTint || 0][0] + " · " + openings[s.sheer || 1],
+        "half"
+      ] : ["不加纱帘", "单层布帘", "open"]
+    ];
+    return '<aside class="lookPanel"><div class="line"><h2>当前搭配</h2>' + btn("notes", "pen", "备注", "text") + "</div>" + lines.map(
+      ([title, sub, i], idx) => btn(
+        "step:" + idx,
+        "",
+        "<i>" + icon(i, 21) + "</i><span><small>" + steps[idx] + "</small><strong>" + esc(title) + "</strong><em>" + esc(sub) + "</em></span>" + icon("next", 16),
+        "editChoice",
+        "修改" + steps[idx]
+      )
+    ).join("") + btn("review", "list", "查看搭配清单", "primary generate") + ((studio.journey.home || d).privateRoom ? "" : btn("samples", "photo", "浏览预制样片", "text")) + "</aside>";
+  }
+  function displayRoom(d, live) {
+    const arrows = btn("cycleRoom:prev", "next", "", "cycleRoom prevRoom", "上一种装修风格") + btn("cycleRoom:next", "next", "", "cycleRoom nextRoom", "下一种装修风格");
+    return '<div class="wrap journey presentation"><div class="line showTitle"><h1>效果展示</h1><span>' + esc(nameOf(d)) + " · " + esc(d.product.name) + '</span></div><div class="showGrid"><section class="lookMain">' + live(arrows) + '<div class="sceneRail"><div class="line"><h2>换个装修风格</h2><small>保留当前窗帘搭配</small></div>' + roomGrid(true) + "</div></section>" + editSummary(d) + "</div></div>";
+  }
+  function renderJourney(live) {
+    const { draft: d, journey: flow } = studio;
+    const first = flow.step === 0, show = flow.step === display;
+    const previous = main.querySelector(".stepBody");
+    const scroll = previous?.scrollTop || 0;
+    const keep = main.firstElementChild?.dataset.step === String(flow.step);
+    const credit = refByFile(d.product.main);
+    main.innerHTML = show ? displayRoom(d, live) : '<div class="wrap journey" data-step="' + flow.step + '">' + progress(flow) + '<div class="choiceGrid"><section class="previewColumn">' + (first ? roomPreview(d) : live()) + roomCaption(d, flow.step) + (first || !credit ? "" : '<div class="photoCredits">选色参考 ' + sourceLine(credit) + "</div>") + "</section>" + panel(d, flow) + "</div></div>";
+    if (keep && !show) main.querySelector(".stepBody").scrollTop = scroll;
+    if (show || first) fillRooms();
+    if (!first) TryOn.paint();
+  }
+
+  // apps/web/src/features/studio/workspace.js
+  function settingsPanel() {
+    const p = studio.draft.product, s = studio.draft.style, v = current(), fixed = studio.draft.intent === 2, locked = studio.draft.intent === 1;
+    return `<aside class="panel settings" aria-label="窗帘搭配">
+ <div class="line panelHead"><h2>${icon("curtain", 23)}窗帘搭配</h2>${btn("quick", "up", "上传窗帘", "text", "上传窗帘实拍")}</div>
+ <div class="intent" role="group" aria-label="试装模式">${modes.map((t, i) => btn("intent:" + i, "", t, i === studio.draft.intent ? "active" : "", "", `aria-pressed="${i === studio.draft.intent}" ${i && !v ? "disabled" : ""}`)).join("")}</div>
+ <div class="line"><h2>窗帘面料</h2>${btn("pick", "", "全部款式 " + icon("next", 15), "text")}</div>
+ ${fixed ? `<div class="locked"><img src="${localImage(p.main)}" alt="">${esc(p.name)} · 已锁定面料</div>` : `<div class="swatches">${choices().slice(0, 3).map(fabricSample).join("")}</div>`}
+ <div class="line productInfo"><small>货号 ${esc(p.code)}</small>${btn("detail", "photo", "查看整幅", "text")}</div>
+
+ <hr><div class="line"><h2>窗帘样式</h2>${btn("source", "", "参考 · " + esc(studio.draft.source.name) + icon("next", 14), "text muted")}</div>
+ ${locked ? `<div class="locked">沿用 ${number(studio.draft.anchor || v)} 的挂法 · ${styleLine(s)}</div>` : poseChoices(p, s) + (styleRow("layers") + (s.layers === 2 ? styleRow("sheer") : "") + styleRow("side"))}
+ ${!aligned() ? `<p class="warn" role="status">${hint()}</p>` : ""}
+ <div class="line extras">${btn("notes", "pen", studio.draft.note || studio.draft.target !== "主要窗户" ? "查看目标窗与要求" : "指定窗户 / 补充要求", "text")}</div>
+ <div id="action">${btn("review", "list", "查看搭配清单", "primary generate")}</div>
+ ${btn("roomGallery", "sofa", "进入样板间，自由搭配布帘与纱帘" + icon("next", 14), "studioLink")}
+ </aside>`;
+  }
   function versionList() {
     return `<div class="history"><div class="line"><h2>${icon("clock", 18)}本次方案 <small>${studio.draft.versions.length}</small></h2><div class="group">
  ${current() && aligned() ? btn("inspect:" + studio.draft.index, "check", "核对", "text") : ""}
@@ -2868,15 +3090,18 @@
  <div class="strip">${studio.draft.versions.map((r, i) => `<button data-do="version:${i}" class="version ${i === studio.draft.index && aligned() ? "picked" : ""}"><img src="${localImage(r.src)}" alt=""><span>${number(r)}　${esc(r.product.name)}<small>${esc(r.status)}${previews[r.preview] ? " · " + previews[r.preview].label : ""}</small></span></button>`).join("") || "<small>当前房间暂无挂帘样片。</small>"}</div></div>`;
   }
   function roomBar() {
-    const { layout, privateRoom, title } = studio.draft;
-    const [style, room, ...rest] = title.split(" · ");
-    const heading = layout && style && room && !rest.length ? `<span class="decorStyle">${esc(style)}<span> · </span></span>${esc(room)}` : esc(title);
-    const change = layout ? btn("editLayout", "sofa", "继续布置", "sceneLink") : privateRoom ? "" : btn("spaces", "", "切换房间" + icon("chevron", 14), "sceneLink");
+    const heading = esc(studio.draft.title);
+    const change = btn(
+      "spaces",
+      "",
+      "切换房间" + icon("chevron", 14),
+      "sceneLink"
+    );
     return `<div class="roomBar">
-    <div class="group title"><h1 title="${esc(title)}">${heading}</h1>${btn("rename", "pen", "", "round", "修改方案名称")}${change}</div>
+    <div class="group title"><h1 title="${heading}">${heading}</h1>${btn("rename", "pen", "", "round", "修改方案名称")}${change}</div>
     <div class="group roomActions">
       ${btn("roomGallery", "sofa", "预设场景", "outline")}
-      ${btn("room", "up", privateRoom ? "更换照片" : "上传房间", "outline", "上传房间实拍")}
+      ${btn("room", "up", "上传房间", "outline", "上传房间实拍")}
     </div>
   </div>`;
   }
@@ -2893,29 +3118,31 @@
     );
     return '<div class="viewSwitch" role="group" aria-label="切换预览">' + buttons.join("") + "</div>";
   }
-  function preview(local, v) {
+  function preview(local, v, controls = "") {
     return `<div class="viewer">
     <div class="stage" id="stage" aria-live="polite">
       ${local ? TryOn.stage() : stage2()}
+      ${controls}
       ${btn("full", "full", "", "expandPhoto", "放大查看")}
       ${local ? "" : switchView(v)}
     </div>
-    ${local ? TryOn.tools() : ""}
+    ${local ? TryOn.tools() : canFitHere() && aligned() ? btn("fitHere", "curtain", "在此房间试挂", "studioLink") : ""}
   </div>`;
   }
   function render() {
     header();
     if (studio.page !== "studio") return listPage();
-    const v = current(), ready2 = approved().length > 0, local = TryOn.available();
-    main.innerHTML = `<div class="wrap layout ${local ? "localStudio" : "sampleStudio"}"><section class="left">
+    if (TryOn.available())
+      return renderJourney((controls) => preview(true, null, controls));
+    const v = current(), ready2 = approved().length > 0;
+    main.innerHTML = `<div class="wrap layout sampleStudio"><section class="left">
     ${roomBar()}
-    ${preview(local, v)}
-    ${local ? "" : quickBar()}
- ${local ? "" : `${versionList()}
+    ${preview(false, v)}
+    ${quickBar()}
+    ${btn("exitSamples", "back", "返回我的搭配", "text")}
+    ${versionList()}
  <div class="line handoff"><small>${!v ? "从房间原图开始" : !aligned() ? "当前显示原图 · 这组搭配暂无样片" : v.sample ? "样片仅供选款参考" : "方案 " + number(v) + " · " + v.status}</small>${ready2 ? btn("guest", "share", "顾客展示", "primary") : demoOnly() ? btn("compare", "compare", "浏览示例", "outline") : v ? btn("inspect:" + studio.draft.index, "check", "审核图片", "outline") : ""}</div>
- `}
  ${trialCredits()}</section>${settingsPanel()}</div>`;
-    if (local) TryOn.paint();
     const picked = $(".version.picked"), strip = $(".strip");
     if (picked && strip.scrollWidth > strip.clientWidth)
       strip.scrollLeft = picked.offsetLeft - strip.firstElementChild.offsetLeft;
@@ -3070,6 +3297,105 @@
     render();
   }
 
+  // apps/web/src/features/studio/commands/journey.js
+  function redraw() {
+    render();
+    window.scrollTo(0, 0);
+  }
+  function original() {
+    if (!studio.journey.home) return;
+    TryOn.stop();
+    studio.draft = { ...studio.journey.home, ...selection(studio.draft) };
+    studio.journey.home = null;
+  }
+  async function go(to) {
+    const { journey, draft } = studio;
+    if (to > 0) {
+      requireIt(!draft.processing, "正在识别窗户，请稍候");
+      requireIt(TryOn.valid(), "请先框选窗户或选择样板间");
+      if (draft.layout) await loadRoomAssets();
+      if (draft !== studio.draft) return;
+    }
+    if (!changeStep(journey, to)) return;
+    if (to === 0) original();
+    studio.draft.layerView = 1;
+    redraw();
+  }
+  async function chooseRoom({ id }) {
+    const { draft, journey } = studio;
+    if (!themes.some(([key]) => key === id) || draft.presetKey === id) return;
+    if (draft.privateRoom && !confirm("改用样板间会清除这张房间照片，保留已选窗帘。确定更换？"))
+      return;
+    if (draft.layout && !draft.presetKey && !confirm("更换风格会替换当前的家具布局，保留已选窗帘。确定更换？"))
+      return;
+    await loadRoomAssets();
+    if (studio.draft !== draft) return;
+    TryOn.stop();
+    journey.home = null;
+    studio.draft = inRoom(draft, id);
+    studio.dirty = true;
+    render();
+  }
+  async function showRoom({ id }) {
+    const { journey, draft } = studio;
+    if (journey.step !== display) return;
+    if (id === "home" || id === journey.home?.presetKey) {
+      original();
+    } else {
+      if (draft.presetKey === id || !themes.some(([key]) => key === id)) return;
+      await loadRoomAssets();
+      if (studio.draft !== draft) return;
+      const next = inRoom(draft, id);
+      TryOn.stop();
+      journey.home ??= draft;
+      studio.draft = next;
+    }
+    render();
+  }
+  function cycleRoom({ id }) {
+    const { draft, journey } = studio;
+    const rooms2 = themes.map(([key]) => key);
+    if (!(journey.home || draft).presetKey) rooms2.unshift("home");
+    const index = rooms2.indexOf(draft.presetKey || "home");
+    const offset = id === "prev" ? -1 : 1;
+    return showRoom({
+      id: rooms2[(index + offset + rooms2.length) % rooms2.length]
+    });
+  }
+  function samples2() {
+    const { journey } = studio;
+    if (journey.step !== display || journey.sampleReturn) return;
+    original();
+    if (studio.draft.privateRoom) return;
+    journey.sampleReturn = { draft: studio.draft, dirty: studio.dirty };
+    studio.draft = initial();
+    resetScreen();
+  }
+  function exitSamples() {
+    const { sampleReturn } = studio.journey;
+    if (!sampleReturn) return;
+    studio.journey.sampleReturn = null;
+    studio.draft = sampleReturn.draft;
+    resetScreen();
+    studio.dirty = sampleReturn.dirty;
+  }
+  function startFresh() {
+    if (!leave()) return;
+    resetVisit();
+    resetScreen();
+  }
+  var journeyCommands = {
+    step: ({ id }) => go(Number(id)),
+    advance: () => go(studio.journey.step + 1),
+    present: () => go(display),
+    chooseRoom,
+    showRoom,
+    cycleRoom,
+    samples: samples2,
+    exitSamples,
+    startFresh
+  };
+
   // apps/web/src/features/tryon/window-frame.js
   var minimum = 0.05;
   var limit2 = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -3097,18 +3423,18 @@
   // apps/web/src/features/tryon/calibrate.js
   function calibrateWindow(draft, temp) {
     const index = draft.which || 0;
-    const original = originalFrame(draft.layers, index);
+    const original2 = originalFrame(draft.layers, index);
     framePicker(temp, {
       src: draft.room,
-      original,
+      original: original2,
       selected: draft.layers?.frames[index],
       warn: !draft.layers?.mask
     });
   }
-  function calibratePair(temp, { src, label: label2, bounds }, original, editing = false) {
+  function calibratePair(temp, { src, label: label2, bounds }, original2, editing = false) {
     framePicker(temp, {
       src: localImage(src),
-      original,
+      original: original2,
       selected: bounds,
       cloth: true,
       label: label2,
@@ -3121,27 +3447,27 @@
   }
   function framePicker(temp, {
     src,
-    original,
+    original: original2,
     selected: selected2,
-    cloth = false,
+    cloth: cloth2 = false,
     warn = false,
     label: label2,
     editing = false
   }) {
-    const gap = cloth && original.length === 6;
+    const gap = cloth2 && original2.length === 6;
     const corners = { nw: "左上", ne: "右上", se: "右下", sw: "左下" };
     const handle = (part, label3) => '<button type="button" data-edge="' + part + '" aria-label="' + label3 + '"></button>';
     popup(
-      cloth ? "校准整幅 · " + label2 : "校准窗区",
-      (cloth ? "<p>拖动四角框住左右两片的外缘，从杆下到下摆。" + (gap ? "拖动两条内线，让阴影区只覆盖中间的窗景。" : "保留框中原有的透明区域。") + (editing ? "随商品或本次用图一起应用。" : "仅本次试挂有效。") + "</p>" : "<p>拖动框内移动，拖动四角对齐窗框。也可选中后按方向键微调。无需框入挂杆或落地长度。</p>") + '<div class="framePhoto"><img draggable="false" alt="' + (cloth ? "整幅窗帘" : "待校准的房间") + '"><div id="frameBox">' + handle("move", cloth ? "移动整幅边界" : "移动窗区") + Object.entries(corners).map(([part, label3]) => handle(part, "调整" + label3 + "角")).join("") + (gap ? '<span class="pairGap"></span>' + handle("gapLeft", "左帘内缘") + handle("gapRight", "右帘内缘") : "") + '</div></div><div class="line"><output id="frameSize"></output>' + btn("resetFrame", "", "恢复初始框", "text") + "</div>" + (!warn ? "" : "<p>本次没有前景遮罩，窗帘可能盖住家具。</p>"),
-      editing ? btn("backPhoto", "", "返回", "outline") + btn("applyPhoto", "", "应用边界", "primary") : footer(cloth ? "savePanel" : "saveFrame", "应用并试挂"),
+      cloth2 ? "校准整幅 · " + label2 : "校准窗区",
+      (cloth2 ? "<p>拖动四角框住左右两片的外缘，从杆下到下摆。" + (gap ? "拖动两条内线，让阴影区只覆盖中间的窗景。" : "保留框中原有的透明区域。") + (editing ? "随商品或本次用图一起应用。" : "仅本次试挂有效。") + "</p>" : "<p>拖动框内移动，拖动四角对齐窗框。也可选中后按方向键微调。无需框入挂杆或落地长度。</p>") + '<div class="framePhoto"><img draggable="false" alt="' + (cloth2 ? "整幅窗帘" : "待校准的房间") + '"><div id="frameBox">' + handle("move", cloth2 ? "移动整幅边界" : "移动窗区") + Object.entries(corners).map(([part, label3]) => handle(part, "调整" + label3 + "角")).join("") + (gap ? '<span class="pairGap"></span>' + handle("gapLeft", "左帘内缘") + handle("gapRight", "右帘内缘") : "") + '</div></div><div class="line"><output id="frameSize"></output>' + btn("resetFrame", "", "恢复初始框", "text") + "</div>" + (!warn ? "" : "<p>本次没有前景遮罩，窗帘可能盖住家具。</p>"),
+      editing ? btn("backPhoto", "", "返回", "outline") + btn("applyPhoto", "", "应用边界", "primary") : footer(cloth2 ? "savePanel" : "saveFrame", "应用并试挂"),
       "calibration"
     );
     if (editing) $(".dialogTitle [data-do=close]").dataset.do = "backPhoto";
     const photo = $(".framePhoto");
     photo.querySelector("img").src = src;
     const box2 = $("#frameBox");
-    function display(rect) {
+    function display2(rect) {
       temp.frame = rect;
       const [x, y, w, h] = rect.map((n) => n * 100 + "%");
       Object.assign(box2.style, { left: x, top: y, width: w, height: h });
@@ -3157,8 +3483,8 @@
       const [left, top, width, height] = rect.map((n) => Math.round(n * 100));
       $("#frameSize").textContent = "左 " + left + "% · 上 " + top + "% · 宽 " + width + "% · 高 " + height + "%";
     }
-    display(selected2 ?? original);
-    temp.resetFrame = () => display(original);
+    display2(selected2 ?? original2);
+    temp.resetFrame = () => display2(original2);
     let drag2;
     box2.onpointerdown = (e) => {
       const part = e.target.dataset.edge;
@@ -3178,7 +3504,7 @@
     };
     box2.onpointermove = (e) => {
       if (e.pointerId !== drag2?.id) return;
-      display(
+      display2(
         adjust(
           drag2.rect,
           drag2.part,
@@ -3200,7 +3526,7 @@
       if (!delta) return;
       e.preventDefault();
       const step = e.shiftKey ? 0.02 : 5e-3;
-      display(
+      display2(
         adjust(
           temp.frame,
           e.target.dataset.edge,
@@ -3450,7 +3776,7 @@
   }
   function handleFull() {
     enlarge(
-      TryOn.available() ? TryOn.full() : studio.view && current() ? current().src : studio.draft.room,
+      TryOn.available() && studio.journey.step > 0 ? TryOn.full() : studio.view && current() ? current().src : studio.draft.room,
       "close"
     );
   }
@@ -3506,11 +3832,17 @@
   function handleApplyRoom() {
     requireIt(studio.temp.room, "请选择房间照片");
     if (!leave()) return;
+    const previous = studio.draft;
+    const fresh = studio.temp.fresh || !!studio.journey.sampleReturn;
+    if (fresh) studio.journey = newJourney();
+    studio.journey.home = null;
+    studio.journey.step = 0;
     studio.draft = initial(
       studio.temp.room,
       studio.temp.fresh && val("title") || "房间试装",
       studio.temp.fresh ? studio.db.products[0] || realProducts[0] : studio.draft.product
     );
+    if (!fresh) Object.assign(studio.draft, selection(previous));
     studio.draft.privateRoom = true;
     resetScreen();
     studio.dirty = true;
@@ -3524,6 +3856,8 @@
     if (previous !== studio.draft || studio.page !== "studio" || modal.open || !canFitHere())
       return;
     const layout = showroomLayout();
+    studio.journey.sampleReturn = null;
+    studio.journey.step = 1;
     studio.draft = {
       ...initial(shot(layout), previous.title, previous.product),
       layout,
@@ -3539,7 +3873,7 @@
     popup(
       "开始新试装",
       "<p>有照片时，在本机识别窗户和前景，只用于这次接待。没带照片时，先选装修风格和布局，再调整家具和墙纸。</p>",
-      btn("roomGallery", "home", "预设场景", "outline") + btn("freshRoom", "up", "上传房间实拍", "primary")
+      btn("startFresh", "home", "从预设场景开始", "outline") + btn("freshRoom", "up", "上传房间实拍", "primary")
     );
   }
   function handleRoom({ op }) {
@@ -3560,7 +3894,11 @@
     }
   }
   function handleRs({ id }) {
-    RoomStudio.act(id, resetScreen);
+    RoomStudio.act(id, () => {
+      if (studio.journey.sampleReturn) studio.journey = newJourney();
+      studio.journey.home = null;
+      resetScreen();
+    });
   }
   function handleChangeSpace({ id }) {
     changeSpace(id);
@@ -3583,6 +3921,8 @@
 
   // apps/web/src/features/studio/commands/catalog.js
   async function chooseProduct(p) {
+    if (studio.page === "library" && studio.journey.step > 0 && !studio.journey.sampleReturn)
+      studio.journey.step = 1;
     choose(p);
     if (!p.sample && studio.draft.product === p && canFitHere()) await fitHere();
   }
@@ -3605,7 +3945,7 @@
     if (!image) return;
     await image.decode();
     if (studio.temp !== form || !modal.open) return;
-    const original = photoBounds(image, id);
+    const original2 = photoBounds(image, id);
     form.name = val("pname");
     form.code = val("code");
     studio.temp = {
@@ -3621,7 +3961,7 @@
         src: form[id],
         bounds: readFrames(form)[id]
       },
-      original,
+      original2,
       true
     );
     modal.addEventListener("cancel", cancelPhoto);
@@ -3733,7 +4073,7 @@
       ...productImages()
     };
     requireIt(
-      !studio.draft.privateRoom || !imageKeys.some((key) => item[key] === studio.draft.room),
+      !imageKeys.some((key) => isRoomPhoto(item[key])),
       "房间照片不能加入商品库"
     );
     await saveProduct(item.id, item);
@@ -3931,9 +4271,9 @@
   // apps/web/src/features/studio/commands/navigation.js
   function handleEnd() {
     if (leave()) {
-      studio.draft = initial();
+      resetVisit();
       resetScreen();
-      notify("接待已结束，已返回示例空间");
+      notify("接待已结束，已返回家装选择");
     }
   }
   function handleBackToStudio() {
@@ -4012,6 +4352,7 @@
   // apps/web/src/features/studio/dispatch.js
   var commands = /* @__PURE__ */ new Map();
   for (const group of [
+    journeyCommands,
     stylingCommands,
     roomsCommands,
     catalogCommands,
@@ -4023,8 +4364,8 @@
       commands.set(name, handler);
     }
   }
-  function dispatch(action, button2) {
-    const [op, id] = action.split(":");
+  function dispatch(action2, button2) {
+    const [op, id] = action2.split(":");
     const handle = commands.get(op);
     if (!handle) return;
     return handle({
@@ -4098,8 +4439,8 @@
     modal.close();
     clearDialog();
     TryOn.stop();
-    if (studio.draft.privateRoom || studio.draft.layout || studio.dirty) {
-      studio.draft = initial();
+    if (studio.journey.home || studio.journey.sampleReturn || studio.draft.privateRoom || studio.draft.layout || studio.dirty) {
+      resetVisit();
       resetScreen();
     }
   });

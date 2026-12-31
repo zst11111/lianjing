@@ -16,6 +16,8 @@ let browser;
       .first()
       .click({ timeout: 5000 });
   await page.goto(offlineURL);
+  for (const op of ["advance", "advance", "advance", "present", "samples"])
+    await click(op);
   await page.waitForSelector('[data-do="select:ref0"]');
   for (const [width, height] of [
     [320, 720],
@@ -136,7 +138,7 @@ let browser;
   await click("savePanel");
   await page.getByText(/已校准本档整幅图/).waitFor();
   assert.equal(await page.locator('[data-do="cutout:1"]').count(), 0);
-  assert.match(await page.locator(".roomBar h1").innerText(), /落地窗客厅/);
+  assert.match(await page.locator(".roomCaption h2").innerText(), /落地窗客厅/);
   await click("select:ref0");
   await page.waitForSelector("#localView[data-done]", { timeout: 7500 });
   assert.equal(await page.locator('[data-do="alignCloth"]').count(), 0);

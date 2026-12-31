@@ -7,7 +7,7 @@ import {
   photoLimitMB,
 } from "@lianjing/shared/catalog";
 import { localImage } from "../../services/assets.js";
-import { studio } from "../studio/session.js";
+import { studio, isRoomPhoto } from "../studio/session.js";
 import { showPhotoAdvice } from "./room-photo.js";
 import {
   $,
@@ -143,11 +143,7 @@ async function uploadFile(key, file) {
   }
   if (!modal.open || studio.temp !== form) return;
   const result = image.src;
-  if (
-    key !== "room" &&
-    studio.draft.privateRoom &&
-    result === studio.draft.room
-  )
+  if (key !== "room" && isRoomPhoto(result))
     throw Error("当前房间照片仅供本次试装，请选择窗帘商品图。");
   if (poses.some((p) => p.key === key)) {
     photoBounds(image, key);

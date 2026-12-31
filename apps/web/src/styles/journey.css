@@ -1,0 +1,834 @@
+/* Guided selection and room presentation */
+.journey {
+  --brown: #70472e;
+  --gap: clamp(18px, 2.2vw, 36px);
+  padding-bottom: 36px;
+}
+.steps {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(18px, 3.5vh, 36px) 0;
+  gap: clamp(14px, 2vw, 36px);
+}
+.steps i {
+  flex: 0 1 92px;
+  border-top: 1px solid #d8d0c7;
+}
+.steps button {
+  min-height: 40px;
+  font-size: 16px;
+  gap: 12px;
+  color: #786c63;
+}
+.steps button:disabled {
+  opacity: 1;
+  color: #8b8179;
+}
+.steps b {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  height: 31px;
+  width: 31px;
+  border: 1px solid #d5ccc1;
+  font:
+    500 15px/1 Georgia,
+    serif;
+  background: #ffffffab;
+}
+.steps em {
+  display: none;
+  font-style: normal;
+}
+.steps [aria-current],
+.steps .stepDone {
+  color: var(--brown);
+  font-weight: 600;
+}
+.steps [aria-current] b {
+  color: white;
+  background: var(--brown);
+  border-color: var(--brown);
+  box-shadow: 0 0 0 4px #e9ddcf;
+}
+.steps .stepDone b {
+  background: #efe5da;
+  border-color: transparent;
+}
+.steps .stepDone + i {
+  border-color: #b89572;
+}
+.choiceGrid,
+.showGrid {
+  display: grid;
+  align-items: start;
+  grid-template-columns: minmax(0, 1fr) clamp(352px, 30vw, 448px);
+  gap: var(--gap);
+}
+.previewColumn,
+.lookMain,
+.selectionPanel,
+.lookPanel {
+  min-width: 0;
+}
+.previewColumn {
+  position: sticky;
+  top: 12px;
+}
+.journey .viewer {
+  overflow: hidden;
+  isolation: isolate;
+  box-shadow:
+    0 2px 6px #40241308,
+    0 12px 32px #40241307;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  border-radius: 18px;
+}
+.journey .viewer #stage {
+  aspect-ratio: 1.5;
+  max-height: calc(100dvh - 300px);
+  min-height: 270px;
+  width: 100%;
+}
+.journey[data-step="0"] .viewer #stage {
+  max-height: calc(100dvh - 250px);
+}
+.journey .tag {
+  font-size: 13px;
+  letter-spacing: 0.04em;
+}
+.journey .viewer .tryNote {
+  margin: 0 0 12px;
+  line-height: 1.6;
+  text-align: center;
+}
+.journey .viewer .referenceBar small {
+  display: none;
+}
+.journey .photoCredits {
+  margin: 0;
+  text-align: left;
+}
+.roomCaption {
+  gap: 8px;
+  margin: 16px 0 8px;
+}
+.roomCaption .group {
+  min-width: 0;
+  gap: 6px;
+}
+.roomCaption h2,
+.selectionHead h1,
+.showTitle h1 {
+  font:
+    600 clamp(20px, 1.7vw, 27px) / 1.38 "Songti SC",
+    "STSong",
+    "SimSun",
+    serif;
+  letter-spacing: 0.035em;
+}
+.roomCaption h2,
+.showTitle span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: block;
+}
+.roomCaption .round {
+  width: 30px;
+  min-width: 30px;
+  color: #87786b;
+}
+.roomCaption .outline {
+  min-height: 40px;
+  border-radius: 24px;
+  padding: 0 16px;
+  color: var(--brown);
+}
+.selectionPanel,
+.lookPanel {
+  border: 1px solid #e8e0d7;
+  background: #fff;
+  border-radius: 18px;
+  box-shadow: 0 7px 26px #58320708;
+}
+.selectionPanel {
+  --inset: clamp(18px, 1.65vw, 28px);
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  max-height: max(525px, calc(100dvh - 204px));
+  overflow: hidden;
+}
+.selectionHead {
+  padding: var(--inset) var(--inset) 12px;
+}
+.selectionHead small {
+  letter-spacing: 0.1em;
+  font:
+    14px/1 Georgia,
+    serif;
+  color: #8f7560;
+}
+.selectionHead .text {
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: 6px 11px;
+  font-size: 13px;
+}
+.stepBody {
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #d6c8b9 transparent;
+  padding: 0 var(--inset) 14px;
+}
+.ownPhoto {
+  width: 100%;
+  border: 1px dashed #b89b7f;
+  background: #fbf8f3;
+  color: var(--brown);
+  font-weight: 500;
+  gap: 9px;
+  min-height: 48px;
+  margin: 4px 0 12px;
+}
+.ownPhoto:hover {
+  background: #f5ece0;
+}
+.roomOptions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 12px 0 4px;
+}
+.roomOption {
+  display: block;
+  min-width: 0;
+  text-align: center;
+}
+.roomOption span {
+  display: block;
+  position: relative;
+  border-radius: 10px;
+  background: #eee8de;
+  overflow: hidden;
+}
+.roomOption :is(img, canvas) {
+  display: block;
+  width: 100%;
+  height: clamp(76px, min(11.8dvh, 7.2vw), 123px);
+  object-fit: cover;
+  object-position: center 61%;
+  transition: transform 0.3s ease;
+}
+.roomOption b,
+.editChoice i {
+  display: grid;
+  place-items: center;
+}
+.roomOption b {
+  position: absolute;
+  right: 7px;
+  bottom: 7px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--brown);
+  color: white;
+  box-shadow: 0 0 0 1.5px white;
+}
+.roomOption strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.2;
+  margin-top: 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.roomOption[aria-pressed="true"] span {
+  outline: 2px solid #925f39;
+  outline-offset: 2px;
+}
+.roomOption[aria-pressed="true"] strong {
+  font-weight: 600;
+  color: var(--brown);
+}
+@media (hover: hover) {
+  .roomOption:hover :is(img, canvas) {
+    transform: scale(1.06);
+  }
+}
+.stepActions {
+  display: flex;
+  gap: 10px;
+  border-top: 1px solid var(--line);
+  padding: 16px var(--inset) 18px;
+}
+.stepActions .primary {
+  flex: 1;
+  font-size: 16px;
+  min-height: 48px;
+  gap: 12px;
+}
+.stepActions .primary span {
+  margin-left: -10px;
+}
+.stepActions .outline {
+  padding: 0 14px;
+}
+.stepActions button {
+  border-radius: 12px;
+}
+.photoCalibration {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 12px;
+  flex-wrap: wrap;
+}
+.journey .viewer .photoCalibration .tryNote {
+  flex: 1;
+  margin: 0;
+  min-width: 100px;
+}
+.journey .settings h2,
+.journey .lookPanel h2,
+.sceneRail h2 {
+  font-size: 16px;
+  font-weight: 600;
+}
+.selectionPanel .setting.fittings {
+  display: block;
+  margin: 8px 0 24px;
+}
+.selectionPanel .fittings > span,
+.selectionPanel .setting > span {
+  font-size: 14px;
+}
+.selectionPanel .fittings > span {
+  font-size: 16px;
+  color: var(--ink);
+  font-weight: 600;
+}
+.selectionPanel .fittings .modes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 10px;
+  gap: 9px;
+}
+.selectionPanel .fittings .modes button {
+  height: 68px;
+  flex-direction: column;
+  gap: 9px;
+}
+.selectionPanel .fittings i {
+  transform: scale(1.35);
+}
+.journey[data-step="3"] .stepBody > hr:first-child,
+.journey[data-step="3"] .stepBody > hr + .line {
+  display: none;
+}
+.journey[data-step="3"] .setting {
+  margin: 16px 0;
+}
+.journey[data-step="3"] .sheerSamples {
+  margin: 19px 0;
+}
+.selectionPanel .swatches {
+  margin: 10px 0 4px;
+  gap: 10px;
+}
+.selectionPanel .fabric {
+  aspect-ratio: 1.18;
+}
+.selectionPanel .setting:not(.fittings) .modes button {
+  padding: 0 3px;
+}
+.selectionPanel .poseChoices {
+  margin-top: 10px;
+}
+.selectionPanel .poseNote {
+  min-height: 25px;
+}
+.selectionPanel .setting:not(.fittings) > span {
+  flex-basis: 56px;
+}
+.showTitle {
+  margin: 23px 0 16px;
+  gap: 24px;
+}
+.showTitle h1 {
+  white-space: nowrap;
+}
+.showTitle span {
+  color: var(--muted);
+  font-size: 14px;
+}
+.showGrid {
+  grid-template-columns: minmax(0, 1fr) clamp(255px, 22vw, 330px);
+}
+.presentation .viewer #stage {
+  max-height: clamp(340px, 59dvh, 780px);
+  background: #eae6df;
+}
+.cycleRoom {
+  position: absolute;
+  inset-block: 0;
+  margin-block: auto;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  background: #fffdf6e8;
+  color: var(--brown);
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  box-shadow: 0 2px 10px #3014011c;
+}
+.cycleRoom:hover {
+  background: white;
+}
+.prevRoom {
+  left: 14px;
+}
+.prevRoom svg {
+  transform: rotate(180deg);
+}
+.nextRoom {
+  right: 14px;
+}
+.lookPanel {
+  padding: 18px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.editChoice {
+  font-size: 15px;
+  white-space: normal;
+  gap: 12px;
+  justify-content: flex-start;
+  text-align: left;
+  padding: 15px 0;
+  border-radius: 0;
+  border-top: 1px solid #eee9e3;
+}
+.editChoice i {
+  border-radius: 50%;
+  background: #f6f2ea;
+  color: var(--brown);
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+}
+.editChoice > svg {
+  color: #9b8979;
+  margin-left: auto;
+}
+.editChoice span {
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+}
+.editChoice small,
+.editChoice em {
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--muted);
+  font-style: normal;
+}
+.editChoice strong {
+  font-size: 16px;
+  font-weight: 600;
+  word-break: break-all;
+}
+.lookPanel .generate {
+  margin: 10px 0 5px;
+}
+.sceneRail {
+  margin-top: 20px;
+}
+.sceneRail .roomOptions {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
+}
+.sceneRail .roomOptions:has(.roomOption:nth-child(7)) {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.sceneRail .roomOption :is(img, canvas) {
+  height: auto;
+  aspect-ratio: 1.7;
+}
+@media (max-width: 1100px) {
+  .choiceGrid {
+    grid-template-columns: minmax(0, 1fr) 339px;
+  }
+  .journey .viewer .trybar {
+    margin: 9px auto 4px;
+    padding: 0 8px;
+    justify-content: center;
+  }
+  .journey .referenceBar {
+    margin: 4px auto 6px;
+  }
+  .journey .viewer .trybar button {
+    font-size: 13px;
+    padding: 4px 10px;
+  }
+  .journey .roomCaption h2 {
+    font-size: 18px;
+  }
+  .lookPanel {
+    padding: 16px;
+  }
+  .editChoice {
+    gap: 10px;
+    padding: 10px 0;
+  }
+  .editChoice i {
+    width: 36px;
+    height: 36px;
+  }
+  .showGrid {
+    grid-template-columns: minmax(0, 1fr) 237px;
+  }
+  .steps i {
+    flex-basis: 62px;
+  }
+}
+@media (min-width: 761px) and (max-height: 820px) {
+  .steps {
+    padding: 16px 0;
+  }
+  .selectionPanel {
+    max-height: max(480px, calc(100dvh - 158px));
+  }
+  .roomOptions {
+    margin: 9px 0 3px;
+    gap: 10px;
+  }
+  .roomOption :is(img, canvas) {
+    height: clamp(61px, 10.5dvh, 86px);
+  }
+  .stepActions {
+    padding-block: 11px 14px;
+  }
+  .selectionHead {
+    padding-block: 16px 8px;
+  }
+  .ownPhoto {
+    min-height: 40px;
+    margin-bottom: 8px;
+  }
+}
+@media (max-width: 960px) {
+  .journey {
+    width: 95%;
+    --gap: 14px;
+  }
+  .selectionPanel {
+    --inset: 15px;
+  }
+  .steps {
+    gap: 10px;
+  }
+  .steps button {
+    font-size: 14px;
+    gap: 8px;
+  }
+  .steps i {
+    flex-basis: 36px;
+  }
+  .journey .viewer #stage {
+    min-height: 0;
+  }
+  .sceneRail .roomOptions,
+  .sceneRail .roomOptions:has(.roomOption:nth-child(7)) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (min-width: 761px) and (max-width: 960px) and (orientation: portrait) {
+  .choiceGrid,
+  .showGrid {
+    grid-template-columns: 1fr;
+  }
+  .previewColumn {
+    position: static;
+  }
+  .selectionPanel {
+    max-height: none;
+  }
+  .roomOptions {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .roomOption :is(img, canvas) {
+    height: 100px;
+  }
+  .lookPanel {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 24px;
+  }
+  .lookPanel .line,
+  .lookPanel > button:not(.editChoice) {
+    grid-column: 1/-1;
+  }
+  .selectionPanel .fabric {
+    aspect-ratio: 1.8;
+  }
+  .stepActions {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    background: #fff;
+    border-radius: 0 0 18px 18px;
+  }
+  .selectionPanel {
+    overflow: visible;
+  }
+}
+@media (max-width: 760px) {
+  .cycleRoom {
+    width: 32px;
+    height: 36px;
+    background: #24160880;
+    color: white;
+  }
+  .prevRoom {
+    left: 6px;
+  }
+  .nextRoom {
+    right: 6px;
+  }
+  .cycleRoom:hover {
+    background: #241608ab;
+  }
+  .stepActions .primary span {
+    display: none;
+  }
+  .journey {
+    width: calc(100% - 32px);
+    padding-bottom: calc(90px + env(safe-area-inset-bottom));
+  }
+  .choiceGrid,
+  .showGrid {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .steps {
+    padding: 15px 0;
+    gap: 6px;
+  }
+  .steps button {
+    font-size: 13px;
+    gap: 5px;
+    flex-direction: column;
+    min-width: 54px;
+    line-height: 1.3;
+  }
+  .steps span {
+    display: none;
+  }
+  .steps em {
+    display: block;
+  }
+  .steps b {
+    width: 26px;
+    height: 26px;
+    font-size: 14px;
+  }
+  .steps i {
+    flex: 1 1 40px;
+    max-width: 65px;
+    transform: translateY(-10px);
+  }
+  .previewColumn,
+  .journey .viewer {
+    position: static;
+  }
+  .journey[data-step="1"] .previewColumn,
+  .journey[data-step="2"] .previewColumn,
+  .journey[data-step="3"] .previewColumn {
+    position: sticky;
+    z-index: 2;
+    top: 0;
+  }
+  .journey .viewer #stage,
+  .journey[data-step="0"] .viewer #stage,
+  .presentation .viewer #stage {
+    min-height: 0;
+    max-height: none;
+    aspect-ratio: 1.5;
+  }
+  .journey .viewer .tryNote {
+    display: none;
+  }
+  .journey .viewer .photoCalibration .tryNote {
+    display: block;
+  }
+  .roomCaption {
+    margin: 9px 2px 0;
+  }
+  .roomCaption .outline {
+    font-size: 13px;
+    min-height: 34px;
+    padding: 0 12px;
+  }
+  .journey .roomCaption h2 {
+    font-size: 17px;
+  }
+  .selectionHead h1,
+  .showTitle h1 {
+    font-size: 21px;
+  }
+  .selectionPanel {
+    max-height: none;
+    padding: 0;
+    overflow: visible;
+  }
+  .selectionHead {
+    padding: 15px 16px 5px;
+  }
+  .stepBody {
+    overflow: visible;
+    padding: 0 16px 12px;
+  }
+  .roomOptions {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 11px;
+  }
+  .roomOption :is(img, canvas) {
+    height: auto;
+    aspect-ratio: 1.4;
+  }
+  .roomOption strong {
+    font-size: 13px;
+    margin-top: 6px;
+  }
+  .roomOption b {
+    width: 18px;
+    height: 18px;
+    right: 5px;
+    bottom: 5px;
+  }
+  .stepActions {
+    position: sticky;
+    bottom: calc(59px + env(safe-area-inset-bottom));
+    z-index: 2;
+    background: #fff;
+    padding: 10px 14px;
+    border-radius: 0 0 18px 18px;
+  }
+  .stepActions .primary {
+    font-size: 15px;
+    min-height: 43px;
+  }
+  .selectionPanel .setting {
+    gap: 6px;
+  }
+  .selectionPanel .setting .modes button {
+    font-size: 12px;
+  }
+  .selectionPanel .fittings .modes button {
+    height: 54px;
+  }
+  .journey .viewer .trybar button {
+    font-size: 12px;
+    min-height: 31px;
+    padding: 4px 8px;
+  }
+  .journey .viewer .trybar {
+    gap: 4px;
+    margin: 5px auto 3px;
+    padding: 0 4px;
+  }
+  .journey .viewer .referenceBar {
+    margin: 3px auto 6px;
+  }
+  .journey .viewer .referenceBar button {
+    font-size: 12px;
+    min-height: 30px;
+  }
+  .showTitle {
+    margin: 17px 0 12px;
+  }
+  .lookPanel {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px 14px;
+    padding: 14px;
+  }
+  .lookPanel .line,
+  .lookPanel > button:not(.editChoice) {
+    grid-column: 1/-1;
+  }
+  .editChoice {
+    gap: 5px;
+  }
+  .editChoice i {
+    display: none;
+  }
+  .editChoice strong {
+    font-size: 14px;
+  }
+  .editChoice small,
+  .editChoice em {
+    font-size: 12px;
+  }
+  .journey[data-step]:not([data-step="0"]) .previewColumn {
+    display: contents;
+  }
+  .journey[data-step]:not([data-step="0"]) .viewer {
+    position: sticky;
+    z-index: 2;
+    top: 0;
+  }
+  .journey[data-step]:not([data-step="0"]) .viewer #stage {
+    max-height: 32dvh;
+  }
+  .journey .photoCredits {
+    display: none;
+  }
+  .journey[data-step]:not([data-step="0"]) .roomCaption {
+    margin: 0;
+  }
+  .sceneRail {
+    margin-top: 16px;
+  }
+}
+@media (max-width: 370px) {
+  .journey {
+    width: calc(100% - 20px);
+  }
+  .selectionPanel .stepBody {
+    padding-inline: 11px;
+  }
+  .steps i {
+    flex-basis: 5px;
+  }
+  .journey .roomCaption h2 {
+    font-size: 15px;
+  }
+  .selectionPanel .setting:not(.fittings) > span {
+    font-size: 12px;
+    flex-basis: 48px;
+  }
+  .selectionPanel .setting .modes {
+    gap: 3px;
+  }
+}
+@media (max-width: 760px) and (max-height: 655px) {
+  .journey[data-step]:not([data-step="0"]) .viewer {
+    position: static;
+  }
+  .journey .viewer #stage {
+    max-height: 42dvh;
+  }
+}

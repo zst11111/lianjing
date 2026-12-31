@@ -1,6 +1,6 @@
+import { defaultRoom, newJourney } from "./journey.js";
 import { productKeys } from "@lianjing/shared/catalog";
 import {
-  initial,
   previews,
   realProducts,
   realRoom,
@@ -12,7 +12,8 @@ import {
 
 // Reception data lives only in this page. Only the catalog may be persisted.
 const studio = {
-  draft: initial(),
+  draft: defaultRoom(),
+  journey: newJourney(),
   db: null,
   view: 1,
   page: "studio",
@@ -47,6 +48,7 @@ const demoOnly = () =>
 const canFitHere = () =>
   studio.draft.room === realRoom && !studio.draft.intent && demoOnly();
 function getSet() {
+  if (studio.draft.layout) return null;
   if (
     studio.draft.room !== realRoom ||
     !studio.draft.product.sample ||
@@ -123,6 +125,18 @@ function canUseSample() {
     same(v.product, studio.draft.product) &&
     same(v.source, studio.draft.source) &&
     getSet()?.[v.preview]
+  );
+}
+export function resetVisit() {
+  studio.journey = newJourney();
+  studio.draft = defaultRoom();
+}
+export function isRoomPhoto(src) {
+  return (
+    !!src &&
+    [studio.draft, studio.journey.home].some(
+      (d) => d?.privateRoom && d.room === src,
+    )
   );
 }
 function leave() {
